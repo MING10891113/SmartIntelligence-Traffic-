@@ -1,0 +1,96 @@
+{
+  "_note": "v3 中壢瘋狂大彎路 ground truth from the user's review (times = original video timeline, seconds). Pre-existing confirmed hit: tree crash at 8.4 s.",
+  "events": [
+    {
+      "id": "tree_crash",
+      "t0": 8.0,
+      "t1": 10.0,
+      "kind": "ACCIDENT",
+      "desc": "汽車撞樹"
+    },
+    {
+      "id": "cargo_spill",
+      "t0": 55.0,
+      "t1": 57.5,
+      "kind": "CARGO_SPILL",
+      "desc": "卡車掉落物品"
+    },
+    {
+      "id": "moto_crash_63",
+      "t0": 62.5,
+      "t1": 64.5,
+      "kind": "MOTO_CRASH",
+      "desc": "右上角騎士翻車、人飛出"
+    },
+    {
+      "id": "moto_crash_82",
+      "t0": 81.5,
+      "t1": 83.5,
+      "kind": "MOTO_CRASH",
+      "desc": "騎士翻車並躲到白色汽車後方"
+    },
+    {
+      "id": "hard_stop_113",
+      "t0": 112.5,
+      "t1": 114.5,
+      "kind": "HARD_DECEL",
+      "desc": "車輛在道路中急停"
+    },
+    {
+      "id": "moto_crash_141",
+      "t0": 140.5,
+      "t1": 142.5,
+      "kind": "MOTO_CRASH",
+      "desc": "騎士翻車（右側騎士，應被標示與警告）"
+    }
+  ],
+  "must_not_alert": [
+    {
+      "id": "fixture_949",
+      "t0": 70.5,
+      "t1": 72.5,
+      "desc": "#949 是路上裝置，不是卡車"
+    },
+    {
+      "id": "branches",
+      "t0": 86.0,
+      "t1": 95.0,
+      "desc": "右上角是樹枝，沒有車輛"
+    },
+    {
+      "id": "parked_1572",
+      "t0": 142.5,
+      "t1": 144.5,
+      "desc": "機車 #1572 一直停在原地"
+    }
+  ],
+  "detection_misses": [
+    {
+      "id": "late_120",
+      "t0": 120.0,
+      "t1": 123.0,
+      "desc": "騎士與汽車經過，一開始沒有被標示"
+    },
+    {
+      "id": "riders_134",
+      "t0": 134.0,
+      "t1": 142.0,
+      "desc": "多輛騎士沒有被標示"
+    },
+    {
+      "id": "rider_right_143",
+      "t0": 142.5,
+      "t1": 144.0,
+      "desc": "右邊騎士沒有被標示"
+    }
+  ],
+  "no_vehicle_regions": [
+    {
+      "id": "branches_box",
+      "t0": 86.0,
+      "t1": 95.0,
+      "region": "top-right",
+      "desc": "右上角樹枝"
+    }
+  ]
+}

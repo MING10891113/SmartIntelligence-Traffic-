@@ -5,11 +5,14 @@
 *.mkv
 *.webm
 *.pt
+# 自行訓練的緊急車輛分類器（11 MB），reason.py 需要，保留在版控
+!models/emergency_cls.pt
 *.onnx
 data/*
 !data/.gitkeep
 outputs/*
 !outputs/.gitkeep
+runs/
 # Python
 __pycache__/
 *.pyc

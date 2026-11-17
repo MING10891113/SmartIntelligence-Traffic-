@@ -1,0 +1,74 @@
+[
+ {
+  "t0": 0.0,
+  "t1": 2.5,
+  "label": "ordinary",
+  "img": "1219.jpg"
+ },
+ {
+  "t0": 2.5,
+  "t1": 5.0,
+  "label": "emergency",
+  "img": "556.jpg"
+ },
+ {
+  "t0": 5.0,
+  "t1": 7.5,
+  "label": "emergency",
+  "img": "825.jpg"
+ },
+ {
+  "t0": 7.5,
+  "t1": 10.0,
+  "label": "emergency",
+  "img": "887.jpg"
+ },
+ {
+  "t0": 10.0,
+  "t1": 12.5,
+  "label": "emergency",
+  "img": "653.jpg"
+ },
+ {
+  "t0": 12.5,
+  "t1": 15.0,
+  "label": "ordinary",
+  "img": "1019.jpg"
+ },
+ {
+  "t0": 15.0,
+  "t1": 17.5,
+  "label": "ordinary",
+  "img": "1870.jpg"
+ },
+ {
+  "t0": 17.5,
+  "t1": 20.0,
+  "label": "ordinary",
+  "img": "1370.jpg"
+ },
+ {
+  "t0": 20.0,
+  "t1": 22.5,
+  "label": "ordinary",
+  "img": "1262.jpg"
+ },
+ {
+  "t0": 22.5,
+  "t1": 25.0,
+  "label": "ordinary",
+  "img": "1088.jpg"
+ },
+ {
+  "t0": 25.0,
+  "t1": 27.5,
+  "label": "emergency",
+  "img": "816.jpg"
+ },
+ {
+  "t0": 27.5,
+  "t1": 30.0,
+  "label": "emergency",
+  "img": "537.jpg"
+ }
+]

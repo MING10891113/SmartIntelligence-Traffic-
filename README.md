@@ -1,48 +1,93 @@
 # Intelligent Traffic Video Analytics（智慧交通影像分析）
 
-即時偵測車輛與行人，結合規則式情境推理，在路口發生事故、掉落物等狀況時產生警示。
+偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加中文警示。
 
 ## 系統設計
 
-兩段式流程：先跑一次較慢的 AI 偵測並存下每幀軌跡，之後所有判斷都只讀這份紀錄，改規則重跑只要幾分鐘。
+兩段式流程：先跑一次較慢的 AI 偵測、存下每幀軌跡，之後所有判斷都只讀這份紀錄，改規則重跑只要幾分鐘。
 
 ```
-影片 ─▶ ① detect_track.py（跑一次）─▶ tracks.jsonl ─▶ ② reason.py（可反覆調）─▶ 警示影片 + events.json
-                                                              ▲
-                                                 ③ eval_gt.py 對照人工標註評分
+影片 ─▶ ① src/detect_track.py（跑一次）─▶ tracks.jsonl ─▶ ② src/reason.py（可反覆調）─▶ 警示影片 + events.json
+                                                                   ▲
+                                                      ③ eval/eval_gt.py 對照人工標註評分
 ```
 
-| 模組 | 說明 |
+| 檔案 | 說明 |
 |---|---|
-| `detect_track.py` | YOLO11m + BoT-SORT 偵測與追蹤，輸出每幀位置、類別、信心值 |
-| `reason.py` | 軌跡整理、場景理解、事件規則（急煞、事故、機車倒地、掉落物、碰撞風險、失控）與中文警示疊加 |
-| `eval_gt.py` | 以人工標註（如 `v3_gt.json`）計算召回率與誤報 |
+| `src/detect_track.py` | YOLO11 + BoT-SORT 偵測與追蹤（車輛、機車、行人、貓狗馬羊牛），輸出每幀位置、類別、信心值 |
+| `src/reason.py` | 軌跡整理、場景理解、事件規則與中文警示疊加 |
+| `configs/botsort_tuned.yaml` | 一般設定：遺失目標保留 5 秒 |
+| `configs/botsort_lowconf.yaml` | 小目標設定：信心值 0.20 就開始追蹤（遠處／陰影下的機車） |
+| `models/emergency_cls.pt` | 自行訓練的「緊急車輛 vs 一般車」分類器（11 MB） |
+| `scripts/train_emergency_cls.py` | 重新訓練上述分類器 |
+| `eval/eval_gt.py`、`eval/v3_gt.json` | 依人工標註計算召回率與誤報 |
+| `eval/results/` | 各測試的事件輸出（events.json）與測試標準答案 |
+
+### 事件類型
+
+| 事件 | 鏡頭 | 判斷方式 |
+|---|---|---|
+| HARD_DECEL 急煞 | 固定 | 0.6 秒內速度降到峰值 30% 以下，並維持 1.5 秒 |
+| ACCIDENT 事故 | 固定 | 急煞時與其他車接觸，或急煞時曾短暫被遮蔽（撞擊、煙塵） |
+| MOTO_CRASH 機車事故 | 固定 | 騎士急停，或框形狀突變（倒下）且同時減速、沒被遮擋 |
+| FOREIGN_OBJECT 掉落物 | 固定 | 快／慢雙背景找出新出現且停留的物體；落地靜止後持續框住至少 3 秒 |
+| ANIMAL_ON_ROAD 動物闖入 | 兩者 | 偵測到貓、狗、馬、羊、牛；附近有車輛正在靠近時升為「危險」 |
+| EMERGENCY_VEHICLE 緊急車輛 | 兩者 | 車頂紅／藍警示燈閃爍（2 秒內至少 4 次明確亮→暗）；分類器負責標示「救護車／緊急車輛」；可輸出方位（例如「從東北方駛來」） |
+| COLLISION_RISK 碰撞風險 | 行車記錄器 | 由框的放大速度推算碰撞時間（TTC），小於 1.2 秒 |
+| LOSS_OF_CONTROL 失控 | 行車記錄器 | 前車框的寬高比在 0.6 秒內暴增（車身突然轉橫） |
+
+## 使用方式
+
+```bash
+pip install -r requirements.txt
+
+# ① 偵測與追蹤（固定路口監視器，小目標設定）
+python src/detect_track.py --source data/intersection.mp4 --stride 2 --imgsz 1280 --conf 0.12 \
+       --tracker configs/botsort_lowconf.yaml --out outputs/intersection_annotated.mp4
+
+# ② 推理與警示
+python src/reason.py --video data/intersection.mp4 --tracks outputs/intersection_annotated.tracks.jsonl \
+       --stride 2 --north-deg 0
+
+# 行車記錄器影片：兩個步驟都加上 --moving-camera
+# ③ 對照人工標註評分
+python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.json
+```
+
+`reason.py` 參數：
+- `--north-deg`：畫面中「北方」的角度（0 = 正上方，順時針）。設定後緊急車輛方向會用東西南北表示，否則用「畫面左上方」這類描述。
+- `--ev-appearance-alerts`：只看外觀（沒有閃爍燈）也發緊急車輛警示。預設關閉，原因見下方限制。
+- `--no-foreign`：略過掉落物偵測（較快）。
+
+> 影片不納入版控（見 `.gitignore`），請放在 `data/`。YOLO 預訓練權重第一次執行時會自動下載。
 
 ## 目前進度 Current Progress
 
 **中文**
-- **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
-- **推理**：依軌跡判斷急煞、事故、機車倒地、路面掉落物。
+- **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
+- **推理**：依軌跡判斷急煞、事故、機車倒地、路面掉落物、動物闖入、緊急車輛接近（含方向）。
 - **警示**：以中文文字疊加在影片上，分「注意」與「危險」兩級，並標示方位。
-- **測試**：6 支網路事故影片＋自錄路口影片。事故合輯（人工標註 6 起）抓到 2 起（撞樹、卡車掉落物）；正常車流影片誤報由 38 降到約 4。
-- **尚未完成**：救護車偵測、動物偵測、語音警示、即時運行（目前 CPU 離線處理，每幀約 1.6–2 秒）。
+- **測試**：6 支網路事故影片＋1 支自錄路口影片。
+  - 事故合輯（人工標註 6 起）：抓到 2 起（撞樹、卡車掉落物），標註區間內的誤報由 2 降到 0。
+  - 正常車流影片：誤報由 38 降到 4。
+  - 動物（COCO 公開照片）：8 張中 6 張觸發警示，1 隻貓被判成狗。
+  - 緊急車輛：分類器驗證集（329 張）召回 84%、誤判 1.7%；閃爍警示燈只用合成畫面測過，偵測正確、方向正確，穩定紅燈的對照組沒有誤判。
+- **尚未完成**：語音警示、即時運行（目前 CPU 離線處理，每幀約 1.6–2 秒）、用真實影片驗證救護車與動物辨識。
 
 **English**
-- **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters and pedestrians with persistent IDs; vehicles hidden behind poles keep a dashed interpolated box.
-- **Reasoning**: Trajectory rules detect hard braking, collisions, scooter crashes and fallen objects on the road.
+- **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters, pedestrians and animals with persistent IDs; vehicles hidden behind poles keep a dashed, interpolated box.
+- **Reasoning**: Trajectory rules detect hard braking, collisions, scooter crashes, fallen objects, animals on the road and approaching emergency vehicles (with direction).
 - **Alerts**: Text overlays in two levels (Caution / Danger) with direction.
-- **Testing**: 6 online crash videos + a self-recorded intersection video. Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill). Normal-traffic video: false alarms reduced from 38 to about 4.
-- **Not yet done**: ambulance detection, animal detection, voice alerts, real-time operation (currently offline on CPU, about 1.6–2 s per frame).
+- **Testing**: 6 online crash videos + 1 self-recorded intersection video.
+  - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
+  - Normal-traffic video: false alarms reduced from 38 to 4.
+  - Animals (public COCO photos): 6 of 8 images alerted; one cat was labelled as a dog.
+  - Emergency vehicles: classifier validation (329 images) 84% recall, 1.7% false alarms; flashing-light detection tested on synthetic footage only — detected with the right direction, while a steady red light was correctly ignored.
+- **Not yet done**: voice alerts, real-time operation (offline on CPU, about 1.6–2 s per frame), validating ambulance and animal detection on real footage.
 
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
+- 緊急車輛分類器的訓練照片多為歐美／印度車輛，在台灣路口會把彩繪廣告的公車、貨車誤判成緊急車輛，因此預設只依「閃爍警示燈」發警示；分類器也分不出救護車、消防車與警車。
+- 動物警示目前不分路面與人行道。
 - 規則門檻由少數影片調整，有過擬合風險，需要更多標註資料驗證。
 - 只處理已錄好的影片，尚未接即時串流。
-
-## 使用方式
-```bash
-pip install -r requirements.txt
-python detect_track.py --source <影片路徑>   # 產生 tracks.jsonl
-python reason.py ...                          # 讀取軌跡、產生警示影片與 events.json
-```
-> 影片與模型權重不納入版控（見 `.gitignore`）。

@@ -1,0 +1,36 @@
+[
+  {
+    "t": 52.2,
+    "f": 783,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      3195
+    ],
+    "speed_from_to_bh_s": [
+      2.58,
+      0.6
+    ],
+    "decel_s": 0.47,
+    "fell": false,
+    "message": "注意：汽車 #3195 在畫面右側急煞停在路中，前方可能有狀況，請減速。"
+  },
+  {
+    "t": 66.133,
+    "f": 992,
+    "kind": "EMERGENCY_VEHICLE",
+    "level": 2,
+    "ids": [
+      5294
+    ],
+    "emergency_prob": 0.05,
+    "flashing": true,
+    "flips_red_blue": [
+      8,
+      8
+    ],
+    "from": "東北方",
+    "to": "西南方",
+    "message": "緊急車輛（警示燈閃爍） #5294 從東北方駛來、往西南方行駛，請讓出道路！"
+  }
+]

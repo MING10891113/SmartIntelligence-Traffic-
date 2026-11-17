@@ -1,0 +1,68 @@
+[
+  {
+    "t": 0.133,
+    "f": 2,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      1
+    ],
+    "animal": "horse",
+    "message": "注意：畫面正前方有馬闖入道路，請減速慢行。"
+  },
+  {
+    "t": 3.2,
+    "f": 48,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      9
+    ],
+    "animal": "dog",
+    "message": "注意：畫面正前方有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 9.2,
+    "f": 138,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      59
+    ],
+    "animal": "dog",
+    "message": "注意：畫面右側有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 15.2,
+    "f": 228,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      59
+    ],
+    "animal": "dog",
+    "message": "注意：畫面正前方有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 18.2,
+    "f": 273,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      65
+    ],
+    "animal": "dog",
+    "message": "注意：畫面正前方有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 21.2,
+    "f": 318,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      66
+    ],
+    "animal": "dog",
+    "message": "注意：畫面正前方有狗闖入道路，請減速慢行。"
+  }
+]

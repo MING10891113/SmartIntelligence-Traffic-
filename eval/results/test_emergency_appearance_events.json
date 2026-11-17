@@ -1,0 +1,90 @@
+[
+  {
+    "t": 6.0,
+    "f": 90,
+    "kind": "EMERGENCY_VEHICLE",
+    "level": 1,
+    "ids": [
+      13
+    ],
+    "emergency_prob": 0.96,
+    "flashing": false,
+    "flips_red_blue": [
+      0,
+      0
+    ],
+    "from": "畫面左方",
+    "to": "畫面右方",
+    "message": "注意：救護車／緊急車輛 #13 從畫面左方駛來（未偵測到閃爍警示燈）。"
+  },
+  {
+    "t": 11.0,
+    "f": 165,
+    "kind": "EMERGENCY_VEHICLE",
+    "level": 1,
+    "ids": [
+      23,
+      44
+    ],
+    "emergency_prob": 1.0,
+    "flashing": false,
+    "flips_red_blue": [
+      0,
+      0
+    ],
+    "from": "畫面左方",
+    "to": "畫面右方",
+    "message": "注意：救護車／緊急車輛 #23 從畫面左方駛來（未偵測到閃爍警示燈）。"
+  },
+  {
+    "t": 12.8,
+    "f": 192,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      23,
+      44
+    ],
+    "speed_from_to_bh_s": [
+      2.83,
+      0.66
+    ],
+    "decel_s": 0.4,
+    "fell": false,
+    "message": "疑似事故：汽車 #44 在畫面正前方高速中急停，且一度被遮蔽（撞擊物／煙塵），研判撞擊路邊物體。已通報控制中心，請後方來車減速。"
+  },
+  {
+    "t": 25.4,
+    "f": 381,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      68
+    ],
+    "speed_from_to_bh_s": [
+      3.07,
+      0.91
+    ],
+    "decel_s": 0.6,
+    "fell": false,
+    "message": "注意：汽車 #68 在畫面正前方急煞停在路中，前方可能有狀況，請減速。"
+  },
+  {
+    "t": 25.667,
+    "f": 385,
+    "kind": "EMERGENCY_VEHICLE",
+    "level": 1,
+    "ids": [
+      68
+    ],
+    "emergency_prob": 1.0,
+    "flashing": false,
+    "flips_red_blue": [
+      0,
+      0
+    ],
+    "from": "畫面左方",
+    "to": "畫面右方",
+    "message": "注意：救護車／緊急車輛 #68 從畫面左方駛來（未偵測到閃爍警示燈）。"
+  }
+]
