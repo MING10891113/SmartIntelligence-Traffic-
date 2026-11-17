@@ -1,0 +1,17 @@
+# 影片與模型權重（檔案大，不進版控）
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.pt
+*.onnx
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
