@@ -1,5 +1,27 @@
 [
   {
+    "id": "45140720873",
+    "branch": "docs/add-project-doc",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "323e6b84eecc09e7971ea24864b5466efaac8374",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-11-23 16:41:53 +08:00",
+    "recorded_at_taipei": "2026-11-23 16:42:02 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45140720873",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45140720873.md"
+  },
+  {
     "id": "44032990447",
     "branch": "main",
     "actor": "ccalice07",

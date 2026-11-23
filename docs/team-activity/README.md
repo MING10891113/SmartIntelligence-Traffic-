@@ -6,4 +6,5 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-11-23 16:41:53 +08:00 | ccalice07 | docs/add-project-doc | docs: add group project document from Google Docs | [查看](pushes/45140720873.md) |
 | 2026-11-17 14:40:45 +08:00 | ccalice07 | main | ci: add automatic team upload records | [查看](pushes/44032990447.md) |
