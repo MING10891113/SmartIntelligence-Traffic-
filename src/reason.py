@@ -203,7 +203,9 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             j = i
             while j > 0 and ts[i] - ts[j - 1] <= 0.5:
                 j -= 1
-            if any(clip[j:i + 1]):
+            # a clipped box, or a window spanning a re-join (the new detection's box differs
+            # in size/shape), gives a "speed" that is box change, not motion
+            if any(clip[j:i + 1]) or any(r.get("stitch") for r in rows[j + 1:i + 1]):
                 raw[i] = None
         sp = [None if raw[i] is None else float(np.median([v for v in raw[max(0, i - 1):i + 2] if v is not None]))
               for i in range(len(rows))]
@@ -241,6 +243,15 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             after = [sp[k] for k in range(i, len(rows)) if sp[k] is not None and ts[k] - ts[i] <= STAY_SLOW_S]
             lasted = (ts[min(len(rows) - 1, i + len(after))] - ts[i] >= STAY_SLOW_S * 0.8
                       or rows[-1]["t"] - ts[i] >= STAY_SLOW_S * 0.8)
+            # hidden during the stop (impact, debris, a falling tree): while being covered the
+            # box jitters, so judge "stayed stopped" on what is seen once it reappears
+            rejoin = [st for st in stitch_ts if ts[i] <= st <= ts[i] + STAY_SLOW_S]
+            if decel and rejoin:
+                s0 = rejoin[0] + 0.5
+                seen = [sp[k] for k in range(len(rows)) if sp[k] is not None and s0 <= ts[k] <= s0 + STAY_SLOW_S]
+                if len(seen) >= 3:
+                    after = seen
+                    lasted = lasted or ts[-1] - s0 >= STAY_SLOW_S * 0.8
             if decel and not fell and (not lasted or np.median(after) > STAY_FRAC * peak):
                 continue
             r = rows[i]
@@ -825,6 +836,40 @@ def detect_cuts(video, stride):
     return sorted(cuts)
 
 
+def stall_times(video, stride, freeze_diff=0.5, moving_diff=1.5, min_s=0.25):
+    """Times (s) when the recording froze: the picture stops changing while traffic was
+    moving, then jumps. Every car seems to stop dead at once, which is not braking.
+    Short repeats (1-2 frames) are encoder frame padding and are ignored."""
+    cap = cv2.VideoCapture(str(video))
+    fps_out = (cap.get(cv2.CAP_PROP_FPS) or 30.0) / stride
+    out, run, prev, diffs, src_i, f = [], [], None, [], -1, 0
+    while cap.grab():
+        src_i += 1
+        if src_i % stride:
+            continue
+        _, frame = cap.retrieve()
+        g = cv2.cvtColor(cv2.resize(frame, (64, 36)), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        if prev is not None:
+            d = float(np.mean(np.abs(g - prev)))
+            med = float(np.median(diffs[-30:])) if diffs else d
+            if d < freeze_diff and med > moving_diff:
+                run.append(f / fps_out)
+            else:
+                if run and run[-1] - run[0] >= min_s:
+                    out += run
+                run = []
+                diffs.append(d)
+        prev, f = g, f + 1
+    return out
+
+
+def during_stall(e, stalls):
+    if e["kind"] not in ("HARD_DECEL", "ACCIDENT", "MOTO_CRASH"):
+        return False
+    t0, t1 = e["t"] - e.get("decel_s", 0.0) - 0.5, e["t"] + STAY_SLOW_S
+    return any(t0 <= s <= t1 for s in stalls)
+
+
 def night_frames(video, stride, thresh=70):
     """Processed-frame indices that are dark (median grey < thresh). At night headlight
     glare hides cars for a moment, which must not read as 'hidden by an impact'."""
@@ -1053,6 +1098,7 @@ def main():
     ap.add_argument("--no-foreign", action="store_true", help="skip the fallen-cargo / debris detector")
     ap.add_argument("--ev-appearance-alerts", action="store_true",
                     help="also alert on emergency-vehicle appearance without flashing lights (more false alarms)")
+    ap.add_argument("--no-render", action="store_true", help="only write events.json, skip the alert video")
     ap.add_argument("--north-deg", type=float, default=None,
                     help="image direction of north in degrees (0 = up, clockwise); gives compass directions")
     args = ap.parse_args()
@@ -1078,6 +1124,10 @@ def main():
     else:
         struct_at = shot_structures(args.video, args.stride, cuts, 640, 360, by_frame=by_frame)
         events = fixed_camera_events(segs, by_frame, w, h, night_frames(args.video, args.stride), None, struct_at)
+        stalls = stall_times(args.video, args.stride)
+        if stalls:
+            print(f"stream froze at: {sorted({round(s, 1) for s in stalls})}")
+            events = [e for e in events if not during_stall(e, stalls)]
         if not args.no_foreign:
             events += foreign_object_events(args.video, args.stride, cuts, by_frame, fps_out, static_ids)
     ev, ev_keys = emergency_events(args.video, args.stride, segs, w, h, fps_out, args.north_deg, args.moving_camera,
@@ -1091,8 +1141,9 @@ def main():
     for e in events:
         print(f"{e['t']:7.2f}s  {e['kind']:<15} L{e['level']}  {e['message']}")
     print(f"{len(events)} events")
-    render(args.video, args.stride, events, display_tracks(segs, fps_out), out, fps_out)
-    print("video:", out)
+    if not args.no_render:
+        render(args.video, args.stride, events, display_tracks(segs, fps_out), out, fps_out)
+        print("video:", out)
 
 
 if __name__ == "__main__":

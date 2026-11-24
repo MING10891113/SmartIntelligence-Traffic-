@@ -16,22 +16,6 @@
     "t_end": 46.933
   },
   {
-    "t": 52.2,
-    "f": 783,
-    "kind": "HARD_DECEL",
-    "level": 1,
-    "ids": [
-      3195
-    ],
-    "speed_from_to_bh_s": [
-      2.58,
-      0.6
-    ],
-    "decel_s": 0.47,
-    "fell": false,
-    "message": "注意：汽車 #3195 在畫面右側急煞停在路中，前方可能有狀況，請減速。"
-  },
-  {
     "t": 65.8,
     "f": 987,
     "kind": "FOREIGN_OBJECT",

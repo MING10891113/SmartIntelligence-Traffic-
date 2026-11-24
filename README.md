@@ -21,6 +21,8 @@ flowchart LR
 | 檔案 | 說明 |
 |---|---|
 | `scripts/run_pipeline.py` | 一鍵執行 ①＋②，依鏡頭類型自動帶入參數 |
+| `src/realtime.py` | 即時模式：攝影機／RTSP 串流輸入，逐幀偵測＋即時規則，警示即時推送 |
+| `scripts/alert_receiver.py` | 接收即時警示（webhook）的範例伺服器，之後可在這裡轉發給駕駛或控制中心 |
 | `src/detect_track.py` | YOLO11 + BoT-SORT 偵測與追蹤（車輛、機車、行人、貓狗馬羊牛），輸出每幀位置、類別、信心值 |
 | `src/reason.py` | 軌跡整理、場景理解、事件規則與中文警示疊加 |
 | `configs/botsort_tuned.yaml` | 一般設定：遺失目標保留 5 秒 |
@@ -80,6 +82,55 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 
 > 影片不納入版控（見 `.gitignore`），請放在 `data/`。YOLO 預訓練權重第一次執行時會自動下載。
 
+## 即時模式 Real-time
+
+```mermaid
+flowchart LR
+    S[攝影機／RTSP 串流] --> F["讀取執行緒<br/>只留最新一幀"]
+    F --> Y["YOLO11 + BoT-SORT<br/>逐幀，GPU 自動啟用"]
+    Y --> O["即時推理<br/>每 0.5 秒對最近 8 秒軌跡套用規則"]
+    O --> A[畫面警示]
+    O --> J[(events.jsonl)]
+    O --> W[Webhook 推送]
+```
+
+```bash
+python src/realtime.py rtsp://帳號:密碼@192.168.1.10:554/stream1 --show --north-deg 0
+python src/realtime.py 0 --show                                  # USB 攝影機
+python src/realtime.py data/intersection.mp4 --show              # 影片檔，以攝影機速度播放（模擬即時）
+python src/realtime.py ... --save outputs/live.mp4               # 錄下畫面
+python src/realtime.py ... --webhook http://127.0.0.1:8000/alert # 每則警示以 JSON POST 出去
+python scripts/alert_receiver.py --port 8000                     # 接收端範例
+```
+
+- **不會越跑越慢**：偵測速度跟不上攝影機時直接跳過舊畫面，只處理最新一幀，延遲維持固定。
+- **即時可用的規則**：急煞、事故、機車倒地、動物闖入、緊急車輛（含來向）；行車記錄器的碰撞風險、失控。每則警示附「偵測延遲」：急煞類需觀察 1.5 秒確認車輛真的停住，約延遲 1.7 秒；動物、緊急車輛幾乎立即。
+- **串流異常處理**：
+  - 斷線自動重連（1、2、4…最多 10 秒重試）。
+  - 畫面凍結（網路卡頓、整段相同畫面）時不判斷急煞，避免所有車同時「急停」造成誤報。
+  - 換鏡頭或重新連線時重設追蹤。
+- **遮擋補框**：車輛被燈柱擋住時，依原本速度預測位置，畫虛線框（最多 1 秒）。
+- **尚未即時化**：掉落物偵測（需要整段影片建立背景與路口結構），目前仍只在離線模式。
+
+### 使用 GPU
+1. 到 [pytorch.org](https://pytorch.org/get-started/locally/) 選擇顯示卡對應的 CUDA 版本，安裝 GPU 版 PyTorch。
+2. 執行時不用加參數，`--device auto` 會自動使用 GPU 並開啟 FP16。
+3. 想更快可轉成 TensorRT：`yolo export model=yolo11s.pt format=engine half=True`，再用 `--model yolo11s.engine`。
+
+模型選擇：CPU 用 `yolo11n`；GPU 可用 `yolo11s`／`yolo11m`，搭配 `--imgsz 960` 或 `1280` 抓遠處機車。
+
+### 測試結果（CPU，2 核心）
+
+| 測試 | 結果 |
+|---|---|
+| 速度：yolo11n／yolo11s，640 | 每秒 10.4／5.9 幀；延遲中位數 97／175 ms |
+| 正常車流（自錄路口 48–72 秒） | 0 誤報；閃爍警示燈車輛偵測到，方向正確 |
+| 事故合輯 4–18 秒（撞樹） | 撞樹事故偵測到（延遲 1.7 秒） |
+| 動物照片 8 張 | 6 張觸發警示，類別全對 |
+| 網路串流中斷 7 秒 | 自動重連，同一台救護車不重複警示，webhook 正常收到 |
+
+GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡的電腦上執行，結束時印出的 `fps`、`latency_ms` 就是實測值。
+
 ## 成果截圖
 
 | 事故（撞樹）＋碎片 | 卡車掉落物 |
@@ -100,13 +151,14 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
   - **警示（第一版）**：中文文字疊加在影片上，分「注意」與「危險」兩級，並標示方位。
   - **測試結果**：
     - 事故合輯（人工標註 6 起）：抓到 2 起（撞樹、卡車掉落物），標註區間內的誤報由 2 降到 0。
-    - 正常車流影片：誤報由 38 降到 4。
+    - 正常車流影片：誤報由 38 降到 3（影片本身卡頓造成的「急煞」誤報已排除）。
 - **進行中**
+  - **即時串流／即時運行**：`src/realtime.py` 已可接攝影機與 RTSP 串流，逐幀偵測並即時發出警示（含 webhook 推送）；在 CPU 上每秒 6–10 幀、延遲約 0.1–0.2 秒。GPU 版程式已完成但尚未在顯示卡上實測；掉落物偵測尚未即時化。
   - **救護車／緊急車輛**：偵測車頂紅藍燈閃爍並回報來向；分類器驗證集（329 張）召回 84%、誤判 1.7%。閃爍燈只用合成畫面測過（偵測與方向正確，穩定紅燈對照組無誤判）。
   - **動物**：可辨識狗、貓、牛等；公開照片 8 張中 6 張觸發警示，1 隻貓被判成狗。尚需真實道路影片驗證。
 - **規劃中**
   - 語音警示。
-  - 即時運行（目前 CPU 離線處理，每幀約 1.6–2 秒）。
+  - 推播給駕駛：目前已能把警示以 webhook 送出，接收端尚未串接 App 或路側看板。
 
 **English**
 - **Done**
@@ -116,20 +168,25 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
   - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction.
   - **Results**:
     - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
-    - Normal-traffic video: false alarms reduced from 38 to 4.
+    - Normal-traffic video: false alarms reduced from 38 to 3 (a "hard braking" alarm caused by the video freezing is now filtered out).
 - **In progress**
+  - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
   - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
   - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
 - **Planned**
   - Voice alerts.
-  - Real-time operation (currently offline on CPU, about 1.6–2 s per frame).
+  - Pushing alerts to drivers: alerts are already sent out by webhook; no app or roadside sign receives them yet.
 
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
 - 緊急車輛分類器的訓練照片多為歐美／印度車輛，在台灣路口會把彩繪廣告的公車、貨車誤判成緊急車輛，因此預設只依「閃爍警示燈」發警示；分類器也分不出救護車、消防車與警車。
 - 動物警示目前不分路面與人行道。
 - 規則門檻由少數影片調整，有過擬合風險，需要更多標註資料驗證。
-- 只處理已錄好的影片，尚未接即時串流。
+- 即時模式：
+  - 掉落物偵測與路口結構學習（燈柱、號誌臂）只在離線模式，即時模式下被燈柱切到的車框較容易誤判急煞。
+  - 急煞類警示需確認 1.5 秒，約延遲 1.7 秒。
+  - 每秒少於 3 幀時，閃爍警示燈可能抓不到。
+- 畫面凍結過濾會把影片剪輯中的定格與慢動作也當成卡頓，該段時間內不發急煞警示；現場攝影機不受影響。
 
 <!-- team-activity:start -->
 ## 自動組員更新紀錄

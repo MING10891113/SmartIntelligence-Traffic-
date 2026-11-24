@@ -1,0 +1,660 @@
+"""Real-time mode: camera / RTSP stream in, live alerts out.
+
+The offline pipeline (detect_track.py -> reason.py) looks at the whole video before
+deciding anything. Here every frame is handled as it arrives:
+
+    FrameSource (thread) -> YOLO + BoT-SORT (GPU if available) -> OnlineReasoner -> alerts
+      keeps only the newest      one frame at a time,                re-runs the reason.py
+      frame, so a slow model     tracker state kept between           rules on the last 8 s
+      skips frames instead of    frames                               of every track, every
+      falling behind                                                  0.5 s; reports each
+                                                                      event once
+
+Alerts go to the console, a JSON-lines log and (optionally) an HTTP webhook, and are
+drawn on the live view (--show) and/or a recording (--save).
+
+Rules available live: hard braking, accident, scooter crash, animal on road, emergency
+vehicle (flashing lights, with direction); dashcam: collision risk, loss of control.
+Not yet live (need the whole video in reason.py): fallen-object detector, re-joining
+tracks across long occlusions, per-shot structure learning.
+
+Usage (from the repo root):
+    python src/realtime.py rtsp://user:pass@192.168.1.10:554/stream1 --show
+    python src/realtime.py 0 --show                                   # webcam
+    python src/realtime.py data/intersection.mp4 --show --north-deg 0 # file, paced like a camera
+    python src/realtime.py data/intersection.mp4 --every-frame --stride 2 --save outputs/rt.mp4
+    python src/realtime.py ... --webhook http://127.0.0.1:8000/alert  # POST each alert as JSON
+    python src/realtime.py ... --model yolo11s.engine                 # TensorRT (see README)
+"""
+import argparse
+import json
+import queue
+import sys
+import threading
+import time
+import urllib.request
+from collections import Counter, defaultdict, deque
+from datetime import datetime
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reason as R                                   # noqa: E402  (rules shared with the offline pipeline)
+from detect_track import ALL_IDS, class_label        # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+BUFFER_S = 8.0        # history kept per track (longest rule window + margin)
+EVAL_EVERY_S = 0.5    # how often the rules are re-run
+ACTIVE_S = 3.0        # a track not seen for this long is no longer evaluated
+REPEAT_S = 10.0       # the same kind of alert for the same object is not repeated within this
+SHOW_S = 4.0          # an alert stays on screen this long
+PREDICT_S = 1.0       # a vehicle that disappears keeps a predicted (dashed) box this long
+MAX_DELAY_S = 3.0     # an alert found later than this after the moment is dropped (too late to help)
+FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is moving = stream stalled
+MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
+STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
+STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
+EV_CLASSES = {"car", "truck", "bus"}
+
+
+# ---------------------------------------------------------------- input
+class FrameSource(threading.Thread):
+    """Reads frames in the background.
+
+    Live sources (camera index, rtsp://, http://): only the newest frame is kept, so when
+    the detector is slower than the camera it skips frames instead of lagging behind.
+    The stream is reopened if it drops.
+    Files: paced at their own fps to imitate a camera (same frame skipping), or with
+    every_frame=True handed over one by one (for testing; nothing is skipped)."""
+
+    def __init__(self, src, every_frame=False, stride=1, start_s=0.0, duration_s=None):
+        super().__init__(daemon=True)
+        self.src = int(src) if str(src).isdigit() else str(src)
+        self.live = isinstance(self.src, int) or "://" in self.src
+        self.every_frame = every_frame and not self.live
+        self.stride = max(1, stride)
+        self.cap = self._open()
+        if not self.cap.isOpened():
+            raise SystemExit(f"cannot open source: {src}")
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 30.0
+        if self.fps > 120 or self.fps < 1:
+            self.fps = 30.0
+        self.width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        self.height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        self.start_frame = 0
+        if not self.live and start_s:
+            self.start_frame = int(start_s * self.fps)
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, self.start_frame)
+        self.duration_s = duration_s
+        self.end_frame = None if duration_s is None or self.live else self.start_frame + int(duration_s * self.fps)
+        self.q = queue.Queue(maxsize=8 if self.every_frame else 1)
+        self.stopped = False
+        self.grabbed = 0
+        self.dropped = 0
+        self.epoch = 0                                 # bumped on every reconnect
+
+    def _open(self):
+        cap = cv2.VideoCapture(self.src)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)        # ask the backend not to queue old frames
+        return cap
+
+    def _timed_out(self, t0):
+        return self.live and self.duration_s is not None and time.monotonic() - t0 > self.duration_s
+
+    def run(self):
+        t0 = time.monotonic()
+        idx = self.start_frame - 1
+        backoff = 0
+        while not self.stopped:
+            ok = self.cap.grab()
+            if not ok:
+                if not self.live:
+                    break
+                # camera / network hiccup: reconnect with back-off (1, 2, 4 ... 10 s)
+                if backoff == 0:
+                    print(f"[source] stream lost at {time.monotonic() - t0:.1f}s, reconnecting ...", flush=True)
+                self.cap.release()
+                backoff = min(10.0, max(1.0, backoff * 2))
+                end = time.monotonic() + backoff
+                while time.monotonic() < end and not self.stopped and not self._timed_out(t0):
+                    time.sleep(0.2)
+                if self.stopped or self._timed_out(t0):
+                    break
+                self.cap = self._open()
+                if self.cap.isOpened():
+                    self.epoch += 1                    # tracks from before the gap are stale
+                    print(f"[source] reconnected at {time.monotonic() - t0:.1f}s", flush=True)
+                continue
+            backoff = 0
+            idx += 1
+            if self.end_frame is not None and idx >= self.end_frame:
+                break
+            if (idx - self.start_frame) % self.stride:
+                continue
+            ok, frame = self.cap.retrieve()
+            if not ok:
+                continue
+            self.grabbed += 1
+            if self.live:
+                media_t = time.monotonic() - t0
+                if self.duration_s is not None and media_t > self.duration_s:
+                    break
+            else:
+                media_t = idx / self.fps
+                if not self.every_frame:              # imitate a camera: frame i arrives at i/fps
+                    wait = t0 + (idx - self.start_frame) / self.fps - time.monotonic()
+                    if wait > 0:
+                        time.sleep(wait)
+            item = (frame, media_t, time.monotonic(), self.epoch)
+            if self.every_frame:
+                self.q.put(item)
+            else:
+                try:
+                    self.q.get_nowait()
+                    self.dropped += 1
+                except queue.Empty:
+                    pass
+                self.q.put(item)
+        self.q.put(None)
+
+    def read(self):
+        return self.q.get()
+
+    def stop(self):
+        self.stopped = True
+
+
+# ---------------------------------------------------------------- reasoning
+class OnlineReasoner:
+    """Keeps the last BUFFER_S seconds of every track and re-runs the offline rules on
+    that window. A rule that needs to see what happens *after* a moment (a hard brake
+    must stay slow for 1.5 s) simply fires once that much has been observed, so each
+    alert carries its detection delay."""
+
+    def __init__(self, width, height, moving_camera=False, north_deg=None):
+        self.w, self.h = width, height
+        self.moving = moving_camera
+        self.north = north_deg
+        self.rows = defaultdict(deque)            # track id -> recent rows
+        self.by_frame = defaultdict(list)         # frame no -> rows
+        self.frame_t = deque()                    # (frame no, t) in arrival order, for pruning
+        self.lights = defaultdict(deque)          # track id -> (t, (red, blue)) roof-light scores
+        self.ev_prob = {}                         # track id -> emergency-vehicle probability
+        self.emitted = deque()                    # recent alerts, to avoid repeats
+        self.final = set()                        # (kind, id): wrecks are not reported twice
+        self.stalls = deque()                     # times the stream froze
+        self.alias = {}                           # tracker id -> key of the track it continues
+        self.n_split = 0
+        self.last_eval = -1e9
+        self._clf = None
+
+    def note_stall(self, t):
+        """A frozen stream makes every car 'stop dead' at once - not braking."""
+        self.stalls.append(t)
+        while self.stalls and t - self.stalls[0] > BUFFER_S:
+            self.stalls.popleft()
+
+    def _during_stall(self, e):
+        if e["kind"] not in STOP_KINDS:
+            return False
+        t0, t1 = e["t"] - e.get("decel_s", 0.0) - 0.5, e["t"] + R.STAY_SLOW_S
+        return any(t0 <= s <= t1 for s in self.stalls)
+
+    def reset(self):                              # scene cut: old tracks belong to another view
+        self.rows.clear()
+        self.by_frame.clear()
+        self.frame_t.clear()
+        self.lights.clear()
+        self.alias.clear()
+        self.emitted.clear()                      # positions of earlier alerts refer to the old view
+
+    def _rejoin(self, r, seen_keys):
+        """Impacts, smoke and debris hide a car for a moment and the tracker restarts it
+        under a new ID - exactly at the moving->stopped moment we care about. A new vehicle
+        track that starts where a just-lost one should be continues the old track
+        (the live counterpart of reason.stitch)."""
+        if r["cls"] not in R.VEHICLES:
+            return None
+        bx, by = (r["xyxy"][0] + r["xyxy"][2]) / 2, (r["xyxy"][1] + r["xyxy"][3]) / 2
+        bh = r["xyxy"][3] - r["xyxy"][1]
+        best = None
+        for key, dq in self.rows.items():
+            last = dq[-1]
+            gap = r["t"] - last["t"]
+            x1, y1, x2, y2 = last["xyxy"]
+            m = 0.03 * self.w
+            if (key in seen_keys or len(dq) < 3 or not 0 < gap <= 1.5 or last["cls"] not in R.VEHICLES
+                    or not (x1 > m and x2 < self.w - m and y1 > m and y2 < self.h - m) or y2 - y1 < 0.06 * self.h):
+                continue
+            tail = [q for q in dq if last["t"] - q["t"] <= 0.5]
+            vx = vy = 0.0
+            if len(tail) >= 2 and tail[-1]["t"] > tail[0]["t"]:
+                dt = tail[-1]["t"] - tail[0]["t"]
+                vx = ((tail[-1]["xyxy"][0] + tail[-1]["xyxy"][2]) - (tail[0]["xyxy"][0] + tail[0]["xyxy"][2])) / 2 / dt
+                vy = ((tail[-1]["xyxy"][1] + tail[-1]["xyxy"][3]) - (tail[0]["xyxy"][1] + tail[0]["xyxy"][3])) / 2 / dt
+            ah = y2 - y1
+            dist = np.hypot(bx - ((x1 + x2) / 2 + vx * gap), by - ((y1 + y2) / 2 + vy * gap)) / max(ah, bh)
+            if dist <= 0.8 and 0.6 <= bh / max(ah, 1) <= 1.6 and (best is None or dist < best[0]):
+                best = (dist, key)
+        return best and best[1]
+
+    @staticmethod
+    def _jumped(a, b):
+        """Same rule as reason.split_at_jumps: further / bigger change than a vehicle can make."""
+        ha, hb = a["xyxy"][3] - a["xyxy"][1], b["xyxy"][3] - b["xyxy"][1]
+        wa, wb = a["xyxy"][2] - a["xyxy"][0], b["xyxy"][2] - b["xyxy"][0]
+        steps = max(1.0, (b["t"] - a["t"]) * 15.0)          # in 15 fps frames
+        d = np.hypot((a["xyxy"][0] + a["xyxy"][2] - b["xyxy"][0] - b["xyxy"][2]) / 2,
+                     (a["xyxy"][1] + a["xyxy"][3] - b["xyxy"][1] - b["xyxy"][3]) / 2)
+        ratio = max(ha / max(hb, 1), hb / max(ha, 1), wa / max(wb, 1), wb / max(wa, 1))
+        return d / max(ha, hb, wa, wb, 1.0) > 0.6 * steps or ratio > 1.7
+
+    def add(self, f, t, frame, dets):
+        seen = {self.alias.get(r["id"], r["id"]) for r in dets if r["id"] in self.alias or r["id"] in self.rows}
+        for r in dets:
+            key = self.alias.get(r["id"], r["id"])
+            if key in self.rows and self._jumped(self.rows[key][-1], r):
+                # the tracker handed this ID to another object (or kept it across a cut):
+                # continue under a fresh key so the jump is not read as motion
+                self.n_split += 1
+                self.alias[r["id"]] = key = (r["id"], self.n_split)
+            if key not in self.rows:
+                old = self._rejoin(r, seen)
+                if old is not None:
+                    self.alias[r["id"]] = key = old
+                    r = dict(r, stitch=True)
+                    seen.add(old)
+            self.rows[key].append(r)
+            x1, y1, x2, y2 = r["xyxy"]
+            if r["cls"] in EV_CLASSES and y2 - y1 >= 48:
+                self.lights[key].append((t, R.light_score(frame, r["xyxy"])))
+        self.by_frame[f] = dets
+        self.frame_t.append((f, t))
+        horizon = t - BUFFER_S
+        for store in (self.rows, self.lights):
+            for k in list(store):
+                dq = store[k]
+                while dq and (dq[0]["t"] if isinstance(dq[0], dict) else dq[0][0]) < horizon:
+                    dq.popleft()
+                if not dq:
+                    del store[k]
+        if len(self.alias) > 500:                 # forget aliases of tracks that have aged out
+            self.alias = {a: k for a, k in self.alias.items() if k in self.rows}
+        while self.frame_t and self.frame_t[0][1] < horizon:
+            self.by_frame.pop(self.frame_t.popleft()[0], None)
+        if t - self.last_eval < EVAL_EVERY_S:
+            return []
+        self.last_eval = t
+        return self._evaluate(t, f, frame)
+
+    def _evaluate(self, now, f_now, frame):
+        tracks = {tid: list(dq) for tid, dq in self.rows.items() if now - dq[-1]["t"] <= ACTIVE_S}
+        if not tracks:
+            return []
+        if self.moving:
+            events = R.dashcam_events(tracks, self.w, self.h) + R.loss_of_control_events(tracks, self.w, self.h)
+        else:
+            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h)
+        located = R.animal_events(tracks, self.w, self.h) + self._emergency(tracks, now, f_now, frame)
+        for e in located:
+            e["pos"] = [round(e["_xy"][0]), round(e["_xy"][1])]   # image position, for receivers
+        events += R.dedupe(located)
+        new = []
+        for e in sorted(events, key=lambda e: e["t"]):
+            e.pop("_xy", None)
+            if now - e["t"] > MAX_DELAY_S or self._during_stall(e):
+                continue
+            if self._is_new(e, now):
+                e["detected_at"] = round(now, 2)
+                e["delay_s"] = round(now - e["t"], 2)
+                new.append(e)
+        return new
+
+    def _is_new(self, e, now):
+        while self.emitted and now - self.emitted[0]["detected_at"] > REPEAT_S + BUFFER_S:
+            self.emitted.popleft()
+        ids = set(e["ids"])
+        if any((e["kind"], i) in self.final for i in ids):
+            return False
+        for o in self.emitted:
+            if o["kind"] != e["kind"] or abs(o["t"] - e["t"]) > REPEAT_S or e["level"] > o["level"]:
+                continue
+            if ids & set(o["ids"]):
+                return False
+            # same ambulance / animal under a new tracker ID: same kind, nearby, shortly after
+            if "pos" in e and "pos" in o and np.hypot(e["pos"][0] - o["pos"][0], e["pos"][1] - o["pos"][1]) \
+                    < 0.35 * np.hypot(self.w, self.h):
+                return False
+        self.emitted.append(e)
+        if e["level"] == 2 and e["kind"] in ("ACCIDENT", "MOTO_CRASH", "EMERGENCY_VEHICLE", "LOSS_OF_CONTROL"):
+            self.final.update((e["kind"], i) for i in ids)
+        return True
+
+    def _classify(self, frame, box):
+        if not R.EV_MODEL.exists():
+            return 0.0
+        if self._clf is None:
+            from ultralytics import YOLO
+            self._clf = YOLO(str(R.EV_MODEL))
+            self._em = [i for i, n in self._clf.names.items() if n == "emergency"][0]
+        x1, y1, x2, y2 = box
+        px, py = 0.1 * (x2 - x1), 0.1 * (y2 - y1)
+        c = frame[int(max(0, y1 - py)):int(min(self.h, y2 + py)), int(max(0, x1 - px)):int(min(self.w, x2 + px))]
+        if not c.size:
+            return 0.0
+        return float(self._clf.predict(c, imgsz=224, verbose=False)[0].probs.data[self._em])
+
+    def _emergency(self, tracks, now, f_now, frame):
+        out = []
+        for tid, rows in tracks.items():
+            if (R.track_class(rows) not in EV_CLASSES or rows[-1]["t"] - rows[0]["t"] < 1.0
+                    or ("EMERGENCY_VEHICLE", tid) in self.final):
+                continue
+            ser = list(self.lights.get(tid, []))
+            ts = [t for t, _ in ser]
+            blink_r, nr = R.flashing(ts, [v[0] for _, v in ser])
+            blink_b, nb = R.flashing(ts, [v[1] for _, v in ser])
+            if not (blink_r or blink_b):
+                continue
+            if tid not in self.ev_prob and rows[-1]["f"] == f_now:
+                self.ev_prob[tid] = self._classify(frame, rows[-1]["xyxy"])
+            p = self.ev_prob.get(tid, 0.0)
+            moving = not R.is_static(rows)
+            frm, to = R.heading_words(rows, None if self.moving else self.north)
+            what = "救護車／緊急車輛" if p >= R.EV_PROB else "緊急車輛（警示燈閃爍）"
+            msg = (f"{what} #{tid} 從{frm}駛來、往{to}行駛，請讓出道路！" if frm and moving
+                   else f"{what} #{tid} 正在附近執勤，請注意讓道！")
+            x1, y1, x2, y2 = rows[-1]["xyxy"]
+            out.append({"_xy": ((x1 + x2) / 2, (y1 + y2) / 2, y2 - y1), "t": round(now, 3), "f": rows[-1]["f"],
+                        "kind": "EMERGENCY_VEHICLE", "level": 2, "ids": [tid], "emergency_prob": round(p, 2),
+                        "flashing": True, "flips_red_blue": [nr, nb], "from": frm, "to": to, "message": msg})
+        return out
+
+
+# ---------------------------------------------------------------- output
+class Webhook(threading.Thread):
+    """POSTs each alert as JSON without holding up the video loop."""
+
+    def __init__(self, url):
+        super().__init__(daemon=True)
+        self.url, self.q, self.failed = url, queue.Queue(), 0
+
+    def send(self, event):
+        self.q.put(event)
+
+    def run(self):
+        while True:
+            e = self.q.get()
+            try:
+                req = urllib.request.Request(self.url, data=json.dumps(e, ensure_ascii=False).encode("utf-8"),
+                                             headers={"Content-Type": "application/json"})
+                urllib.request.urlopen(req, timeout=3).read()
+            except Exception as ex:                      # a dead receiver must not stop the system
+                self.failed += 1
+                if self.failed <= 3:
+                    print(f"[webhook] {ex}", flush=True)
+
+
+class Renderer:
+    def __init__(self, width, height):
+        self.w, self.h = width, height
+        self.font = R.load_font(int(height * 0.034))
+        self.small = R.load_font(int(height * 0.024))
+
+    def draw(self, frame, dets, predicted, alerts, now, hud):
+        hot = {}
+        for e in alerts:
+            for i in e["ids"]:
+                hot[i] = max(hot.get(i, 0), e["level"])
+        th = max(2, self.h // 360)
+        for o, occluded in [(d, False) for d in dets] + [(p, True) for p in predicted]:
+            x1, y1, x2, y2 = map(int, o["xyxy"])
+            lvl = hot.get(o["id"], 0)
+            base = ((255, 200, 0) if o["cls"] in ("person", "bicycle", "motorcycle")
+                    else (255, 0, 255) if o["cls"] in R.ANIMALS else (80, 220, 80))
+            col = (0, 0, 255) if lvl == 2 else (0, 165, 255) if lvl == 1 else base
+            if occluded:
+                R.dashed_rect(frame, (x1, y1), (x2, y2), col, th)
+            else:
+                cv2.rectangle(frame, (x1, y1), (x2, y2), col, th * (2 if lvl else 1))
+        img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        d = ImageDraw.Draw(img, "RGBA")
+        for o, occluded in [(d_, False) for d_ in dets] + [(p, True) for p in predicted]:
+            name = "人" if o["cls"] == "person" else R.ZH.get(o["cls"], o["cls"])
+            d.text((o["xyxy"][0], max(0, o["xyxy"][1] - self.h * 0.03)),
+                   f"{name} #{o['id']}" + ("（遮擋）" if occluded else ""), font=self.small,
+                   fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 255))
+        d.rectangle([0, 0, d.textbbox((0, 0), hud, font=self.small)[2] + 16, self.h * 0.04], fill=(0, 0, 0, 150))
+        d.text((8, 2), hud, font=self.small, fill=(255, 255, 255, 255))
+        y = self.h - 12
+        for e in sorted(alerts, key=lambda e: (-e["level"], -e["detected_at"]))[:2]:
+            bg = (200, 30, 30, 215) if e["level"] == 2 else (230, 140, 20, 215)
+            bbox = d.textbbox((0, 0), e["message"], font=self.font)
+            bh = bbox[3] - bbox[1] + 20
+            y -= bh
+            d.rectangle([0, y, self.w, y + bh], fill=bg)
+            d.text((16, y + 6), e["message"], font=self.font, fill=(255, 255, 255, 255))
+            y -= 6
+        return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
+
+
+def predicted_boxes(reasoner, seen_ids, now, width, height):
+    """Vehicles that just vanished (behind a pole, a bus): keep a box where they should be."""
+    out = []
+    for tid, dq in reasoner.rows.items():
+        if tid in seen_ids or not dq or dq[-1]["cls"] not in R.VEHICLES:
+            continue
+        last = dq[-1]
+        gap = now - last["t"]
+        if not 0 < gap <= PREDICT_S:
+            continue
+        tail = [r for r in dq if last["t"] - r["t"] <= 0.5]
+        if len(tail) < 3 or tail[-1]["t"] <= tail[0]["t"]:
+            continue
+        dt = tail[-1]["t"] - tail[0]["t"]
+        vx = ((tail[-1]["xyxy"][0] + tail[-1]["xyxy"][2]) - (tail[0]["xyxy"][0] + tail[0]["xyxy"][2])) / 2 / dt
+        vy = ((tail[-1]["xyxy"][1] + tail[-1]["xyxy"][3]) - (tail[0]["xyxy"][1] + tail[0]["xyxy"][3])) / 2 / dt
+        x1, y1, x2, y2 = last["xyxy"]
+        box = [x1 + vx * gap, y1 + vy * gap, x2 + vx * gap, y2 + vy * gap]
+        if box[0] > 0 and box[1] > 0 and box[2] < width and box[3] < height:
+            out.append({"id": tid, "cls": last["cls"], "xyxy": box})
+    return out
+
+
+def pick_device(want):
+    import torch
+    if want != "auto":
+        return want, want not in ("cpu", "mps")
+    if torch.cuda.is_available():
+        return "0", True
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps", False
+    return "cpu", False
+
+
+# ---------------------------------------------------------------- main loop
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("source", help="camera index (0), rtsp:// / http:// URL, or a video file")
+    ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
+    ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
+    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--conf", type=float, default=0.15)
+    ap.add_argument("--tracker", default=str(ROOT / "configs" / "botsort_tuned.yaml"))
+    ap.add_argument("--device", default="auto", help="auto (GPU if present), cpu, 0, mps")
+    ap.add_argument("--north-deg", type=float, default=None, help="image angle of north (0 = up, clockwise)")
+    ap.add_argument("--max-box-frac", type=float, default=0.30)
+    ap.add_argument("--show", action="store_true", help="open a live window (press q to quit)")
+    ap.add_argument("--save", default=None, help="record the annotated view to this .mp4")
+    ap.add_argument("--events", default=None, help="alert log (JSON lines); default outputs/realtime/")
+    ap.add_argument("--webhook", default=None, help="POST every alert as JSON to this URL")
+    ap.add_argument("--dump-tracks", default=None,
+                    help="also write every tracked box (JSON lines, same format as detect_track.py) for later analysis")
+    ap.add_argument("--every-frame", action="store_true", help="files only: process every frame, no skipping")
+    ap.add_argument("--stride", type=int, default=1, help="files only: use every Nth frame")
+    ap.add_argument("--start", type=float, default=0.0, help="files only: start at this second")
+    ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
+    args = ap.parse_args()
+
+    from ultralytics import YOLO
+    device, half = pick_device(args.device)
+    model = YOLO(args.model)
+    src = FrameSource(args.source, args.every_frame, args.stride, args.start, args.duration)
+    W, H = src.width, src.height
+    dummy = np.zeros((H, W, 3), np.uint8)
+    fp16 = {"half": True} if half else {}             # FP16 only on CUDA (newer ultralytics warns on half=False)
+    model.predict(dummy, imgsz=args.imgsz, device=device, verbose=False, **fp16)   # warm-up
+    print(f"source {args.source}  {W}x{H} @ {src.fps:.1f} fps  live={src.live}  device={device} half={half}  "
+          f"model={args.model} imgsz={args.imgsz}", flush=True)
+
+    reasoner = OnlineReasoner(W, H, args.camera == "dashcam", args.north_deg)
+    render = args.show or args.save
+    renderer = Renderer(W, H) if render else None
+    writer, rec_t, out_fps = None, None, src.fps
+    if args.save:
+        Path(args.save).parent.mkdir(parents=True, exist_ok=True)
+        out_fps = src.fps / max(1, args.stride) if args.every_frame else src.fps
+        writer = cv2.VideoWriter(args.save, cv2.VideoWriter_fourcc(*"mp4v"), out_fps, (W, H))
+    ev_path = Path(args.events) if args.events else ROOT / "outputs" / "realtime" / f"events_{datetime.now():%Y%m%d_%H%M%S}.jsonl"
+    ev_path.parent.mkdir(parents=True, exist_ok=True)
+    ev_log = open(ev_path, "a", encoding="utf-8")
+    hook = Webhook(args.webhook) if args.webhook else None
+    dump = open(args.dump_tracks, "w") if args.dump_tracks else None
+    if hook:
+        hook.start()
+
+    votes = defaultdict(Counter)
+    last_seen = {}
+    on_screen = []
+    prev_g, diffs, freeze_run = None, deque(maxlen=30), []
+    loop_t, lat = deque(maxlen=30), []
+    n, n_events, n_frozen, t_start, cur_epoch = 0, 0, 0, time.monotonic(), 0
+    src.start()
+    try:
+        while True:
+            item = src.read()
+            if item is None:
+                break
+            frame, t, captured, epoch = item
+            if epoch != cur_epoch:                     # stream came back after a gap: start tracking afresh
+                cur_epoch = epoch
+                reasoner.reset()
+                votes.clear()
+                prev_g = None
+                try:
+                    model.predictor.trackers[0].reset()
+                except Exception:
+                    pass
+            # scene cut (camera switched / replay): restart tracking.
+            # frozen stream (same picture again while traffic moves): skip the frame.
+            g = cv2.cvtColor(cv2.resize(frame, (64, 36)), cv2.COLOR_BGR2GRAY).astype(np.float32)
+            if prev_g is not None:
+                dd = float(np.mean(np.abs(g - prev_g)))
+                med = float(np.median(diffs)) if diffs else dd
+                if dd < FREEZE_DIFF and med > MOVING_DIFF:
+                    freeze_run.append(t)
+                    if freeze_run[-1] - freeze_run[0] >= STALL_MIN_S:   # short repeats are encoder padding
+                        for ft in freeze_run:
+                            reasoner.note_stall(ft)
+                    n_frozen += 1
+                    prev_g = g
+                    continue
+                freeze_run = []
+                if dd > 25 and dd > 4 * max(med, 2.0):
+                    print(f"[{t:8.2f}s] scene cut: tracking restarted", flush=True)
+                    reasoner.reset()
+                    votes.clear()                      # the tracker may reuse IDs from 1 again
+                    try:
+                        model.predictor.trackers[0].reset()
+                    except Exception:
+                        pass
+                diffs.append(dd)
+            prev_g = g
+
+            res = model.track(frame, persist=True, tracker=args.tracker, conf=args.conf, imgsz=args.imgsz,
+                              classes=list(ALL_IDS), device=device, verbose=False, **fp16)[0]
+            dets = []
+            if res.boxes.id is not None:
+                for xyxy, cid, cf, tid in zip(res.boxes.xyxy.cpu().numpy(), res.boxes.cls.cpu().numpy(),
+                                              res.boxes.conf.cpu().numpy(), res.boxes.id.cpu().numpy()):
+                    x1, y1, x2, y2 = map(float, xyxy)
+                    if (x2 - x1) * (y2 - y1) > args.max_box_frac * W * H:
+                        continue
+                    tid = int(tid)
+                    votes[tid][int(cid)] += float(cf)               # confidence-weighted class vote per track
+                    last_seen[tid] = t
+                    dets.append({"f": n, "t": round(t, 3), "id": tid,
+                                 "cls": class_label(votes[tid].most_common(1)[0][0]), "conf": round(float(cf), 3),
+                                 "xyxy": [round(v, 1) for v in (x1, y1, x2, y2)]})
+            if n % 300 == 0:                                        # forget long-gone tracks
+                for tid in [k for k, s in last_seen.items() if t - s > 30]:
+                    votes.pop(tid, None)
+                    last_seen.pop(tid, None)
+
+            new_events = reasoner.add(n, t, frame, dets)
+            if dump:
+                for r in dets:
+                    dump.write(json.dumps(dict(r, key=reasoner.alias.get(r["id"], r["id"]))) + "\n")
+            for e in new_events:
+                n_events += 1
+                print(f"[{t:8.2f}s] L{e['level']} {e['kind']:<17} (+{e['delay_s']:.1f}s)  {e['message']}", flush=True)
+                ev_log.write(json.dumps(e, ensure_ascii=False) + "\n")
+                ev_log.flush()
+                if hook:
+                    hook.send(e)
+                on_screen.append(e)
+            on_screen = [e for e in on_screen if t - e["detected_at"] <= SHOW_S]
+
+            now = time.monotonic()
+            loop_t.append(now)
+            fps = (len(loop_t) - 1) / (loop_t[-1] - loop_t[0]) if len(loop_t) > 1 else 0.0
+            if render:
+                hud = f"{fps:4.1f} FPS  延遲 {1000 * (now - captured):4.0f} ms  {device}"
+                pred = predicted_boxes(reasoner, {reasoner.alias.get(d_["id"], d_["id"]) for d_ in dets}, t, W, H)
+                view = renderer.draw(frame, dets, pred, on_screen, t, hud)
+                if writer:
+                    # skipped frames: repeat this one so the recording plays back in real time
+                    copies = 1 if args.every_frame or rec_t is None else max(1, round((t - rec_t) * out_fps))
+                    for _ in range(copies):
+                        writer.write(view)
+                    rec_t = t if rec_t is None else rec_t + copies / out_fps
+                if args.show:
+                    cv2.imshow("Intelligent Traffic Video Analytics", view)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
+            lat.append(time.monotonic() - captured)
+            n += 1
+            if n % 100 == 0:
+                print(f"... {n} frames  {fps:.1f} FPS  latency {1000 * np.median(lat[-100:]):.0f} ms  "
+                      f"dropped {src.dropped}", flush=True)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        src.stop()
+        if writer:
+            writer.release()
+        if args.show:
+            cv2.destroyAllWindows()
+        ev_log.close()
+        if dump:
+            dump.close()
+
+    wall = time.monotonic() - t_start
+    summary = {"source": str(args.source), "device": device, "model": args.model, "imgsz": args.imgsz,
+               "frames_processed": n, "frames_skipped": src.dropped, "frames_frozen": n_frozen,
+               "wall_s": round(wall, 1),
+               "fps": round(n / wall, 2) if wall else 0,
+               "latency_ms_median": round(1000 * float(np.median(lat)), 1) if lat else None,
+               "latency_ms_p95": round(1000 * float(np.percentile(lat, 95)), 1) if lat else None,
+               "alerts": n_events, "events_log": str(ev_path)}
+    json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
+    print(json.dumps(summary, indent=2))
+    if hook:
+        time.sleep(1.0)                                   # let queued webhooks go out
+
+
+if __name__ == "__main__":
+    main()
