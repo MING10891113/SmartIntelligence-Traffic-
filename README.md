@@ -95,12 +95,13 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-11-23 16:41:53 +08:00。
+最近上傳者：ccalice07；時間：2026-11-24 14:32:14 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-11-24 14:32:14 +08:00 | ccalice07 | [Add video annotation format, templates and helper scripts](docs/team-activity/pushes/45341181645.md) |
 | 2026-11-23 16:41:53 +08:00 | ccalice07 | [docs: add group project document from Google Docs](docs/team-activity/pushes/45140720873.md) |
 | 2026-11-17 14:40:45 +08:00 | ccalice07 | [ci: add automatic team upload records](docs/team-activity/pushes/44032990447.md) |
 <!-- team-activity:end -->
