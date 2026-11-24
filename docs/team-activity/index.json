@@ -1,5 +1,27 @@
 [
   {
+    "id": "45343609837",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "630e8e74217050bede8e97549c07e73a1b522b0d",
+    "after": "80136655d00a52b3fef84ed019faee174834e57f",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-11-24 14:51:47 +08:00",
+    "recorded_at_taipei": "2026-11-24 14:51:55 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45343609837",
+    "commits": [
+      {
+        "sha": "80136655d00a52b3fef84ed019faee174834e57f",
+        "message": "新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45343609837.md"
+  },
+  {
     "id": "45329662014",
     "branch": "main",
     "actor": "MING10891113",
