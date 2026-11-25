@@ -10,6 +10,10 @@
 *.onnx
 data/*
 !data/.gitkeep
+# 例外：第三人稱視角（Thrid-Person View）影片納入版控
+!data/Thrid-Person View/
+data/Thrid-Person View/*
+!data/Thrid-Person View/*.mp4
 outputs/*
 !outputs/.gitkeep
 runs/

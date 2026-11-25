@@ -80,7 +80,7 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 - `--ev-appearance-alerts`：只看外觀（沒有閃爍燈）也發緊急車輛警示。預設關閉，原因見下方限制。
 - `--no-foreign`：略過掉落物偵測（較快）。
 
-> 影片不納入版控（見 `.gitignore`），請放在 `data/`。YOLO 預訓練權重第一次執行時會自動下載。
+> 影片預設不納入版控（見 `.gitignore`），請放在 `data/`；唯一例外是 `data/Thrid-Person View/` 內的 `.mp4`（第三人稱視角影片），已納入版控。YOLO 預訓練權重第一次執行時會自動下載。
 
 ## 即時模式 Real-time
 
