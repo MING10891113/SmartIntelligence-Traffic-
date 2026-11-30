@@ -65,6 +65,13 @@ STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
 JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
 WINDOW = "Intelligent Traffic Video Analytics"
+# Night: traffic cameras raise their gain, so the picture is not darker - but cars shrink to
+# headlight glare and the detector's confidence drops to 0.08-0.2. With the day thresholds
+# (a track starts at 0.25) such cars are never tracked at all.
+NIGHT_CONF = 0.08
+NIGHT_IMGSZ = 960     # glare blobs are small: lower thresholds only help at this resolution or above
+NIGHT_TRACK = {"track_high_thresh": 0.10, "new_track_thresh": 0.10}
+NIGHT_MIN_SEEN = 3    # at night draw a box only once the object was seen this many times
 
 
 # ---------------------------------------------------------------- input
@@ -330,6 +337,7 @@ class OnlineReasoner:
         self.ev_prob = {}                         # track id -> emergency-vehicle probability
         self.emitted = deque()                    # recent alerts, to avoid repeats
         self.final = set()                        # (kind, id): wrecks are not reported twice
+        self.night = False                        # headlight glare can hide a car: not an impact
         self.stalls = deque()                     # times the stream froze
         self.alias = {}                           # tracker id -> key of the track it continues
         self.n_split = 0
@@ -442,7 +450,8 @@ class OnlineReasoner:
         if self.moving:
             events = R.dashcam_events(tracks, self.w, self.h) + R.loss_of_control_events(tracks, self.w, self.h)
         else:
-            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h)
+            night = frozenset(self.by_frame) if self.night else frozenset()
+            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night)
         located = R.animal_events(tracks, self.w, self.h) + self._emergency(tracks, now, f_now, frame)
         for e in located:
             e["pos"] = [round(e["_xy"][0]), round(e["_xy"][1])]   # image position, for receivers
@@ -609,6 +618,33 @@ def predicted_boxes(reasoner, seen_ids, now, width, height):
     return out
 
 
+def parse_hours(spec):
+    a, b = (int(v) for v in spec.split("-"))
+    return a, b
+
+
+def night_now(mode, live, hours):
+    """auto: live sources show the present, so go by the clock (default 18:00-06:00);
+    recorded files are left in day mode unless --night on."""
+    if mode in ("on", "off"):
+        return mode == "on"
+    if not live:
+        return False
+    h, (a, b) = datetime.now().hour, hours
+    return (h >= a or h < b) if a > b else (a <= h < b)
+
+
+def apply_night(model, night, day_args):
+    """Switch the tracker's thresholds in place (BoT-SORT reads them on every update)."""
+    try:
+        tr = model.predictor.trackers[0]
+    except (AttributeError, IndexError, TypeError):
+        return False
+    for k, v in NIGHT_TRACK.items():
+        setattr(tr.args, k, v if night else day_args.setdefault(k, getattr(tr.args, k)))
+    return True
+
+
 def pick_device(want):
     import torch
     if want != "auto":
@@ -627,6 +663,10 @@ def main():
                                    "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
                                    "screen:x,y,w,h to analyse part of the screen")
     ap.add_argument("--screen-fps", type=float, default=15.0, help="capture rate for screen sources")
+    ap.add_argument("--night", choices=["auto", "on", "off"], default="auto",
+                    help="night settings (lower thresholds for cars seen as headlight glare); "
+                         "auto = by the clock for live sources")
+    ap.add_argument("--night-hours", default="18-6", help="hours counted as night in auto mode")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -688,6 +728,8 @@ def main():
     prev_g, diffs, freeze_run = None, deque(maxlen=30), []
     loop_t, lat = deque(maxlen=30), []
     n, n_events, n_frozen, t_start, cur_epoch = 0, 0, 0, time.monotonic(), 0
+    hours = parse_hours(args.night_hours)
+    night, night_checked, night_applied, day_track = None, -1e9, False, {}
     src.start()
     try:
         while True:
@@ -699,6 +741,7 @@ def main():
                 cur_epoch = epoch
                 reasoner.reset()
                 votes.clear()
+                night_applied = False
                 prev_g = None
                 try:
                     model.predictor.trackers[0].reset()
@@ -723,6 +766,7 @@ def main():
                     print(f"[{t:8.2f}s] scene cut: tracking restarted", flush=True)
                     reasoner.reset()
                     votes.clear()                      # the tracker may reuse IDs from 1 again
+                    night_applied = False
                     try:
                         model.predictor.trackers[0].reset()
                     except Exception:
@@ -730,8 +774,19 @@ def main():
                 diffs.append(dd)
             prev_g = g
 
-            res = model.track(frame, persist=True, tracker=args.tracker, conf=args.conf, imgsz=args.imgsz,
+            if time.monotonic() - night_checked > 30:
+                night_checked = time.monotonic()
+                want = night_now(args.night, src.live, hours)
+                if want != night:
+                    night, night_applied = want, False
+                    reasoner.night = night
+                    print(f"[{t:8.2f}s] night mode {'on' if night else 'off'}", flush=True)
+            res = model.track(frame, persist=True, tracker=args.tracker,
+                              conf=min(args.conf, NIGHT_CONF) if night else args.conf,
+                              imgsz=max(args.imgsz, NIGHT_IMGSZ) if night else args.imgsz,
                               classes=list(ALL_IDS), device=device, verbose=False, **fp16)[0]
+            if not night_applied:                      # tracker exists after the first call
+                night_applied = apply_night(model, night, day_track)
             dets = []
             if res.boxes.id is not None:
                 for xyxy, cid, cf, tid in zip(res.boxes.xyxy.cpu().numpy(), res.boxes.cls.cpu().numpy(),
@@ -770,7 +825,11 @@ def main():
             if render:
                 hud = f"{fps:4.1f} FPS  延遲 {1000 * (now - captured):4.0f} ms  {device}"
                 pred = predicted_boxes(reasoner, {reasoner.alias.get(d_["id"], d_["id"]) for d_ in dets}, t, W, H)
-                view = renderer.draw(frame, dets, pred, on_screen, t, hud)
+                shown = dets
+                if night:                              # weak night detections: show once confirmed
+                    shown = [d_ for d_ in dets
+                             if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
+                view = renderer.draw(frame, shown, pred, on_screen, t, hud + ("  夜間" if night else ""))
                 if writer:
                     # skipped frames: repeat this one so the recording plays back in real time
                     copies = 1 if args.every_frame or rec_t is None else max(1, round((t - rec_t) * out_fps))
@@ -808,7 +867,7 @@ def main():
                "fps": round(n / wall, 2) if wall else 0,
                "latency_ms_median": round(1000 * float(np.median(lat)), 1) if lat else None,
                "latency_ms_p95": round(1000 * float(np.percentile(lat, 95)), 1) if lat else None,
-               "alerts": n_events, "events_log": str(ev_path)}
+               "night": bool(night), "alerts": n_events, "events_log": str(ev_path)}
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
     if hook:
