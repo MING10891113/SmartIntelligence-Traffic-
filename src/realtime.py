@@ -25,10 +25,13 @@ Usage (from the repo root):
     python src/realtime.py data/intersection.mp4 --every-frame --stride 2 --save outputs/rt.mp4
     python src/realtime.py ... --webhook http://127.0.0.1:8000/alert  # POST each alert as JSON
     python src/realtime.py ... --model yolo11s.engine                 # TensorRT (see README)
+    python src/realtime.py taipei:138 --show                          # Taipei City traffic camera 138
 """
 import argparse
 import json
+import os
 import queue
+import re
 import sys
 import threading
 import time
@@ -57,10 +60,47 @@ FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is mo
 MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
 STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
+JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
 
 
 # ---------------------------------------------------------------- input
+TAIPEI_BASE = os.environ.get("TAIPEI_CCTV_BASE", "https://hls.bote.gov.taipei")
+TAIPEI_VIEW_S = 150   # the site allows 150 s of viewing per page load; one run = one view
+
+
+def _http_json(url, body=None, timeout=10):
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"} if data else {})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def resolve_source(src, duration_s):
+    """`taipei:<camera id>` -> HLS address of a Taipei City traffic camera
+    (臺北市交通管制工程處, e.g. https://hls.bote.gov.taipei/live/index.html?id=138).
+    The stream is started on request, as the camera's web page does, and each run is
+    limited to the 150 s per view that the page itself allows. Continuous use needs
+    the city's value-added-use authorisation (申請介接臺北市 CCTV)."""
+    m = re.fullmatch(r"taipei:(\d+)", str(src).strip())
+    if not m:
+        return src, duration_s
+    ccd = m.group(1)
+    info = _http_json(f"{TAIPEI_BASE}/live/_api/camera/by-ccd/{ccd}")
+    print(f"[source] Taipei camera {ccd}: {info.get('name')}  state={info.get('state')}", flush=True)
+    _http_json(f"{TAIPEI_BASE}/api/initVideoWithIP", {"fqid": info["fqid"], "ccd_id": ccd, "name": info["name"]})
+    for _ in range(30):                                   # the stream is converted on demand
+        if _http_json(f"{TAIPEI_BASE}/api/checkVideoStatus", {"ccd_id": ccd}).get("status") == "ready":
+            break
+        time.sleep(2)
+    else:
+        raise SystemExit(f"Taipei camera {ccd}: stream did not become ready")
+    if duration_s is None or duration_s > TAIPEI_VIEW_S:
+        print(f"[source] limited to {TAIPEI_VIEW_S} s, the viewing time the camera page allows per view", flush=True)
+        duration_s = TAIPEI_VIEW_S
+    return f"{TAIPEI_BASE}/streamapi_{ccd}/index.m3u8?cookieCheck=1", duration_s
+
+
 class FrameSource(threading.Thread):
     """Reads frames in the background.
 
@@ -95,11 +135,27 @@ class FrameSource(threading.Thread):
         self.grabbed = 0
         self.dropped = 0
         self.epoch = 0                                 # bumped on every reconnect
+        self._sync, self._last_pts = None, 0.0         # stream-time pacing of live sources
 
     def _open(self):
         cap = cv2.VideoCapture(self.src)
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)        # ask the backend not to queue old frames
         return cap
+
+    def _pace(self, now, pts, t0):
+        """Segment-based streams (HLS) hand over a second of frames in a burst; keeping only
+        the newest would leave ~1 frame/s. Release each frame at the time its own timestamp
+        says (plus a small buffer), so the detector sees an even stream. Returns stream time."""
+        if pts <= 0:                                   # no usable timestamps: wall clock
+            return now - t0
+        if (self._sync is None or pts < self._last_pts - 1.0
+                or self._sync[1] + (pts - self._sync[0]) + JITTER_S < now - 3.0):
+            self._sync = (pts, now)                    # start, discontinuity, or fell far behind
+        self._last_pts = pts
+        release = self._sync[1] + (pts - self._sync[0]) + JITTER_S
+        if release > now:
+            time.sleep(release - now)
+        return (self._sync[1] - t0) + (pts - self._sync[0])
 
     def _timed_out(self, t0):
         return self.live and self.duration_s is not None and time.monotonic() - t0 > self.duration_s
@@ -126,6 +182,7 @@ class FrameSource(threading.Thread):
                 self.cap = self._open()
                 if self.cap.isOpened():
                     self.epoch += 1                    # tracks from before the gap are stale
+                    self._sync = None
                     print(f"[source] reconnected at {time.monotonic() - t0:.1f}s", flush=True)
                 continue
             backoff = 0
@@ -139,9 +196,9 @@ class FrameSource(threading.Thread):
                 continue
             self.grabbed += 1
             if self.live:
-                media_t = time.monotonic() - t0
-                if self.duration_s is not None and media_t > self.duration_s:
+                if self._timed_out(t0):
                     break
+                media_t = self._pace(time.monotonic(), self.cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0, t0)
             else:
                 media_t = idx / self.fps
                 if not self.every_frame:              # imitate a camera: frame i arrives at i/fps
@@ -309,7 +366,7 @@ class OnlineReasoner:
                 continue
             if self._is_new(e, now):
                 e["detected_at"] = round(now, 2)
-                e["delay_s"] = round(now - e["t"], 2)
+                e["delay_s"] = max(0.0, round(now - e["t"], 2))
                 new.append(e)
         return new
 
@@ -478,7 +535,8 @@ def pick_device(want):
 # ---------------------------------------------------------------- main loop
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", help="camera index (0), rtsp:// / http:// URL, or a video file")
+    ap.add_argument("source", help="camera index (0), rtsp:// / http(s):// / .m3u8 URL, a video file, "
+                                   "or taipei:<id> for a Taipei City traffic camera")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -502,7 +560,8 @@ def main():
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
-    src = FrameSource(args.source, args.every_frame, args.stride, args.start, args.duration)
+    source, duration = resolve_source(args.source, args.duration)
+    src = FrameSource(source, args.every_frame, args.stride, args.start, duration)
     W, H = src.width, src.height
     dummy = np.zeros((H, W, 3), np.uint8)
     fp16 = {"half": True} if half else {}             # FP16 only on CUDA (newer ultralytics warns on half=False)
