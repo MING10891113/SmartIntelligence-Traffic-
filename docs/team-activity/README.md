@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-11-30 21:23:09 +08:00 | ccalice07 | main | docs: add plan.md with roles, structure cleanup and timeline (draft) | [查看](pushes/46427852695.md) |
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | main | 新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4 | [查看](pushes/45529447594.md) |
 | 2026-11-24 14:51:47 +08:00 | MING10891113 | main | 新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送 | [查看](pushes/45343609837.md) |
 | 2026-11-24 12:55:03 +08:00 | MING10891113 | main | 新增一鍵執行腳本、成果截圖與簡報講稿，README 進度依簡報分類 | [查看](pushes/45329662014.md) |
