@@ -64,6 +64,7 @@ STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder fr
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
 JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
+WINDOW = "Intelligent Traffic Video Analytics"
 
 
 # ---------------------------------------------------------------- input
@@ -634,7 +635,8 @@ def main():
     ap.add_argument("--device", default="auto", help="auto (GPU if present), cpu, 0, mps")
     ap.add_argument("--north-deg", type=float, default=None, help="image angle of north (0 = up, clockwise)")
     ap.add_argument("--max-box-frac", type=float, default=0.30)
-    ap.add_argument("--show", action="store_true", help="open a live window (press q to quit)")
+    ap.add_argument("--show", action="store_true",
+                    help="open a live window (quit with q, Esc or its close button; Ctrl+C in the terminal also works)")
     ap.add_argument("--save", default=None, help="record the annotated view to this .mp4")
     ap.add_argument("--events", default=None, help="alert log (JSON lines); default outputs/realtime/")
     ap.add_argument("--webhook", default=None, help="POST every alert as JSON to this URL")
@@ -776,8 +778,11 @@ def main():
                         writer.write(view)
                     rec_t = t if rec_t is None else rec_t + copies / out_fps
                 if args.show:
-                    cv2.imshow("Intelligent Traffic Video Analytics", view)
-                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                    cv2.imshow(WINDOW, view)
+                    key = cv2.waitKey(1) & 0xFF
+                    # q / Q / Esc, or the window's close button (q alone is easy to miss with a
+                    # Chinese input method on, Caps Lock, or another window focused)
+                    if key in (ord("q"), ord("Q"), 27) or cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
                         break
             lat.append(time.monotonic() - captured)
             n += 1
