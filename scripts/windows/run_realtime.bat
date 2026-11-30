@@ -1,0 +1,19 @@
+@echo off
+rem Real-time mode with a live window. Press q in the window to stop.
+rem   run_realtime.bat                         built-in webcam (0)
+rem   run_realtime.bat "D:\videos\cross.mp4"   video file, played at camera speed
+rem   run_realtime.bat rtsp://user:pass@192.168.1.10:554/stream1
+rem Optional 2nd/3rd arguments: model and image size, e.g.  run_realtime.bat 0 yolo11m.pt 960
+chcp 65001 >nul
+cd /d "%~dp0\..\.."
+set "SRC=%~1"
+if "%SRC%"=="" set "SRC=0"
+set "MODEL=%~2"
+if "%MODEL%"=="" set "MODEL=yolo11s.pt"
+set "IMGSZ=%~3"
+if "%IMGSZ%"=="" set "IMGSZ=960"
+if not exist outputs\realtime mkdir outputs\realtime
+python src\realtime.py "%SRC%" --model %MODEL% --imgsz %IMGSZ% --show --save outputs\realtime\live.mp4 --north-deg 0
+echo.
+echo Recording: outputs\realtime\live.mp4   Alerts: outputs\realtime\events_*.jsonl
+pause

@@ -119,6 +119,16 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
 
 模型選擇：CPU 用 `yolo11n`；GPU 可用 `yolo11s`／`yolo11m`，搭配 `--imgsz 960` 或 `1280` 抓遠處機車。
 
+### Windows 筆電快速開始（`scripts/windows/`，可直接雙擊或在命令提示字元執行）
+1. `setup_gpu.bat`：安裝套件與 CUDA 12.6 版 PyTorch（NVIDIA 驅動 560 以上），最後應顯示 `CUDA OK: True`。
+2. `benchmark.bat "影片路徑.mp4"`：在這台電腦上測試各模型與解析度的速度，並建議設定（目標每秒 10 幀以上）。
+3. `run_realtime.bat`：開啟即時視窗，按 `q` 結束；錄影與警示紀錄存在 `outputs\realtime\`。
+   - `run_realtime.bat`：筆電內建鏡頭
+   - `run_realtime.bat "影片路徑.mp4"`：影片檔，以攝影機速度播放
+   - `run_realtime.bat rtsp://帳號:密碼@IP:554/stream1`：網路攝影機
+   - 第 2、3 個參數可指定模型與解析度，例如 `run_realtime.bat "影片.mp4" yolo11m.pt 960`
+   - 手機也能當網路攝影機：安裝提供 RTSP 串流的攝影機 App，把它顯示的網址填進去即可
+
 ### 測試結果（CPU，2 核心）
 
 | 測試 | 結果 |
