@@ -1,5 +1,27 @@
 [
   {
+    "id": "46447949943",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "d181cb0c69433e1554283dc226ebad6f18ec1a18",
+    "after": "64d794ed4e005ee27cc50975f90ff02c35e2027e",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-11-30 23:14:12 +08:00",
+    "recorded_at_taipei": "2026-11-30 23:14:24 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46447949943",
+    "commits": [
+      {
+        "sha": "64d794ed4e005ee27cc50975f90ff02c35e2027e",
+        "message": "即時模式支援臺北市交通監視器（taipei:<編號>），並修正 HLS 串流只剩每秒 1–2 幀",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46447949943.md"
+  },
+  {
     "id": "46441563922",
     "branch": "main",
     "actor": "MING10891113",
