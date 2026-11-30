@@ -3,6 +3,8 @@ rem Real-time mode with a live window. Press q in the window to stop.
 rem   run_realtime.bat                         built-in webcam (0)
 rem   run_realtime.bat "D:\videos\cross.mp4"   video file, played at camera speed
 rem   run_realtime.bat rtsp://user:pass@192.168.1.10:554/stream1
+rem   run_realtime.bat screen:select            drag a box around any video on screen
+rem   run_realtime.bat taipei:138               Taipei City traffic camera 138 (150 s per run)
 rem Optional 2nd/3rd arguments: model and image size, e.g.  run_realtime.bat 0 yolo11m.pt 960
 chcp 65001 >nul
 cd /d "%~dp0\..\.."

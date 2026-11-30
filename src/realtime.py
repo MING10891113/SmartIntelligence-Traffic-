@@ -26,6 +26,8 @@ Usage (from the repo root):
     python src/realtime.py ... --webhook http://127.0.0.1:8000/alert  # POST each alert as JSON
     python src/realtime.py ... --model yolo11s.engine                 # TensorRT (see README)
     python src/realtime.py taipei:138 --show                          # Taipei City traffic camera 138
+    python src/realtime.py screen:select --show                       # drag a box around any video on screen
+    python src/realtime.py screen:100,200,1280,720                    # a fixed screen area
 """
 import argparse
 import json
@@ -99,6 +101,91 @@ def resolve_source(src, duration_s):
         print(f"[source] limited to {TAIPEI_VIEW_S} s, the viewing time the camera page allows per view", flush=True)
         duration_s = TAIPEI_VIEW_S
     return f"{TAIPEI_BASE}/streamapi_{ccd}/index.m3u8?cookieCheck=1", duration_s
+
+
+class ScreenSource(threading.Thread):
+    """Capture part of the screen as a live source: any video playing on screen (a web
+    camera page, a YouTube live stream, a video call) can be analysed this way.
+        screen              whole main monitor
+        screen:2            monitor 2
+        screen:x,y,w,h      that rectangle (screen pixels)
+        screen:select       drag a box on a screenshot of the main monitor (screen:select:2 = monitor 2)
+    Only the newest capture is kept, like a live camera."""
+
+    def __init__(self, spec, fps=15.0, duration_s=None):
+        super().__init__(daemon=True)
+        import mss
+        self.live, self.every_frame = True, False
+        self.fps = float(fps)
+        self.duration_s = duration_s
+        arg = str(spec).strip()[len("screen"):].lstrip(":")
+        with mss.mss() as sct:
+            mons = sct.monitors                        # [0] = all monitors, [1] = main, [2] ...
+            if arg.startswith("select"):
+                idx = int(arg.split(":")[1]) if ":" in arg else 1
+                box = select_region(sct, mons[idx])
+            elif re.fullmatch(r"\d+", arg or "1"):
+                m = mons[int(arg or 1)]
+                box = (m["left"], m["top"], m["width"], m["height"])
+            elif re.fullmatch(r"-?\d+,-?\d+,\d+,\d+", arg):
+                box = tuple(int(v) for v in arg.split(","))
+            else:
+                raise SystemExit(f"unknown screen source '{spec}' (use screen, screen:2, screen:x,y,w,h or screen:select)")
+        x, y, w, h = box
+        w, h = w - w % 2, h - h % 2                    # even size for the video writer
+        if w < 64 or h < 64:
+            raise SystemExit("the selected area is too small")
+        self.box = {"left": x, "top": y, "width": w, "height": h}
+        self.width, self.height = w, h
+        self.q = queue.Queue(maxsize=1)
+        self.stopped = False
+        self.grabbed = self.dropped = self.epoch = 0
+        print(f"[source] screen area x={x} y={y} w={w} h={h}  (reuse with: screen:{x},{y},{w},{h})", flush=True)
+
+    def run(self):
+        import mss
+        with mss.mss() as sct:                         # mss handles must be created in the thread that uses them
+            t0 = time.monotonic()
+            due = t0
+            while not self.stopped:
+                now = time.monotonic()
+                if self.duration_s is not None and now - t0 > self.duration_s:
+                    break
+                frame = np.ascontiguousarray(np.asarray(sct.grab(self.box))[:, :, :3])   # BGRA -> BGR
+                self.grabbed += 1
+                try:
+                    self.q.get_nowait()
+                    self.dropped += 1
+                except queue.Empty:
+                    pass
+                self.q.put((frame, now - t0, time.monotonic(), 0))
+                due += 1.0 / self.fps
+                wait = due - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                elif wait < -1.0:                      # fell behind: do not try to catch up
+                    due = time.monotonic()
+        self.q.put(None)
+
+    def read(self):
+        return self.q.get()
+
+    def stop(self):
+        self.stopped = True
+
+
+def select_region(sct, monitor):
+    """Show a screenshot and let the user drag a box around the video to analyse."""
+    shot = np.ascontiguousarray(np.asarray(sct.grab(monitor))[:, :, :3])
+    scale = min(1.0, 1280 / shot.shape[1], 720 / shot.shape[0])
+    view = cv2.resize(shot, None, fx=scale, fy=scale) if scale < 1 else shot
+    title = "Drag a box around the video, then press ENTER (C = cancel)"
+    print("[source] " + title, flush=True)
+    x, y, w, h = cv2.selectROI(title, view, showCrosshair=False, fromCenter=False)
+    cv2.destroyWindow(title)
+    if w == 0 or h == 0:
+        raise SystemExit("no area selected")
+    return (monitor["left"] + int(x / scale), monitor["top"] + int(y / scale), int(w / scale), int(h / scale))
 
 
 class FrameSource(threading.Thread):
@@ -536,7 +623,9 @@ def pick_device(want):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help="camera index (0), rtsp:// / http(s):// / .m3u8 URL, a video file, "
-                                   "or taipei:<id> for a Taipei City traffic camera")
+                                   "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
+                                   "screen:x,y,w,h to analyse part of the screen")
+    ap.add_argument("--screen-fps", type=float, default=15.0, help="capture rate for screen sources")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -560,8 +649,14 @@ def main():
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
-    source, duration = resolve_source(args.source, args.duration)
-    src = FrameSource(source, args.every_frame, args.stride, args.start, duration)
+    if str(args.source).startswith("screen"):
+        src = ScreenSource(args.source, args.screen_fps, args.duration)
+        if args.show:
+            print("[source] keep the result window outside the captured area (or on another monitor), "
+                  "otherwise it captures itself", flush=True)
+    else:
+        source, duration = resolve_source(args.source, args.duration)
+        src = FrameSource(source, args.every_frame, args.stride, args.start, duration)
     W, H = src.width, src.height
     dummy = np.zeros((H, W, 3), np.uint8)
     fp16 = {"half": True} if half else {}             # FP16 only on CUDA (newer ultralytics warns on half=False)

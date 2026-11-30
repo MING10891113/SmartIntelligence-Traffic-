@@ -129,6 +129,17 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
    - 第 2、3 個參數可指定模型與解析度，例如 `run_realtime.bat "影片.mp4" yolo11m.pt 960`
    - 手機也能當網路攝影機：安裝提供 RTSP 串流的攝影機 App，把它顯示的網址填進去即可
 
+### 擷取螢幕畫面（`screen:select`）
+任何正在螢幕上播放的影像都能分析：網頁上的監視器、YouTube 直播、視訊會議畫面。
+```
+scripts\windows\run_realtime.bat screen:select
+```
+1. 程式會先截一張螢幕，用滑鼠框出影片的範圍，按 Enter 確認（按 C 取消）。
+2. 終端機會印出這個範圍，例如 `screen:100,150,960,540`；下次直接用這串就不必再框。
+3. 分析結果視窗要放在框選範圍**外面**，或放到第二個螢幕，否則會把自己的畫面也拍進去。
+
+其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。
+
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）
 ```
 scripts\windows\run_realtime.bat taipei:138
