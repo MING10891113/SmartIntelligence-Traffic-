@@ -1,5 +1,27 @@
 [
   {
+    "id": "46441563922",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "9ec0a8b31f11d6a4e0a51bd837e95652987cbefd",
+    "after": "985a35b9541281090ab11cf3f771acd2d8fcf720",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-11-30 22:40:21 +08:00",
+    "recorded_at_taipei": "2026-11-30 22:40:32 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46441563922",
+    "commits": [
+      {
+        "sha": "985a35b9541281090ab11cf3f771acd2d8fcf720",
+        "message": "新增 Windows 筆電即時模式腳本與速度測試",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46441563922.md"
+  },
+  {
     "id": "46427852695",
     "branch": "main",
     "actor": "ccalice07",
