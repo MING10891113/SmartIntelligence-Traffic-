@@ -184,11 +184,23 @@ class ScreenSource(threading.Thread):
 
 def select_region(sct, monitor):
     """Show a screenshot and let the user drag a box around the video to analyse."""
+    wait = int(os.environ.get("SCREEN_SELECT_DELAY", "5"))
+    if wait > 0:
+        print(f"[source] 擷取螢幕倒數 {wait} 秒：請切換到要分析的影片，別讓這個黑色視窗擋住它 ...", flush=True)
+        for left in range(wait, 0, -1):
+            print(f"  {left} ...", flush=True)
+            time.sleep(1)
     shot = np.ascontiguousarray(np.asarray(sct.grab(monitor))[:, :, :3])
     scale = min(1.0, 1280 / shot.shape[1], 720 / shot.shape[0])
     view = cv2.resize(shot, None, fx=scale, fy=scale) if scale < 1 else shot
     title = "Drag a box around the video, then press ENTER (C = cancel)"
     print("[source] " + title, flush=True)
+    print("[source] 在跳出的視窗中用滑鼠拖曳框住影片，再按 Enter（按 C 取消）", flush=True)
+    cv2.namedWindow(title, cv2.WINDOW_AUTOSIZE)
+    try:
+        cv2.setWindowProperty(title, cv2.WND_PROP_TOPMOST, 1)   # keep it in front of the console window
+    except cv2.error:
+        pass
     x, y, w, h = cv2.selectROI(title, view, showCrosshair=False, fromCenter=False)
     cv2.destroyWindow(title)
     if w == 0 or h == 0:
@@ -697,9 +709,11 @@ def main():
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
     args = ap.parse_args()
 
+    print(f"[start] 載入模型 {args.model} ...", flush=True)
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
+    print(f"[start] 模型就緒（{device}）", flush=True)
     if str(args.source).startswith("screen"):
         src = ScreenSource(args.source, args.screen_fps, args.duration)
         if args.show:

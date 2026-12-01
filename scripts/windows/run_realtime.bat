@@ -7,6 +7,7 @@ rem   run_realtime.bat screen:select            drag a box around any video on s
 rem   run_realtime.bat taipei:138               Taipei City traffic camera 138 (150 s per run)
 rem Optional 2nd/3rd arguments: model and image size, e.g.  run_realtime.bat 0 yolo11m.pt 960
 chcp 65001 >nul
+echo 啟動中：第一次載入 Python 套件與模型約需 30 秒到 1 分鐘，畫面暫時沒有文字是正常的 ...
 cd /d "%~dp0\..\.."
 set "SRC=%~1"
 if "%SRC%"=="" set "SRC=0"

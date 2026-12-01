@@ -8,6 +8,7 @@ rem   run_web.bat 0                       built-in webcam
 rem Phones on the same Wi-Fi can open the driver screen with the address printed below.
 rem Stop with Ctrl+C in this window.
 chcp 65001 >nul
+echo 啟動中：第一次載入 Python 套件與模型約需 30 秒到 1 分鐘，畫面暫時沒有文字是正常的 ...
 cd /d "%~dp0\..\.."
 set "SRC=%~1"
 if "%SRC%"=="" set "SRC=screen:select"
