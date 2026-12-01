@@ -510,12 +510,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：AkmalAgzamov1；時間：2026-12-01 15:18:00 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 15:18:36 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 15:18:36 +08:00 | AkmalAgzamov1 | [One-click bat files: setup, demo, update; existing ones use .venv；docs: record team upload 46597218365；Merge pull request #11 from MING10891113/akmal/one-click-bats](docs/team-activity/pushes/46597296564.md) |
 | 2026-12-01 15:18:00 +08:00 | AkmalAgzamov1 | [One-click bat files: setup, demo, update; existing ones use .venv](docs/team-activity/pushes/46597218365.md) |
 | 2026-12-01 15:05:09 +08:00 | AkmalAgzamov1 | [Driver screen warning beep; replay and video picker on the console；docs: record team upload 46595365321；Merge pull request #10 from MING10891113/akmal/beep-replay-picker](docs/team-activity/pushes/46595505884.md) |
 | 2026-12-01 15:04:05 +08:00 | AkmalAgzamov1 | [Driver screen warning beep; replay and video picker on the console](docs/team-activity/pushes/46595365321.md) |
@@ -545,5 +546,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-12-01 09:08:25 +08:00 | MING10891113 | [Add web console and driver screen for live analysis](docs/team-activity/pushes/46550918341.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | [即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度](docs/team-activity/pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | [即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效）](docs/team-activity/pushes/46454092349.md) |
-| 2026-11-30 23:25:04 +08:00 | MING10891113 | [即時模式新增螢幕擷取來源（screen:select / screen:x,y,w,h）](docs/team-activity/pushes/46450068498.md) |
 <!-- team-activity:end -->
