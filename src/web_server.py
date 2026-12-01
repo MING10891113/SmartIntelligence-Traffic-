@@ -73,7 +73,7 @@ class WebHub:
         self.stats = stats
         self._broadcast("stats", stats)
 
-    def close(self, note="分析已結束"):
+    def close(self, note="Analysis finished"):
         self.meta["ended"] = note
         self._broadcast("end", {"message": note})
 

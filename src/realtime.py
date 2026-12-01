@@ -186,7 +186,7 @@ def select_region(sct, monitor):
     """Show a screenshot and let the user drag a box around the video to analyse."""
     wait = int(os.environ.get("SCREEN_SELECT_DELAY", "5"))
     if wait > 0:
-        print(f"[source] 擷取螢幕倒數 {wait} 秒：請切換到要分析的影片，別讓這個黑色視窗擋住它 ...", flush=True)
+        print(f"[source] Capturing the screen in {wait} s: switch to the video and keep this window off it ...", flush=True)
         for left in range(wait, 0, -1):
             print(f"  {left} ...", flush=True)
             time.sleep(1)
@@ -195,7 +195,6 @@ def select_region(sct, monitor):
     view = cv2.resize(shot, None, fx=scale, fy=scale) if scale < 1 else shot
     title = "Drag a box around the video, then press ENTER (C = cancel)"
     print("[source] " + title, flush=True)
-    print("[source] 在跳出的視窗中用滑鼠拖曳框住影片，再按 Enter（按 C 取消）", flush=True)
     cv2.namedWindow(title, cv2.WINDOW_AUTOSIZE)
     try:
         cv2.setWindowProperty(title, cv2.WND_PROP_TOPMOST, 1)   # keep it in front of the console window
@@ -529,14 +528,15 @@ class OnlineReasoner:
                 self.ev_prob[tid] = self._classify(frame, rows[-1]["xyxy"])
             p = self.ev_prob.get(tid, 0.0)
             moving = not R.is_static(rows)
-            frm, to = R.heading_words(rows, None if self.moving else self.north)
-            what = "救護車／緊急車輛" if p >= R.EV_PROB else "緊急車輛（警示燈閃爍）"
-            msg = (f"{what} #{tid} 從{frm}駛來、往{to}行駛，請讓出道路！" if frm and moving
-                   else f"{what} #{tid} 正在附近執勤，請注意讓道！")
+            hd = R.heading(rows, None if self.moving else self.north)
+            frm, to = (hd["from"], hd["to"]) if hd else (None, None)
+            msg = R.ev_message(p >= R.EV_PROB, tid, hd, moving, 2)
             x1, y1, x2, y2 = rows[-1]["xyxy"]
             out.append({"_xy": ((x1 + x2) / 2, (y1 + y2) / 2, y2 - y1), "t": round(now, 3), "f": rows[-1]["f"],
                         "kind": "EMERGENCY_VEHICLE", "level": 2, "ids": [tid], "emergency_prob": round(p, 2),
-                        "flashing": True, "flips_red_blue": [nr, nb], "from": frm, "to": to, "message": msg})
+                        "flashing": True, "flips_red_blue": [nr, nb], "from": frm, "to": to,
+                        **({"from_deg": hd["from_deg"], "to_deg": hd["to_deg"], "ref": hd["ref"]} if hd else {}),
+                        "message": msg})
         return out
 
 
@@ -589,21 +589,14 @@ class Renderer:
         img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         d = ImageDraw.Draw(img, "RGBA")
         for o, occluded in [(d_, False) for d_ in dets] + [(p, True) for p in predicted]:
-            name = "人" if o["cls"] == "person" else R.ZH.get(o["cls"], o["cls"])
+            zh = R.LANG == "zh"
+            name = ("人" if zh else "person") if o["cls"] == "person" else R.cname(o["cls"])
             d.text((o["xyxy"][0], max(0, o["xyxy"][1] - self.h * 0.03)),
-                   f"{name} #{o['id']}" + ("（遮擋）" if occluded else ""), font=self.small,
+                   f"{name} #{o['id']}" + (("（遮擋）" if zh else " (occluded)") if occluded else ""), font=self.small,
                    fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 255))
         d.rectangle([0, 0, d.textbbox((0, 0), hud, font=self.small)[2] + 16, self.h * 0.04], fill=(0, 0, 0, 150))
         d.text((8, 2), hud, font=self.small, fill=(255, 255, 255, 255))
-        y = self.h - 12
-        for e in sorted(alerts, key=lambda e: (-e["level"], -e["detected_at"]))[:2]:
-            bg = (200, 30, 30, 215) if e["level"] == 2 else (230, 140, 20, 215)
-            bbox = d.textbbox((0, 0), e["message"], font=self.font)
-            bh = bbox[3] - bbox[1] + 20
-            y -= bh
-            d.rectangle([0, y, self.w, y + bh], fill=bg)
-            d.text((16, y + 6), e["message"], font=self.font, fill=(255, 255, 255, 255))
-            y -= 6
+        R.draw_banners(d, sorted(alerts, key=lambda e: (-e["level"], -e["detected_at"])), self.font, self.w, self.h)
         return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
 
 
@@ -688,6 +681,8 @@ def main():
                     help="open the console in the default browser once the server is up")
     ap.add_argument("--web-hold", action="store_true",
                     help="keep the web pages up after the video ends (stop with Ctrl+C)")
+    ap.add_argument("--lang", choices=["en", "zh"], default="en",
+                    help="language of alerts, video labels and the web pages (en = English, zh = Traditional Chinese)")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -708,12 +703,13 @@ def main():
     ap.add_argument("--start", type=float, default=0.0, help="files only: start at this second")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
     args = ap.parse_args()
+    R.set_lang(args.lang)
 
-    print(f"[start] 載入模型 {args.model} ...", flush=True)
+    print(f"[start] loading model {args.model} ...", flush=True)
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
-    print(f"[start] 模型就緒（{device}）", flush=True)
+    print(f"[start] model ready ({device})", flush=True)
     if str(args.source).startswith("screen"):
         src = ScreenSource(args.source, args.screen_fps, args.duration)
         if args.show:
@@ -736,9 +732,13 @@ def main():
     if args.web:
         from web_server import WebHub, lan_ip
         host = "0.0.0.0" if args.web_lan else "127.0.0.1"
-        hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
-                                           "width": W, "height": H, "camera": args.camera,
-                                           "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+        try:
+            hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
+                                               "width": W, "height": H, "camera": args.camera, "lang": args.lang,
+                                               "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+        except OSError as e:
+            raise SystemExit(f"[web] cannot use port {args.web_port} ({e.strerror}). Another analysis may still be "
+                             f"running: close its window, or add --web-port {args.web_port + 1}.")
         print(f"[web] console  http://localhost:{args.web_port}/", flush=True)
         print(f"[web] driver   http://localhost:{args.web_port}/driver", flush=True)
         if args.web_lan and lan_ip():
@@ -864,13 +864,13 @@ def main():
             loop_t.append(now)
             fps = (len(loop_t) - 1) / (loop_t[-1] - loop_t[0]) if len(loop_t) > 1 else 0.0
             if render:
-                hud = f"{fps:4.1f} FPS  延遲 {1000 * (now - captured):4.0f} ms  {device}"
+                hud = f"{fps:4.1f} FPS  {'延遲' if R.LANG == 'zh' else 'latency'} {1000 * (now - captured):4.0f} ms  {device}"
                 pred = predicted_boxes(reasoner, {reasoner.alias.get(d_["id"], d_["id"]) for d_ in dets}, t, W, H)
                 shown = dets
                 if night:                              # weak night detections: show once confirmed
                     shown = [d_ for d_ in dets
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
-                view = renderer.draw(frame, shown, pred, on_screen, t, hud + ("  夜間" if night else ""))
+                view = renderer.draw(frame, shown, pred, on_screen, t, hud + (("  夜間" if R.LANG == "zh" else "  night") if night else ""))
                 if hub:
                     hub.publish_frame(view)
                     if time.monotonic() - last_stats >= 1.0:
@@ -921,7 +921,8 @@ def main():
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
     if hub:
-        hub.close("分析已結束" if n else "沒有收到任何畫面")
+        zh = R.LANG == "zh"
+        hub.close(("分析已結束" if zh else "Analysis finished") if n else ("沒有收到任何畫面" if zh else "No frames received"))
         if args.web_hold:
             print("[web] video finished; pages stay up until Ctrl+C", flush=True)
             try:
