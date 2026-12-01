@@ -1,5 +1,27 @@
 [
   {
+    "id": "46583878577",
+    "branch": "ming/low-fps-warning",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "b2987fdaa8416e440abc68192becfebc7d26be9b",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 13:33:57 +08:00",
+    "recorded_at_taipei": "2026-12-01 13:34:04 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46583878577",
+    "commits": [
+      {
+        "sha": "b2987fdaa8416e440abc68192becfebc7d26be9b",
+        "message": "幀率太低時警告：急煞與事故規則需要每秒 8 張以上",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46583878577.md"
+  },
+  {
     "id": "46580512634",
     "branch": "main",
     "actor": "ccalice07",
