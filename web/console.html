@@ -13,8 +13,9 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
+body{min-height:680px}
 body{background:var(--asphalt);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-height:100vh;margin:0}
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;margin:0}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lane);outline-offset:2px}
 
@@ -87,7 +88,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14p
 .compass p b{display:block;color:var(--text);font-size:17px}
 
 @media (max-width:1000px){
+  html,body{height:auto}
+  body{grid-template-rows:auto auto auto auto;min-height:100vh}
+  .video{min-height:auto}
   main{grid-template-columns:1fr}.feed{max-height:60vh}
+  .video .frame{flex:none;aspect-ratio:16/9;min-height:0}
   .strip{grid-template-columns:1fr}
   .brand .src{display:none}
 }
