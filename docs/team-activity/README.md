@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 13:06:14 +08:00 | ccalice07 | main | 新增動物測試影片 v010、v011 | [查看](pushes/46580512634.md) |
 | 2026-12-01 11:55:29 +08:00 | ccalice07 | main | videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證 | [查看](pushes/46572025115.md) |
 | 2026-12-01 11:52:23 +08:00 | ccalice07 | main | videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED | [查看](pushes/46571660175.md) |
 | 2026-12-01 11:49:27 +08:00 | AkmalAgzamov1 | main | docs: show the English README on the main page as a collapsible section；docs: record team upload 46571018661；Merge pull request #4 from MING10891113/akmal/readme-english-section | [查看](pushes/46571307005.md) |
