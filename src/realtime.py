@@ -667,6 +667,15 @@ def main():
                     help="night settings (lower thresholds for cars seen as headlight glare); "
                          "auto = by the clock for live sources")
     ap.add_argument("--night-hours", default="18-6", help="hours counted as night in auto mode")
+    ap.add_argument("--web", action="store_true",
+                    help="serve the console (http://localhost:PORT/) and driver screen (/driver)")
+    ap.add_argument("--web-port", type=int, default=8080)
+    ap.add_argument("--web-lan", action="store_true",
+                    help="also accept other devices on the same network (e.g. a phone for /driver)")
+    ap.add_argument("--web-open", action="store_true",
+                    help="open the console in the default browser once the server is up")
+    ap.add_argument("--web-hold", action="store_true",
+                    help="keep the web pages up after the video ends (stop with Ctrl+C)")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -707,8 +716,23 @@ def main():
           f"model={args.model} imgsz={args.imgsz}", flush=True)
 
     reasoner = OnlineReasoner(W, H, args.camera == "dashcam", args.north_deg)
-    render = args.show or args.save
+    render = args.show or args.save or args.web
     renderer = Renderer(W, H) if render else None
+    hub = None
+    if args.web:
+        from web_server import WebHub, lan_ip
+        host = "0.0.0.0" if args.web_lan else "127.0.0.1"
+        hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
+                                           "width": W, "height": H, "camera": args.camera,
+                                           "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+        print(f"[web] console  http://localhost:{args.web_port}/", flush=True)
+        print(f"[web] driver   http://localhost:{args.web_port}/driver", flush=True)
+        if args.web_lan and lan_ip():
+            print(f"[web] on other devices: http://{lan_ip()}:{args.web_port}/driver", flush=True)
+        if args.web_open:
+            import webbrowser
+            webbrowser.open(f"http://localhost:{args.web_port}/")
+    kind_totals, last_stats = Counter(), 0.0
     writer, rec_t, out_fps = None, None, src.fps
     if args.save:
         Path(args.save).parent.mkdir(parents=True, exist_ok=True)
@@ -816,6 +840,9 @@ def main():
                 ev_log.flush()
                 if hook:
                     hook.send(e)
+                if hub:
+                    kind_totals[e["kind"]] += 1
+                    hub.publish_alert(e)
                 on_screen.append(e)
             on_screen = [e for e in on_screen if t - e["detected_at"] <= SHOW_S]
 
@@ -830,6 +857,15 @@ def main():
                     shown = [d_ for d_ in dets
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
                 view = renderer.draw(frame, shown, pred, on_screen, t, hud + ("  夜間" if night else ""))
+                if hub:
+                    hub.publish_frame(view)
+                    if time.monotonic() - last_stats >= 1.0:
+                        last_stats = time.monotonic()
+                        hub.publish_stats({
+                            "t": round(t, 1), "fps": round(fps, 1), "latency_ms": round(1000 * (now - captured)),
+                            "night": bool(night), "frames": n, "skipped": src.dropped,
+                            "objects": dict(Counter(d_["cls"] for d_ in shown)),
+                            "alerts_by_kind": dict(kind_totals), "active": [e["kind"] for e in on_screen]})
                 if writer:
                     # skipped frames: repeat this one so the recording plays back in real time
                     copies = 1 if args.every_frame or rec_t is None else max(1, round((t - rec_t) * out_fps))
@@ -870,6 +906,15 @@ def main():
                "night": bool(night), "alerts": n_events, "events_log": str(ev_path)}
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
+    if hub:
+        hub.close("分析已結束" if n else "沒有收到任何畫面")
+        if args.web_hold:
+            print("[web] video finished; pages stay up until Ctrl+C", flush=True)
+            try:
+                while True:
+                    time.sleep(1)
+            except KeyboardInterrupt:
+                pass
     if hook:
         time.sleep(1.0)                                   # let queued webhooks go out
 

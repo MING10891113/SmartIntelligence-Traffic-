@@ -128,6 +128,7 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
    - `run_realtime.bat rtsp://帳號:密碼@IP:554/stream1`：網路攝影機
    - 第 2、3 個參數可指定模型與解析度，例如 `run_realtime.bat "影片.mp4" yolo11m.pt 960`
    - 手機也能當網路攝影機：安裝提供 RTSP 串流的攝影機 App，把它顯示的網址填進去即可
+4. `run_web.bat`：同上，但改用網頁介面（監看台＋手機駕駛端），預設框選螢幕上的影片；說明見下方「網頁介面」。
 
 ### 擷取螢幕畫面（`screen:select`）
 任何正在螢幕上播放的影像都能分析：網頁上的監視器、YouTube 直播、視訊會議畫面。
@@ -158,6 +159,24 @@ python src/realtime.py taipei:138 --show
 - 臺北市的即時影像若要長期或加值使用，需向臺北市交通管制工程處申請介接授權。課堂展示、短時間測試請在上述限制內使用。
 - 鏡頭方位因點而異，要說出「從東北方來」這類方向時，請依畫面判斷北方，加上 `--north-deg`。
 - HLS 一次送來約 1 秒的畫面，程式會依影片時間戳平均送進分析，因此畫面會比網頁晚約 1.5 秒。
+
+### 網頁介面：監看台＋駕駛端（`--web`）
+```
+scripts\windows\run_web.bat                 （框選螢幕上的影片，瀏覽器自動開啟監看台）
+python src/realtime.py taipei:138 --web --web-open
+python src/realtime.py 影片.mp4 --web --web-lan --web-hold
+```
+| 監看台 `http://localhost:8080/` | 駕駛端 `/driver` |
+|---|---|
+| ![監看台](docs/images/web_console.jpg) | ![駕駛端](docs/images/web_driver.jpg) |
+
+- **監看台**（給交控中心）：即時分析畫面、仿路側資訊看板（CMS）的跑馬燈、事件紀錄（可依類型篩選）、畫面中各類用路人數、本次累計事件、最近一次緊急車輛的來向。可開「提示音」。
+- **駕駛端**（給手機）：平常顯示綠色「前方路況正常」；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「開啟語音提醒」後用中文念出警示，危險級會震動，並保持螢幕常亮。
+- **手機連線**：加上 `--web-lan`，終端機會印出 `http://<筆電 IP>:8080/driver`，手機和筆電連同一個 Wi-Fi 即可開啟。Windows 第一次會跳出防火牆詢問，請允許「私人網路」。
+- 不需安裝其他套件（Python 標準函式庫 HTTP 伺服器；畫面用 MJPEG、事件用 Server-Sent Events）。斷線時頁面會自動重連。
+- `--web-hold`：影片結束後網頁不關，方便展示；按 Ctrl+C 結束。`--web-port` 可換埠號。
+- 螢幕擷取時請讓瀏覽器**不要蓋住被框選的影片**（例如 Win+← / Win+→ 左右分割），否則會分析到監看台自己的畫面。
+- 限制：手機瀏覽器在背景或螢幕關閉時收不到警示；語音需手機有中文語音。
 
 ### 測試結果（CPU，2 核心）
 
@@ -196,9 +215,9 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **即時串流／即時運行**：`src/realtime.py` 已可接攝影機與 RTSP 串流，逐幀偵測並即時發出警示（含 webhook 推送）；在 CPU 上每秒 6–10 幀、延遲約 0.1–0.2 秒。GPU 版程式已完成但尚未在顯示卡上實測；掉落物偵測尚未即時化。
   - **救護車／緊急車輛**：偵測車頂紅藍燈閃爍並回報來向；分類器驗證集（329 張）召回 84%、誤判 1.7%。閃爍燈只用合成畫面測過（偵測與方向正確，穩定紅燈對照組無誤判）。
   - **動物**：可辨識狗、貓、牛等；公開照片 8 張中 6 張觸發警示，1 隻貓被判成狗。尚需真實道路影片驗證。
+  - **網頁介面**：監看台與駕駛端（手機）已可接即時分析，駕駛端支援中文語音與震動；尚未在實際路口連續運行測試。
 - **規劃中**
-  - 語音警示。
-  - 推播給駕駛：目前已能把警示以 webhook 送出，接收端尚未串接 App 或路側看板。
+  - 推播給駕駛：目前駕駛端需開著網頁；背景推播（App 或 Web Push）與實體路側看板尚未串接。
 
 **English**
 - **Done**
@@ -213,9 +232,9 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
   - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
   - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
+  - **Web interface**: a control-room console and a driver screen (phone) connected to the live analysis; the driver screen speaks alerts in Mandarin and vibrates. Not yet run continuously at a real intersection.
 - **Planned**
-  - Voice alerts.
-  - Pushing alerts to drivers: alerts are already sent out by webhook; no app or roadside sign receives them yet.
+  - Pushing alerts to drivers: the driver screen must be open in the browser; background push (app or Web Push) and a physical roadside sign are not connected yet.
 
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
