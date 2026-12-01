@@ -1,4 +1,6 @@
-# Intelligent Traffic Video Analytics（智慧交通影像分析）
+# 智慧交通影像分析
+
+[![中文](https://img.shields.io/badge/語言-中文-d6336c?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/Language-English-1f6feb?style=for-the-badge)](README.en.md)
 
 偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加中文警示。
 
@@ -90,7 +92,7 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 >
 > 用的是 `git push` 已經登入的 GitHub 帳號，不用另外設定；只會下載缺少或內容有變的檔案，並用 SHA-256 檢查是否完整。上傳後記得提交 `videos.csv`。
 
-## 即時模式 Real-time
+## 即時模式
 
 ```mermaid
 flowchart LR
@@ -208,9 +210,8 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 
 > 緊急車輛畫面為自錄路口影片加上合成閃爍燈的測試片段；動物畫面為 COCO 公開照片。
 
-## 目前進度 Current Progress
+## 目前進度
 
-**中文**
 - **已完成**
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
   - **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
@@ -226,23 +227,6 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **網頁介面**：監看台與駕駛端（手機）已可接即時分析，駕駛端支援中文語音與震動；尚未在實際路口連續運行測試。
 - **規劃中**
   - 推播給駕駛：目前駕駛端需開著網頁；背景推播（App 或 Web Push）與實體路側看板尚未串接。
-
-**English**
-- **Done**
-  - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
-  - **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters, pedestrians and animals with persistent IDs; vehicles hidden behind poles keep a dashed, interpolated box.
-  - **Reasoning (first version)**: Trajectory rules detect hard braking, collisions, scooter crashes and fallen objects.
-  - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction.
-  - **Results**:
-    - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
-    - Normal-traffic video: false alarms reduced from 38 to 3 (a "hard braking" alarm caused by the video freezing is now filtered out).
-- **In progress**
-  - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
-  - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
-  - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
-  - **Web interface**: a control-room console and a driver screen (phone) connected to the live analysis; the driver screen speaks alerts in Mandarin and vibrates. Not yet run continuously at a real intersection.
-- **Planned**
-  - Pushing alerts to drivers: the driver screen must be open in the browser; background push (app or Web Push) and a physical roadside sign are not connected yet.
 
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
