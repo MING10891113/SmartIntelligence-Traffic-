@@ -7,6 +7,8 @@
 
 Detects vehicles, pedestrians and animals in intersection video, uses rule-based scene reasoning to recognise accidents, fallen objects, approaching emergency vehicles and similar situations, and overlays alerts on the video (English by default, Chinese with `--lang zh`).
 
+VideoDataset link:https://drive.google.com/drive/folders/1f7UJc97Yp2cnyJ62IwZjB3ccGoP46yFJ?usp=drive_link
+
 ### System design
 
 Two-stage pipeline: the slower AI detection runs once and saves every frame's tracks; all later decisions only read that record, so re-running after a rule change takes just a few minutes.
