@@ -1,0 +1,36 @@
+[
+  {
+    "t": 4.0,
+    "f": 60,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      48
+    ],
+    "animal": "dog",
+    "message": "注意：畫面左側有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 7.4,
+    "f": 111,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      95
+    ],
+    "animal": "dog",
+    "message": "注意：畫面左側有狗闖入道路，請減速慢行。"
+  },
+  {
+    "t": 12.267,
+    "f": 184,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      118,
+      121
+    ],
+    "animal": "dog",
+    "message": "危險：畫面左側的狗 #118 正位於汽車 #121 行進路線附近，請立即減速！"
+  }
+]

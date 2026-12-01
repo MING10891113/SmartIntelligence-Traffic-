@@ -1,5 +1,135 @@
 [
   {
+    "id": "46570463887",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "d6b053069b594f49aa738fbba2e6c13c4e5cb5a4",
+    "after": "0e2a7058a91968180fcdc1f57c4d138f49d7bc54",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:42:23 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:42:32 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570463887",
+    "commits": [
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "21eeed7ce3a58c28475562728b2b8ce12f5d12fb",
+        "message": "docs: record team upload 46570370643",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "0e2a7058a91968180fcdc1f57c4d138f49d7bc54",
+        "message": "Merge pull request #2 from MING10891113/akmal/readme-zh-en",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46570463887.md"
+  },
+  {
+    "id": "46570370643",
+    "branch": "akmal/readme-zh-en",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "f08884e13c82214c7420e725e858b59ea09206c4",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:41:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:41:42 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570370643",
+    "commits": [
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46570370643.md"
+  },
+  {
+    "id": "46569772634",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "a4040b3d8468536c8c612e51acba023439401497",
+    "after": "49ce54ac72c6528fa83e2784f4cf6cc631b592b6",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:36:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:36:42 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46569772634",
+    "commits": [
+      {
+        "sha": "49ce54ac72c6528fa83e2784f4cf6cc631b592b6",
+        "message": "動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46569772634.md"
+  },
+  {
+    "id": "46568781407",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "b23f5480b446fabc1e7bed9d3a613f141a0bf95d",
+    "after": "37f5909cc96a6487382dd8c29434c3b708ce098c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:28:32 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:28:45 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46568781407",
+    "commits": [
+      {
+        "sha": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+        "message": "docs: add weekly checklist and final date (Dec 22) to plan",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "a0f66e05f4c4e14d26b33a8d05918b9b22364e26",
+        "message": "docs: record team upload 46568071449",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "37f5909cc96a6487382dd8c29434c3b708ce098c",
+        "message": "Merge pull request #1 from MING10891113/akmal/weekly-checklist",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46568781407.md"
+  },
+  {
+    "id": "46568071449",
+    "branch": "akmal/weekly-checklist",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:22:44 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:22:51 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46568071449",
+    "commits": [
+      {
+        "sha": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+        "message": "docs: add weekly checklist and final date (Dec 22) to plan",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46568071449.md"
+  },
+  {
     "id": "46566495471",
     "branch": "main",
     "actor": "MING10891113",
