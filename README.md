@@ -135,6 +135,16 @@ python scripts/alert_receiver.py --port 8000                     # example recei
 Model choice: `yolo11n` on CPU; on GPU `yolo11s` / `yolo11m` with `--imgsz 960` or `1280` to catch distant scooters.
 
 #### Windows laptop quick start (`scripts/windows/`, double-click or run from Command Prompt)
+**One click** (uses the project's own `.venv`):
+
+| File | What it does |
+|---|---|
+| `setup.bat` | First time on a computer: creates `.venv`, installs packages, switches on an NVIDIA GPU if present, downloads the videos |
+| `demo.bat` | Starts the program with the web pages (`demo.bat phone` also allows a phone; `demo.bat "data\video.mp4"` picks the source) |
+| `update.bat` | Gets the latest `main`, new packages and new videos |
+
+The other files, which also use `.venv` when it exists:
+
 1. `setup_gpu.bat`: installs the packages and PyTorch for CUDA 12.6 (NVIDIA driver 560 or newer); it should end with `CUDA OK: True`.
 2. `benchmark.bat "video path.mp4"`: measures the speed of each model and resolution on this computer and suggests a setting (target: 10+ frames per second).
 3. `run_realtime.bat`: opens the live window, press `q` to quit; recordings and alert logs are saved in `outputs\realtime\`.
@@ -376,6 +386,16 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
 模型選擇：CPU 用 `yolo11n`；GPU 可用 `yolo11s`／`yolo11m`，搭配 `--imgsz 960` 或 `1280` 抓遠處機車。
 
 ### Windows 筆電快速開始（`scripts/windows/`，可直接雙擊或在命令提示字元執行）
+**一鍵執行**（使用專案自己的 `.venv`）：
+
+| 檔案 | 用途 |
+|---|---|
+| `setup.bat` | 新電腦第一次使用：建立 `.venv`、安裝套件、有 NVIDIA 顯卡就啟用、下載影片 |
+| `demo.bat` | 啟動程式和網頁（`demo.bat phone` 讓手機也能連；`demo.bat "data\影片.mp4"` 指定來源） |
+| `update.bat` | 取得最新的 `main`、新套件和新影片 |
+
+其他檔案（有 `.venv` 時也會使用它）：
+
 1. `setup_gpu.bat`：安裝套件與 CUDA 12.6 版 PyTorch（NVIDIA 驅動 560 以上），最後應顯示 `CUDA OK: True`。
 2. `benchmark.bat "影片路徑.mp4"`：在這台電腦上測試各模型與解析度的速度，並建議設定（目標每秒 10 幀以上）。
 3. `run_realtime.bat`：開啟即時視窗，按 `q` 結束；錄影與警示紀錄存在 `outputs\realtime\`。
@@ -490,12 +510,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：AkmalAgzamov1；時間：2026-12-01 15:05:09 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 15:18:00 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 15:18:00 +08:00 | AkmalAgzamov1 | [One-click bat files: setup, demo, update; existing ones use .venv](docs/team-activity/pushes/46597218365.md) |
 | 2026-12-01 15:05:09 +08:00 | AkmalAgzamov1 | [Driver screen warning beep; replay and video picker on the console；docs: record team upload 46595365321；Merge pull request #10 from MING10891113/akmal/beep-replay-picker](docs/team-activity/pushes/46595505884.md) |
 | 2026-12-01 15:04:05 +08:00 | AkmalAgzamov1 | [Driver screen warning beep; replay and video picker on the console](docs/team-activity/pushes/46595365321.md) |
 | 2026-12-01 14:57:27 +08:00 | AkmalAgzamov1 | [Update videodataset link；docs: record team upload 46593689775；Merge pull request #8 from MING10891113/MING10891113-patch-1](docs/team-activity/pushes/46594478803.md) |
@@ -525,5 +546,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | [即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度](docs/team-activity/pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | [即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效）](docs/team-activity/pushes/46454092349.md) |
 | 2026-11-30 23:25:04 +08:00 | MING10891113 | [即時模式新增螢幕擷取來源（screen:select / screen:x,y,w,h）](docs/team-activity/pushes/46450068498.md) |
-| 2026-11-30 23:14:12 +08:00 | MING10891113 | [即時模式支援臺北市交通監視器（taipei:&lt;編號&gt;），並修正 HLS 串流只剩每秒 1–2 幀](docs/team-activity/pushes/46447949943.md) |
 <!-- team-activity:end -->
