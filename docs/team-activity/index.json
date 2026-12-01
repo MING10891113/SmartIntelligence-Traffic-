@@ -1,5 +1,37 @@
 [
   {
+    "id": "46594478803",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "67836a3a9fa7fdc3a503e9aa68d61ec9ddeb7ed9",
+    "after": "57e3f70779f223dc37a3e2586270ccd3954f8b53",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 14:57:27 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:57:35 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46594478803",
+    "commits": [
+      {
+        "sha": "edaca1896dcc21b98dc931a6873e824ffa8c9898",
+        "message": "Update videodataset link",
+        "author_login": "MING10891113"
+      },
+      {
+        "sha": "7fabd6d5884975bbf8701a6ea2545e9cd6862ee0",
+        "message": "docs: record team upload 46593689775",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "57e3f70779f223dc37a3e2586270ccd3954f8b53",
+        "message": "Merge pull request #8 from MING10891113/MING10891113-patch-1",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46594478803.md"
+  },
+  {
     "id": "46593689775",
     "branch": "MING10891113-patch-1",
     "actor": "MING10891113",
