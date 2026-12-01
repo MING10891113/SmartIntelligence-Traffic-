@@ -9,6 +9,7 @@ rem Optional 2nd/3rd arguments: model and image size, e.g.  run_realtime.bat 0 y
 chcp 65001 >nul
 echo 啟動中：第一次載入 Python 套件與模型約需 30 秒到 1 分鐘，畫面暫時沒有文字是正常的 ...
 cd /d "%~dp0\..\.."
+call scripts\windows\_python.bat
 set "SRC=%~1"
 if "%SRC%"=="" set "SRC=0"
 set "MODEL=%~2"
@@ -16,7 +17,7 @@ if "%MODEL%"=="" set "MODEL=yolo11s.pt"
 set "IMGSZ=%~3"
 if "%IMGSZ%"=="" set "IMGSZ=960"
 if not exist outputs\realtime mkdir outputs\realtime
-python src\realtime.py "%SRC%" --model %MODEL% --imgsz %IMGSZ% --show --save outputs\realtime\live.mp4 --north-deg 0
+"%PY%" src\realtime.py "%SRC%" --model %MODEL% --imgsz %IMGSZ% --show --save outputs\realtime\live.mp4 --north-deg 0
 echo.
 echo Recording: outputs\realtime\live.mp4   Alerts: outputs\realtime\events_*.jsonl
 pause

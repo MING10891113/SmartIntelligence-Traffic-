@@ -135,6 +135,16 @@ python scripts/alert_receiver.py --port 8000                     # example recei
 Model choice: `yolo11n` on CPU; on GPU `yolo11s` / `yolo11m` with `--imgsz 960` or `1280` to catch distant scooters.
 
 #### Windows laptop quick start (`scripts/windows/`, double-click or run from Command Prompt)
+**One click** (uses the project's own `.venv`):
+
+| File | What it does |
+|---|---|
+| `setup.bat` | First time on a computer: creates `.venv`, installs packages, switches on an NVIDIA GPU if present, downloads the videos |
+| `demo.bat` | Starts the program with the web pages (`demo.bat phone` also allows a phone; `demo.bat "data\video.mp4"` picks the source) |
+| `update.bat` | Gets the latest `main`, new packages and new videos |
+
+The other files, which also use `.venv` when it exists:
+
 1. `setup_gpu.bat`: installs the packages and PyTorch for CUDA 12.6 (NVIDIA driver 560 or newer); it should end with `CUDA OK: True`.
 2. `benchmark.bat "video path.mp4"`: measures the speed of each model and resolution on this computer and suggests a setting (target: 10+ frames per second).
 3. `run_realtime.bat`: opens the live window, press `q` to quit; recordings and alert logs are saved in `outputs\realtime\`.
@@ -376,6 +386,16 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
 模型選擇：CPU 用 `yolo11n`；GPU 可用 `yolo11s`／`yolo11m`，搭配 `--imgsz 960` 或 `1280` 抓遠處機車。
 
 ### Windows 筆電快速開始（`scripts/windows/`，可直接雙擊或在命令提示字元執行）
+**一鍵執行**（使用專案自己的 `.venv`）：
+
+| 檔案 | 用途 |
+|---|---|
+| `setup.bat` | 新電腦第一次使用：建立 `.venv`、安裝套件、有 NVIDIA 顯卡就啟用、下載影片 |
+| `demo.bat` | 啟動程式和網頁（`demo.bat phone` 讓手機也能連；`demo.bat "data\影片.mp4"` 指定來源） |
+| `update.bat` | 取得最新的 `main`、新套件和新影片 |
+
+其他檔案（有 `.venv` 時也會使用它）：
+
 1. `setup_gpu.bat`：安裝套件與 CUDA 12.6 版 PyTorch（NVIDIA 驅動 560 以上），最後應顯示 `CUDA OK: True`。
 2. `benchmark.bat "影片路徑.mp4"`：在這台電腦上測試各模型與解析度的速度，並建議設定（目標每秒 10 幀以上）。
 3. `run_realtime.bat`：開啟即時視窗，按 `q` 結束；錄影與警示紀錄存在 `outputs\realtime\`。

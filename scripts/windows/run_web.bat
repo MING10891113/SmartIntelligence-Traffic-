@@ -10,9 +10,10 @@ rem Stop with Ctrl+C in this window.
 chcp 65001 >nul
 echo 啟動中：第一次載入 Python 套件與模型約需 30 秒到 1 分鐘，畫面暫時沒有文字是正常的 ...
 cd /d "%~dp0\..\.."
+call scripts\windows\_python.bat
 set "SRC=%~1"
 if "%SRC%"=="" set "SRC=screen:select"
 set "MODEL=%~2"
 if "%MODEL%"=="" set "MODEL=yolo11s.pt"
-python src\realtime.py "%SRC%" --model %MODEL% --imgsz 960 --north-deg 0 --web --web-lan --web-open --web-hold
+"%PY%" src\realtime.py "%SRC%" --model %MODEL% --imgsz 960 --north-deg 0 --web --web-lan --web-open --web-hold
 pause
