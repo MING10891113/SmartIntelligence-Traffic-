@@ -57,6 +57,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14p
 .video img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .video .wait{position:absolute;color:var(--muted);font-size:15px}
 .video .cap{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:8px 2px 0}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 2px 10px;font-size:14px;color:var(--muted)}
+.player[hidden]{display:none}
+.player label{display:flex;align-items:center;gap:8px;min-width:0}
+.player select{font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:3px 8px;max-width:min(52ch,60vw)}
+.player .toggle{color:var(--text)}
+.player .toggle:disabled,.player select:disabled{opacity:.5;cursor:default}
 
 .feed{background:var(--panel);border-radius:6px;display:flex;flex-direction:column;min-height:0}
 .feed-head{display:flex;align-items:baseline;gap:10px;padding:12px 14px 8px}
@@ -126,6 +132,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14p
 
 <main>
   <section class="video" data-i-label="liveVideo" aria-label="Live video">
+    <div class="player" id="player" hidden>
+      <label><span data-i="video">Video</span> <select id="pick"></select></label>
+      <button class="toggle" id="replay" data-i="replay">Replay</button>
+      <span id="playMsg" role="status"></span>
+    </div>
     <div class="frame">
       <img id="video" data-i-alt="videoAlt" alt="Intersection being analysed, with detected road users and alerts" src="/stream.mjpg">
       <span class="wait" id="wait" data-i="waiting">Waiting for video…</span>
@@ -158,7 +169,8 @@ const STR = {
        emptyKind:"No events of this type.", inView:"In view now", totals:"Events this session",
        lastEv:"Latest emergency vehicle", notYet:"None detected yet", from:"From", towards:"towards",
        unknownDir:"unknown direction", videoAt:"Video", delay:"detected after", sec:"s", model:"model",
-       videoTime:"Video time", frameLab:["T","R","B","L"], compassLab:["N","E","S","W"], locale:"en-GB",
+       videoTime:"Video time", video:"Video", replay:"Replay", choose:"Choose a video…", loadingVideo:"Loading video…",
+       playFailed:"Could not start it. Is the program still running (--web-hold)?", frameLab:["T","R","B","L"], compassLab:["N","E","S","W"], locale:"en-GB",
        kinds:{EMERGENCY_VEHICLE:"Emergency vehicle", ANIMAL_ON_ROAD:"Animal on road", ACCIDENT:"Crash",
               MOTO_CRASH:"Motorcycle down", HARD_DECEL:"Hard braking", FOREIGN_OBJECT:"Object on road",
               COLLISION_RISK:"Collision risk", LOSS_OF_CONTROL:"Loss of control"},
@@ -171,7 +183,8 @@ const STR = {
        emptyKind:"這個類型目前沒有事件。", inView:"畫面中的用路人", totals:"本次累計事件",
        lastEv:"最近一次緊急車輛", notYet:"尚未偵測到", from:"來自", towards:"往",
        unknownDir:"不明方向", videoAt:"影片", delay:"偵測延遲", sec:"秒", model:"模型",
-       videoTime:"影片時間", frameLab:["上","右","下","左"], compassLab:["北","東","南","西"], locale:"zh-TW",
+       videoTime:"影片時間", video:"影片", replay:"重新播放", choose:"選擇影片…", loadingVideo:"影片載入中…",
+       playFailed:"無法播放。程式還在執行嗎（--web-hold）？", frameLab:["上","右","下","左"], compassLab:["北","東","南","西"], locale:"zh-TW",
        kinds:{EMERGENCY_VEHICLE:"緊急車輛", ANIMAL_ON_ROAD:"動物闖入", ACCIDENT:"交通事故", MOTO_CRASH:"機車倒地",
               HARD_DECEL:"車輛急煞", FOREIGN_OBJECT:"道路掉落物", COLLISION_RISK:"碰撞風險", LOSS_OF_CONTROL:"車輛失控"},
        obj:{car:"汽車", motorcycle:"機車", person:"行人", bus:"公車", truck:"卡車", bicycle:"自行車", animal:"動物"}}
@@ -307,12 +320,40 @@ function renderAll(){ applyStatic(); renderTotals(); renderObjects(lastObjects);
   $("connTxt").textContent = connState[1] in STR[LANG] ? T(connState[1]) : connState[1]; }
 renderAll();
 
+// Replay the current video or pick another one from data/ (only offered on this computer).
+async function loadVideos(){
+  try {
+    const v = await (await fetch("/api/videos")).json();
+    $("player").hidden = !v.control;
+    const first = v.current ? "" : `<option value="" selected disabled>${esc(T("choose"))}</option>`;
+    $("pick").innerHTML = first + v.videos.map(n => `<option value="${esc(n)}" ${n===v.current?"selected":""}>${esc(n)}</option>`).join("");
+    $("replay").disabled = !v.replay;
+    $("pick").disabled = !v.videos.length;
+  } catch (_) { $("player").hidden = true; }
+}
+async function play(video){
+  $("playMsg").textContent = T("loadingVideo");
+  $("replay").disabled = $("pick").disabled = true;
+  try {
+    const r = await fetch("/api/play", {method:"POST", headers:{"Content-Type":"application/json"},
+                                        body:JSON.stringify(video ? {video} : {})});
+    if (!r.ok) throw new Error();
+  } catch (_) { await loadVideos(); $("playMsg").textContent = T("playFailed"); }
+}
+$("replay").onclick = () => play(null);
+$("pick").onchange = e => play(e.target.value);
+function resetCMS(){
+  clearTimeout(showCMS.t);
+  $("cms").classList.remove("danger", "flash"); $("cmsText").textContent = T("cmsIdle"); $("cmsWhen").textContent = "";
+}
+
 const es = new EventSource("/events");
 es.addEventListener("hello", ev => {
   const s = JSON.parse(ev.data);
   alerts = []; totals = {}; lastEv = null;
   if (!URL_LANG && STR[s.meta.lang] && s.meta.lang !== LANG) LANG = s.meta.lang;
   renderAll();
+  resetCMS(); $("playMsg").textContent = ""; loadVideos();
   const base = String(s.meta.source).split(/[\\/]/).pop();
   $("src").textContent = base; $("src").title = s.meta.source;
   document.title = `${T("title")}: ${base}`;

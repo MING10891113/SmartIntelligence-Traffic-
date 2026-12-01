@@ -712,7 +712,9 @@ def pick_device(want):
 
 
 # ---------------------------------------------------------------- main loop
-def main():
+def main(hub=None, source=None):
+    """One analysis run. With --web, `hub` and `source` carry the web server and the video
+    chosen on the console into the next run; returns (hub, next source or None)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help="camera index (0), rtsp:// / http(s):// / .m3u8 URL, a video file, "
                                    "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
@@ -755,6 +757,8 @@ def main():
     ap.add_argument("--start", type=float, default=0.0, help="files only: start at this second")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
     args = ap.parse_args()
+    if source is not None:
+        args.source = source
     R.set_lang(args.lang)
 
     print(f"[start] loading model {args.model} ...", flush=True)
@@ -780,14 +784,16 @@ def main():
     reasoner = OnlineReasoner(W, H, args.camera == "dashcam", args.north_deg)
     render = args.show or args.save or args.web
     renderer = Renderer(W, H) if render else None
-    hub = None
-    if args.web:
+    meta = {"source": str(args.source), "model": args.model, "device": device,
+            "width": W, "height": H, "camera": args.camera, "lang": args.lang,
+            "north_deg": args.north_deg, "started": datetime.now().isoformat()}
+    if hub is not None:                                # next video, same web server
+        hub.reset(meta)
+    elif args.web:
         from web_server import WebHub, lan_ip
         host = "0.0.0.0" if args.web_lan else "127.0.0.1"
         try:
-            hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
-                                               "width": W, "height": H, "camera": args.camera, "lang": args.lang,
-                                               "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+            hub = WebHub(host, args.web_port, meta)
         except OSError as e:
             raise SystemExit(f"[web] cannot use port {args.web_port} ({e.strerror}). Another analysis may still be "
                              f"running: close its window, or add --web-port {args.web_port + 1}.")
@@ -825,7 +831,7 @@ def main():
     try:
         while True:
             item = src.read()
-            if item is None:
+            if item is None or (hub and hub.pending()):    # finished, or another video was chosen
                 break
             frame, t, captured, epoch = item
             if epoch != cur_epoch:                     # stream came back after a gap: start tracking afresh
@@ -987,19 +993,29 @@ def main():
                "night": bool(night), "alerts": n_events, "events_log": str(ev_path)}
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
-    if hub:
+    if hub and not hub.pending():
         zh = R.LANG == "zh"
         hub.close(("分析已結束" if zh else "Analysis finished") if n else ("沒有收到任何畫面" if zh else "No frames received"))
         if args.web_hold:
-            print("[web] video finished; pages stay up until Ctrl+C", flush=True)
+            print("[web] video finished; replay or pick another on the console, Ctrl+C to quit", flush=True)
             try:
-                while True:
-                    time.sleep(1)
+                while not hub.pending():
+                    time.sleep(0.3)
             except KeyboardInterrupt:
                 pass
     if hook:
         time.sleep(1.0)                                   # let queued webhooks go out
+    return hub, hub.take_request() if hub else None
+
+
+def run():
+    hub = source = None
+    while True:
+        hub, source = main(hub, source)
+        if source is None:
+            break
+        print(f"[web] now playing: {source}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    run()
