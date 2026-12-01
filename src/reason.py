@@ -79,6 +79,24 @@ HOLD_S = 2.0            # keep an alert on screen this long after it last fired
 
 ZH = {"car": "汽車", "truck": "卡車", "bus": "公車", "motorcycle": "機車", "person": "行人", "bicycle": "自行車",
       "cat": "貓", "dog": "狗", "horse": "馬", "sheep": "羊", "cow": "牛", "emergency": "緊急車輛"}
+EN = {"car": "car", "truck": "truck", "bus": "bus", "motorcycle": "motorcycle", "person": "pedestrian",
+      "bicycle": "bicycle", "cat": "cat", "dog": "dog", "horse": "horse", "sheep": "sheep", "cow": "cow",
+      "emergency": "emergency vehicle"}
+LANG = "en"             # language of alert messages and on-video labels: "en" or "zh" (set_lang / --lang)
+
+
+def set_lang(lang):
+    global LANG
+    if lang not in ("en", "zh"):
+        raise ValueError(f"unknown language {lang!r} (use en or zh)")
+    LANG = lang
+
+
+def cname(cls):
+    """Display name of a class in the current language."""
+    return (ZH if LANG == "zh" else EN).get(cls, cls)
+
+
 ANIMALS = {"cat", "dog", "horse", "sheep", "cow"}
 EV_MODEL = Path(__file__).resolve().parent.parent / "models" / "emergency_cls.pt"   # emergency vs ordinary vehicle classifier
 
@@ -95,8 +113,47 @@ def load_font(px):
     return ImageFont.load_default()
 
 
+def wrap_text(draw, text, font, max_w, max_lines=2):
+    """Break an alert into lines that fit max_w pixels (by word for English, by character
+    for Chinese); the last line is cut with an ellipsis if it still does not fit."""
+    units = text.split(" ") if " " in text else list(text)
+    sep = " " if " " in text else ""
+    width = lambda t: draw.textbbox((0, 0), t, font=font)[2]
+    lines, cur = [], ""
+    for u in units:
+        cand = cur + sep + u if cur else u
+        if width(cand) <= max_w or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = u
+    lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] += "…"
+    while width(lines[-1]) > max_w and len(lines[-1]) > 2:
+        lines[-1] = lines[-1][:-2] + "…"
+    return "\n".join(lines)
+
+
+def draw_banners(d, alerts, font, w, h):
+    """Red (level 2) / orange (level 1) alert bars along the bottom of the frame."""
+    y = h - 12
+    for e in alerts[:2]:
+        bg = (200, 30, 30, 215) if e["level"] == 2 else (230, 140, 20, 215)
+        text = wrap_text(d, e["message"], font, w - 32)
+        bbox = d.multiline_textbbox((0, 0), text, font=font, spacing=6)
+        bh = bbox[3] - bbox[1] + 20
+        y -= bh
+        d.rectangle([0, y, w, y + bh], fill=bg)
+        d.multiline_text((16, y + 10 - bbox[1]), text, font=font, fill=(255, 255, 255, 255), spacing=6)
+        y -= 6
+
+
 def side_of(cx, width):
-    return "左側" if cx < width / 3 else ("右側" if cx > 2 * width / 3 else "正前方")
+    if LANG == "zh":
+        return "左側" if cx < width / 3 else ("右側" if cx > 2 * width / 3 else "正前方")
+    return "on the left" if cx < width / 3 else ("on the right" if cx > 2 * width / 3 else "in the middle")
 
 
 def smooth_speed(ts, cs, hs, i, win_s=0.5):
@@ -262,22 +319,33 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
                        and not same_object_split(r["xyxy"], hit["xyxy"]))
             hidden = any(ts[kp] - 0.5 <= st <= ts[i] + STAY_SLOW_S for st in stitch_ts) and r_f(rows[i]) not in night
             where = side_of(cs[i][0], width)
-            name = "騎士" if cls == "person" else ZH[cls]
+            zh = LANG == "zh"
+            name = ("騎士" if zh else "rider") if cls == "person" else cname(cls)
             if rider_like:
                 kind, level = "MOTO_CRASH", 2
-                how = "車身／人突然倒下" if fell else "高速中突然停住"
-                msg = f"疑似機車事故：{name} #{tid} 在畫面{where}{how}，可能有騎士倒地。請後方來車減速注意，已通報控制中心。"
+                if zh:
+                    how = "車身／人突然倒下" if fell else "高速中突然停住"
+                    msg = f"疑似機車事故：{name} #{tid} 在畫面{where}{how}，可能有騎士倒地。請後方來車減速注意，已通報控制中心。"
+                else:
+                    how = "suddenly went down" if fell else "stopped abruptly from speed"
+                    msg = (f"Possible motorcycle crash: {name} #{tid} {where} {how}; a rider may be down. "
+                           f"Traffic behind, slow down. Control centre notified.")
             elif contact:
                 kind, level = "ACCIDENT", 2
-                msg = (f"疑似事故：{name} #{tid} 在畫面{where}急煞，並與{ZH.get(hit['cls'], hit['cls'])} #{hit['id']} 接觸。"
-                       f"已通報控制中心，後方來車請減速繞行。")
+                msg = (f"疑似事故：{name} #{tid} 在畫面{where}急煞，並與{cname(hit['cls'])} #{hit['id']} 接觸。"
+                       f"已通報控制中心，後方來車請減速繞行。" if zh else
+                       f"Possible crash: {name} #{tid} braked hard {where} and touched {cname(hit['cls'])} #{hit['id']}. "
+                       f"Control centre notified; traffic behind, slow down and go around.")
             elif hidden:
                 kind, level = "ACCIDENT", 2
                 msg = (f"疑似事故：{name} #{tid} 在畫面{where}高速中急停，且一度被遮蔽（撞擊物／煙塵），"
-                       f"研判撞擊路邊物體。已通報控制中心，請後方來車減速。")
+                       f"研判撞擊路邊物體。已通報控制中心，請後方來車減速。" if zh else
+                       f"Possible crash: {name} #{tid} stopped abruptly from speed {where} and was briefly hidden "
+                       f"(impact or dust), likely hitting a roadside object. Control centre notified; traffic behind, slow down.")
             else:
                 kind, level = "HARD_DECEL", 1
-                msg = f"注意：{name} #{tid} 在畫面{where}急煞停在路中，前方可能有狀況，請減速。"
+                msg = (f"注意：{name} #{tid} 在畫面{where}急煞停在路中，前方可能有狀況，請減速。" if zh else
+                       f"Caution: {name} #{tid} braked hard and stopped in the road {where}; something may be ahead. Slow down.")
             events.append({"t": r["t"], "f": r["f"], "kind": kind, "level": level,
                            "ids": sorted(own_ids) + ([hit["id"]] if contact else []),
                            "speed_from_to_bh_s": [round(peak, 2), round(sp[i], 2)],
@@ -511,10 +579,12 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 if looks_like_road_user(frame, box):
                     fired.append((t, cx, cy))      # don't re-check the same waiting rider every frame
                     continue
-                where = "左側" if cx < W / 3 else ("右側" if cx > 2 * W / 3 else "正前方")
+                where = side_of(cx, W)
                 ev = {"t": round(t, 3), "f": f, "kind": "FOREIGN_OBJECT", "level": 1, "ids": [],
                       "box": box, "area_px": int(area / (sx * sy)),
-                      "message": f"注意：畫面{where}路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
+                      "message": (f"注意：畫面{where}路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。" if LANG == "zh" else
+                                  f"Caution: unknown object on the road {where} (fallen cargo or a fallen rider). "
+                                  f"Slow down and steer clear."),
                       "_box_s": (x, y, x + w - 1, y + h - 1), "_miss": 0}
                 events.append(ev)
                 active.append(ev)
@@ -558,9 +628,15 @@ def dashcam_events(tracks, width, height):
             run = run + 1 if ttc < TTC_WARN_S else 0
             if run >= TTC_SUSTAIN and r["t"] > fired_until:
                 lvl = 2 if ttc < 0.7 else 1
-                msg = (f"碰撞警示：{side_of(cx, width)}{ZH[cls]} #{tid} 快速接近，"
-                       f"預估 {ttc:.1f} 秒內接觸，請立即減速！" if lvl == 2 else
-                       f"注意：{side_of(cx, width)}{ZH[cls]} #{tid} 距離快速縮短（約 {ttc:.1f} 秒），請保持車距。")
+                if LANG == "zh":
+                    msg = (f"碰撞警示：{side_of(cx, width)}{ZH[cls]} #{tid} 快速接近，"
+                           f"預估 {ttc:.1f} 秒內接觸，請立即減速！" if lvl == 2 else
+                           f"注意：{side_of(cx, width)}{ZH[cls]} #{tid} 距離快速縮短（約 {ttc:.1f} 秒），請保持車距。")
+                else:
+                    msg = (f"Collision warning: {cname(cls)} #{tid} {side_of(cx, width)} is closing fast, "
+                           f"contact expected within {ttc:.1f} s. Slow down now!" if lvl == 2 else
+                           f"Caution: {cname(cls)} #{tid} {side_of(cx, width)} is closing in (about {ttc:.1f} s). "
+                           f"Keep your distance.")
                 events.append({"t": r["t"], "f": r["f"], "kind": "COLLISION_RISK", "level": lvl, "ids": [tid],
                                "ttc_s": round(ttc, 2), "message": msg})
                 fired_until = r["t"] + HOLD_S
@@ -603,7 +679,9 @@ def loss_of_control_events(tracks, width, height):
                     or min(ar[k] for k in later) < ASPECT_JUMP * base * 0.85
                     or np.mean([ok_box(rows[k]) for k in later]) < 0.8):
                 continue
-            msg = f"危險：前方{ZH[cls]} #{tid} 疑似失控打滑（車身突然橫向），請立即減速並與其保持距離！"
+            msg = (f"危險：前方{ZH[cls]} #{tid} 疑似失控打滑（車身突然橫向），請立即減速並與其保持距離！" if LANG == "zh" else
+                   f"Danger: {cname(cls)} #{tid} ahead appears to be skidding (sudden sideways motion). "
+                   f"Slow down now and keep clear!")
             events.append({"t": r["t"], "f": r["f"], "kind": "LOSS_OF_CONTROL", "level": 2, "ids": [tid],
                            "aspect_from_to": [round(base, 2), round(ar[i], 2)], "message": msg})
             fired_until = r["t"] + 3.0
@@ -634,11 +712,14 @@ def animal_events(segs, width, height, static_ids=frozenset()):
                 break
         where = side_of(ax, width)
         if danger:
-            msg = (f"危險：畫面{where}的{ZH[cls]} #{r['id']} 正位於{ZH.get(danger['cls'], danger['cls'])} #{danger['id']} "
-                   f"行進路線附近，請立即減速！")
+            msg = (f"危險：畫面{where}的{ZH[cls]} #{r['id']} 正位於{cname(danger['cls'])} #{danger['id']} "
+                   f"行進路線附近，請立即減速！" if LANG == "zh" else
+                   f"Danger: {cname(cls)} #{r['id']} {where} is in the path of {cname(danger['cls'])} #{danger['id']}. "
+                   f"Slow down now!")
             level, ids = 2, sorted({x["id"] for x in rows}) + [danger["id"]]
         else:
-            msg = f"注意：畫面{where}有{ZH[cls]}闖入道路，請減速慢行。"
+            msg = (f"注意：畫面{where}有{ZH[cls]}闖入道路，請減速慢行。" if LANG == "zh" else
+                   f"Caution: a {cname(cls)} has entered the road {where}. Slow down.")
             level, ids = 1, sorted({x["id"] for x in rows})
         events.append({"t": r["t"], "f": r["f"], "kind": "ANIMAL_ON_ROAD", "level": level, "ids": ids,
                        "animal": cls, "message": msg, "_xy": (ax, ay, ah)})
@@ -648,23 +729,56 @@ def animal_events(segs, width, height, static_ids=frozenset()):
 # ---------------------------------------------------------------- emergency vehicles
 COMPASS = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"]
 IMG_DIR = ["上方", "右上方", "右方", "右下方", "下方", "左下方", "左方", "左上方"]
+COMPASS_EN = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+IMG_DIR_EN = ["top", "top right", "right", "bottom right", "bottom", "bottom left", "left", "top left"]
 
 
-def heading_words(rows, north_deg=None):
-    """Where a track came from, in compass terms when the camera's north is known
-    (north_deg: image angle of north, 0 = straight up, clockwise), else in image terms."""
+def heading(rows, north_deg=None):
+    """Where a track came from and is going: {"from", "to"} words in the current language,
+    "from_deg"/"to_deg" (0 = up or north, clockwise) and "ref" ("compass" when the camera's
+    north is known, north_deg = image angle of north; else "frame"). None if it barely moved."""
     a, b = rows[0]["xyxy"], rows[-1]["xyxy"]
     dx = (b[0] + b[2] - a[0] - a[2]) / 2
     dy = (b[1] + b[3] - a[1] - a[3]) / 2
     if np.hypot(dx, dy) < 1:
-        return None, None
+        return None
     img_angle = (np.degrees(np.arctan2(dx, -dy)) + 360) % 360          # 0 = up, clockwise
     came_from = (img_angle + 180) % 360
+    sector = lambda deg: int((deg + 22.5) // 45) % 8
     if north_deg is None:
-        return f"畫面{IMG_DIR[int((came_from + 22.5) // 45) % 8]}", f"畫面{IMG_DIR[int((img_angle + 22.5) // 45) % 8]}"
-    c_from = (came_from - north_deg) % 360
-    c_to = (img_angle - north_deg) % 360
-    return COMPASS[int((c_from + 22.5) // 45) % 8] + "方", COMPASS[int((c_to + 22.5) // 45) % 8] + "方"
+        f, t = sector(came_from), sector(img_angle)
+        words = (f"畫面{IMG_DIR[f]}", f"畫面{IMG_DIR[t]}") if LANG == "zh" else (IMG_DIR_EN[f], IMG_DIR_EN[t])
+        return {"from": words[0], "to": words[1], "from_deg": f * 45, "to_deg": t * 45, "ref": "frame"}
+    c_from, c_to = (came_from - north_deg) % 360, (img_angle - north_deg) % 360
+    f, t = sector(c_from), sector(c_to)
+    words = (COMPASS[f] + "方", COMPASS[t] + "方") if LANG == "zh" else (COMPASS_EN[f], COMPASS_EN[t])
+    return {"from": words[0], "to": words[1], "from_deg": f * 45, "to_deg": t * 45, "ref": "compass"}
+
+
+def heading_words(rows, north_deg=None):
+    h = heading(rows, north_deg)
+    return (h["from"], h["to"]) if h else (None, None)
+
+
+def ev_message(looks, tid, hd, moving, level):
+    """Emergency-vehicle alert text (shared by the offline and real-time pipelines)."""
+    frm, to = (hd["from"], hd["to"]) if hd else (None, None)
+    if LANG == "zh":
+        what = "救護車／緊急車輛" if looks else "緊急車輛（警示燈閃爍）"
+        if level == 2:
+            return (f"{what} #{tid} 從{frm}駛來、往{to}行駛，請讓出道路！" if frm and moving
+                    else f"{what} #{tid} 正在附近執勤，請注意讓道！")
+        return f"注意：{what} #{tid} 從{frm}駛來（未偵測到閃爍警示燈）。" if frm else f"注意：畫面中有{what} #{tid}。"
+    what = "Ambulance / emergency vehicle" if looks else "Emergency vehicle (flashing lights)"
+    if hd and hd["ref"] == "frame":
+        frm, to = f"the {frm} of the view", f"towards the {to}"
+    elif hd:
+        frm, to = f"the {frm}", f"{to}"
+    if level == 2:
+        return (f"{what} #{tid} approaching from {frm}, heading {to}. Make way!" if frm and moving
+                else f"{what} #{tid} on duty nearby. Be ready to make way!")
+    return (f"Caution: {what} #{tid} approaching from {frm} (no flashing lights detected)." if frm
+            else f"Caution: {what} #{tid} in view.")
 
 
 def light_score(frame, box):
@@ -777,22 +891,19 @@ def emergency_events(video, stride, segs, width, height, fps_out, north_deg=None
         # Video_Project_2). It still names a vehicle whose lights are flashing.
         if not (blink or (appearance_alerts and p >= EV_PROB_ALONE and moving)):
             continue
-        frm, to = heading_words(rows, None if moving_camera else north_deg)
+        hd = heading(rows, None if moving_camera else north_deg)
+        frm, to = (hd["from"], hd["to"]) if hd else (None, None)
         tid = rows[0]["id"]
-        what = "救護車／緊急車輛" if looks else "緊急車輛（警示燈閃爍）"
-        if blink:
-            level = 2
-            msg = (f"{what} #{tid} 從{frm}駛來、往{to}行駛，請讓出道路！" if frm and moving
-                   else f"{what} #{tid} 正在附近執勤，請注意讓道！")
-        else:
-            level = 1
-            msg = f"注意：{what} #{tid} 從{frm}駛來（未偵測到閃爍警示燈）。" if frm else f"注意：畫面中有{what} #{tid}。"
+        level = 2 if blink else 1
+        msg = ev_message(looks, tid, hd, moving, level)
         first = rows[min(len(rows) - 1, int(fps_out))]      # after ~1 s of track, so direction is known
         fx1, fy1, fx2, fy2 = first["xyxy"]
         events.append({"_xy": ((fx1 + fx2) / 2, (fy1 + fy2) / 2, fy2 - fy1),
                        "t": first["t"], "f": first["f"], "kind": "EMERGENCY_VEHICLE", "level": level,
                        "ids": sorted({r["id"] for r in rows}), "emergency_prob": round(p, 2),
-                       "flashing": blink, "flips_red_blue": [nr, nb], "from": frm, "to": to, "message": msg})
+                       "flashing": blink, "flips_red_blue": [nr, nb], "from": frm, "to": to,
+                       **({"from_deg": hd["from_deg"], "to_deg": hd["to_deg"], "ref": hd["ref"]} if hd else {}),
+                       "message": msg})
         ev_keys.add(k)
     return events, ev_keys
 
@@ -1066,23 +1177,15 @@ def render(video, stride, events, disp, out_path, fps_out):
         d = ImageDraw.Draw(img, "RGBA")
         for o in shown:
             x1, y1 = o["xyxy"][:2]
-            name = "人" if o["cls"] == "person" else ZH.get(o["cls"], o["cls"])
-            tag = f"{name} #{o['cid']}" + ("（遮擋）" if o["occluded"] else "")
+            name = ("人" if LANG == "zh" else "person") if o["cls"] == "person" else cname(o["cls"])
+            tag = f"{name} #{o['cid']}" + (("（遮擋）" if LANG == "zh" else " (occluded)") if o["occluded"] else "")
             d.text((x1, max(0, y1 - h * 0.03)), tag, font=small, fill=(255, 255, 255, 255),
                    stroke_width=2, stroke_fill=(0, 0, 0, 255))
         for e in objects:
             x1, y1 = e["box"][:2]
-            d.text((x1 - 6, max(0, y1 - 6 - h * 0.03)), "掉落物", font=small, fill=(255, 190, 60, 255),
+            d.text((x1 - 6, max(0, y1 - 6 - h * 0.03)), "掉落物" if LANG == "zh" else "debris", font=small, fill=(255, 190, 60, 255),
                    stroke_width=2, stroke_fill=(0, 0, 0, 255))
-        y = h - 12
-        for e in sorted(banners, key=lambda e: -e["level"])[:2]:
-            bg = (200, 30, 30, 215) if e["level"] == 2 else (230, 140, 20, 215)
-            bbox = d.textbbox((0, 0), e["message"], font=font)
-            bh = bbox[3] - bbox[1] + 20
-            y -= bh
-            d.rectangle([0, y, w, y + bh], fill=bg)
-            d.text((16, y + 6), e["message"], font=font, fill=(255, 255, 255, 255))
-            y -= 6
+        draw_banners(d, sorted(banners, key=lambda e: -e["level"]), font, w, h)
         writer.write(cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR))
         f += 1
     writer.release()
@@ -1099,9 +1202,11 @@ def main():
     ap.add_argument("--ev-appearance-alerts", action="store_true",
                     help="also alert on emergency-vehicle appearance without flashing lights (more false alarms)")
     ap.add_argument("--no-render", action="store_true", help="only write events.json, skip the alert video")
+    ap.add_argument("--lang", choices=["en", "zh"], default="en", help="language of alert messages and labels")
     ap.add_argument("--north-deg", type=float, default=None,
                     help="image direction of north in degrees (0 = up, clockwise); gives compass directions")
     args = ap.parse_args()
+    set_lang(args.lang)
 
     rows = [json.loads(l) for l in open(args.tracks)]
     tracks, by_frame = defaultdict(list), defaultdict(list)

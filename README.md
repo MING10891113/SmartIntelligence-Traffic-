@@ -1,6 +1,6 @@
 # Intelligent Traffic Video Analytics（智慧交通影像分析）
 
-偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加中文警示。
+偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加警示（預設英文，`--lang zh` 改為中文）。
 
 ## 系統設計
 
@@ -12,7 +12,7 @@ flowchart LR
     D --> T[(tracks.jsonl<br/>每幀軌跡)]
     T --> R["② 推理<br/>src/reason.py<br/>軌跡整理＋事件規則"]
     V --> R
-    R --> A[警示影片<br/>中文文字＋方位]
+    R --> A[警示影片<br/>文字警示＋方位]
     R --> E[(events.json)]
     E --> G["③ 評分<br/>eval/eval_gt.py"]
     H[人工標註] --> G
@@ -24,7 +24,7 @@ flowchart LR
 | `src/realtime.py` | 即時模式：攝影機／RTSP 串流輸入，逐幀偵測＋即時規則，警示即時推送 |
 | `scripts/alert_receiver.py` | 接收即時警示（webhook）的範例伺服器，之後可在這裡轉發給駕駛或控制中心 |
 | `src/detect_track.py` | YOLO11 + BoT-SORT 偵測與追蹤（車輛、機車、行人、貓狗馬羊牛），輸出每幀位置、類別、信心值 |
-| `src/reason.py` | 軌跡整理、場景理解、事件規則與中文警示疊加 |
+| `src/reason.py` | 軌跡整理、場景理解、事件規則與警示疊加（英文／中文） |
 | `configs/botsort_tuned.yaml` | 一般設定：遺失目標保留 5 秒 |
 | `configs/botsort_lowconf.yaml` | 小目標設定：信心值 0.20 就開始追蹤（遠處／陰影下的機車） |
 | `models/emergency_cls.pt` | 自行訓練的「緊急車輛 vs 一般車」分類器（11 MB） |
@@ -179,12 +179,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 | ![監看台](docs/images/web_console.jpg) | ![駕駛端](docs/images/web_driver.jpg) |
 
 - **監看台**（給交控中心）：即時分析畫面、仿路側資訊看板（CMS）的跑馬燈、事件紀錄（可依類型篩選）、畫面中各類用路人數、本次累計事件、最近一次緊急車輛的來向。可開「提示音」。
-- **駕駛端**（給手機）：平常顯示綠色「前方路況正常」；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「開啟語音提醒」後用中文念出警示，危險級會震動，並保持螢幕常亮。
+- **駕駛端**（給手機）：平常顯示綠色「Road ahead clear」（中文模式為「前方路況正常」）；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「Turn on voice alerts」後念出警示（英文；`--lang zh` 時為中文），危險級會震動，並保持螢幕常亮。
 - **手機連線**：加上 `--web-lan`，終端機會印出 `http://<筆電 IP>:8080/driver`，手機和筆電連同一個 Wi-Fi 即可開啟。Windows 第一次會跳出防火牆詢問，請允許「私人網路」。
 - 不需安裝其他套件（Python 標準函式庫 HTTP 伺服器；畫面用 MJPEG、事件用 Server-Sent Events）。斷線時頁面會自動重連。
 - `--web-hold`：影片結束後網頁不關，方便展示；按 Ctrl+C 結束。`--web-port` 可換埠號。
+- **語言**：警示文字、影片上的標籤和兩個網頁預設為英文。加 `--lang zh` 全部改成中文；只想看中文網頁時，網址後加 `?lang=zh`（警示內容仍依 `--lang`）。離線的 `src/reason.py` 也有同樣的 `--lang`。
 - 螢幕擷取時請讓瀏覽器**不要蓋住被框選的影片**（例如 Win+← / Win+→ 左右分割），否則會分析到監看台自己的畫面。
-- 限制：手機瀏覽器在背景或螢幕關閉時收不到警示；語音需手機有中文語音。
+- 限制：手機瀏覽器在背景或螢幕關閉時收不到警示；語音需手機有對應語言的語音（英文或中文）。
 
 ### 測試結果（CPU，2 核心）
 
@@ -215,7 +216,7 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
   - **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
   - **推理（第一版）**：依軌跡判斷急煞、事故、機車倒地、路面掉落物。
-  - **警示（第一版）**：中文文字疊加在影片上，分「注意」與「危險」兩級，並標示方位。
+  - **警示（第一版）**：文字疊加在影片上（英文或中文），分「注意」與「危險」兩級，並標示方位。
   - **測試結果**：
     - 事故合輯（人工標註 6 起）：抓到 2 起（撞樹、卡車掉落物），標註區間內的誤報由 2 降到 0。
     - 正常車流影片：誤報由 38 降到 3（影片本身卡頓造成的「急煞」誤報已排除）。
@@ -232,7 +233,7 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
   - **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters, pedestrians and animals with persistent IDs; vehicles hidden behind poles keep a dashed, interpolated box.
   - **Reasoning (first version)**: Trajectory rules detect hard braking, collisions, scooter crashes and fallen objects.
-  - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction.
+  - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction, in English by default or Chinese with `--lang zh`.
   - **Results**:
     - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
     - Normal-traffic video: false alarms reduced from 38 to 3 (a "hard braking" alarm caused by the video freezing is now filtered out).
@@ -240,7 +241,7 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
   - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
   - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
-  - **Web interface**: a control-room console and a driver screen (phone) connected to the live analysis; the driver screen speaks alerts in Mandarin and vibrates. Not yet run continuously at a real intersection.
+  - **Web interface**: a control-room console and a driver screen (phone) connected to the live analysis; the driver screen reads alerts aloud (English, or Mandarin with `--lang zh`) and vibrates. Not yet run continuously at a real intersection.
 - **Planned**
   - Pushing alerts to drivers: the driver screen must be open in the browser; background push (app or Web Push) and a physical roadside sign are not connected yet.
 
