@@ -1,5 +1,52 @@
 [
   {
+    "id": "46561652925",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "cd30711259c580734d4fa92929321463bea5eb04",
+    "after": "b440363c1095dd526765796f023bb02875257a99",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 10:30:54 +08:00",
+    "recorded_at_taipei": "2026-12-01 10:31:10 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46561652925",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      },
+      {
+        "sha": "854a30fa3b55a4a5b2c0194eea3009f7f44e6333",
+        "message": "docs: record team upload 45140720873",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "3d1268ae043f46983ad16f8a360da43eadc86158",
+        "message": "Add video annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "279f78a06a9c002b5965823e9dbf64aced40dd27",
+        "message": "docs: record team upload 45341181645",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "79fdb8b2f53f902d2768ae9c3b7ed1a7aa432a34",
+        "message": "Merge docs/add-project-doc: annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "b440363c1095dd526765796f023bb02875257a99",
+        "message": "Move dataset videos to the cloud (GitHub Release) with scripts/videos.py",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46561652925.md"
+  },
+  {
     "id": "46550918341",
     "branch": "main",
     "actor": "MING10891113",

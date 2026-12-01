@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 10:30:54 +08:00 | MING10891113 | main | docs: add group project document from Google Docs；docs: record team upload 45140720873；Add video annotation format, templates and helper scripts；docs: record team upload 45341181645；Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py | [查看](pushes/46561652925.md) |
 | 2026-12-01 09:08:25 +08:00 | MING10891113 | main | Add web console and driver screen for live analysis | [查看](pushes/46550918341.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | main | 即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度 | [查看](pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | main | 即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效） | [查看](pushes/46454092349.md) |
