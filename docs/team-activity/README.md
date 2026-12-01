@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 11:09:59 +08:00 | MING10891113 | main | Console: stop the video overlapping other panels on narrow or short windows；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/46566495471.md) |
 | 2026-12-01 11:00:25 +08:00 | MING10891113 | main | Use mss.MSS when available (mss.mss is deprecated in newer mss)；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/46565313143.md) |
 | 2026-12-01 10:58:14 +08:00 | MING10891113 | main | Show progress while starting, and a countdown before screen selection | [查看](pushes/46565045274.md) |
 | 2026-12-01 10:30:54 +08:00 | MING10891113 | main | docs: add group project document from Google Docs；docs: record team upload 45140720873；Add video annotation format, templates and helper scripts；docs: record team upload 45341181645；Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py | [查看](pushes/46561652925.md) |
