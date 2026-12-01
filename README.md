@@ -486,12 +486,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-01 11:52:23 +08:00。
+最近上傳者：ccalice07；時間：2026-12-01 11:55:29 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 11:55:29 +08:00 | ccalice07 | [videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證](docs/team-activity/pushes/46572025115.md) |
 | 2026-12-01 11:52:23 +08:00 | ccalice07 | [videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED](docs/team-activity/pushes/46571660175.md) |
 | 2026-12-01 11:49:27 +08:00 | AkmalAgzamov1 | [docs: show the English README on the main page as a collapsible section；docs: record team upload 46571018661；Merge pull request #4 from MING10891113/akmal/readme-english-section](docs/team-activity/pushes/46571307005.md) |
 | 2026-12-01 11:46:59 +08:00 | AkmalAgzamov1 | [docs: show the English README on the main page as a collapsible section](docs/team-activity/pushes/46571018661.md) |
