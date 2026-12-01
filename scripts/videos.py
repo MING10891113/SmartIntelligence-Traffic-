@@ -128,11 +128,28 @@ def _ssl_context():
                             pass
             except Exception:
                 pass
+        try:   # Pythons without ssl.enum_certificates (e.g. MSYS2): export the Windows store via PowerShell
+            ps = ("Get-ChildItem Cert:\\CurrentUser\\Root,Cert:\\LocalMachine\\Root,Cert:\\LocalMachine\\CA "
+                  "| ForEach-Object { '-----BEGIN CERTIFICATE-----'; "
+                  "[Convert]::ToBase64String($_.RawData,'InsertLineBreaks'); '-----END CERTIFICATE-----' }")
+            r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                               capture_output=True, text=True, timeout=60)
+            pem = r.stdout.replace("\r\n", "\n")
+            for block in pem.split("-----END CERTIFICATE-----"):
+                if "BEGIN CERTIFICATE" in block:
+                    try:
+                        ctx.load_verify_locations(cadata=block.strip() + "\n-----END CERTIFICATE-----\n")
+                    except ssl.SSLError:
+                        pass
+        except Exception:
+            pass
         git = shutil.which("git")
         candidates = [Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git/mingw64/etc/ssl/certs/ca-bundle.crt"]
-        if git:
+        try:
             g = Path(git).resolve()
-            candidates += [p / "mingw64/etc/ssl/certs/ca-bundle.crt" for p in (g.parents[1], g.parents[2]) if len(g.parents) > 2]
+            candidates += [g.parents[i] / "mingw64/etc/ssl/certs/ca-bundle.crt" for i in (1, 2)]
+        except Exception:
+            pass
         candidates.append(Path(sys.prefix) / "etc/ssl/certs/ca-bundle.crt")
         for c in candidates:
             if c.is_file():
