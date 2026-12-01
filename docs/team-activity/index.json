@@ -1,5 +1,27 @@
 [
   {
+    "id": "46570836828",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+    "after": "255e20f2bd94e6a31ff6006e6c66cdf3e23aeaa5",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:45:28 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:45:35 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570836828",
+    "commits": [
+      {
+        "sha": "255e20f2bd94e6a31ff6006e6c66cdf3e23aeaa5",
+        "message": "README: driver screen speaks English or Chinese",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46570836828.md"
+  },
+  {
     "id": "46570816186",
     "branch": "main",
     "actor": "MING10891113",

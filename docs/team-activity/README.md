@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 11:45:28 +08:00 | MING10891113 | main | README: driver screen speaks English or Chinese | [查看](pushes/46570836828.md) |
 | 2026-12-01 11:45:18 +08:00 | MING10891113 | main | English alerts and web pages by default (--lang en&#124;zh)；Merge main (README split into Chinese and English) and carry the language notes into README.en.md | [查看](pushes/46570816186.md) |
 | 2026-12-01 11:42:23 +08:00 | AkmalAgzamov1 | main | docs: README in Chinese only, add English README with language buttons；docs: record team upload 46570370643；Merge pull request #2 from MING10891113/akmal/readme-zh-en | [查看](pushes/46570463887.md) |
 | 2026-12-01 11:41:35 +08:00 | AkmalAgzamov1 | akmal/readme-zh-en | docs: README in Chinese only, add English README with language buttons | [查看](pushes/46570370643.md) |
