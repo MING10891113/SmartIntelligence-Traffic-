@@ -1,5 +1,27 @@
 [
   {
+    "id": "46595778277",
+    "branch": "morris/python313-ssl-fix",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "f1aa0090be9a528daaa42a4c372b9b4af9cd450e",
+    "after": "7d023fe6477777ebc945140f0f291a40c26e1fbd",
+    "created": false,
+    "forced": true,
+    "scope": "強制推送：收錄比較 API 的 ahead 提交與新 head；被移除的提交請查看 before/after，非完整重寫歷史。",
+    "workflow_created_at_taipei": "2026-12-01 15:07:08 +08:00",
+    "recorded_at_taipei": "2026-12-01 15:07:18 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46595778277",
+    "commits": [
+      {
+        "sha": "7d023fe6477777ebc945140f0f291a40c26e1fbd",
+        "message": "修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）",
+        "author_login": "xym0116"
+      }
+    ],
+    "detail": "pushes/46595778277.md"
+  },
+  {
     "id": "46594478803",
     "branch": "main",
     "actor": "AkmalAgzamov1",
