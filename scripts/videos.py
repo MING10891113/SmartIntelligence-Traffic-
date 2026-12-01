@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -106,7 +107,44 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_opener = urllib.request.build_opener(NoRedirect)
+def _ssl_context():
+    """Certificates for HTTPS. Some Pythons on Windows (e.g. MSYS2) ship without a CA bundle, and
+    antivirus / campus networks add their own root certificate, so besides the default store we
+    also trust the Windows certificate store and the bundle that comes with Git for Windows."""
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except Exception:
+        pass
+    if os.name == "nt" or sys.platform in ("win32", "cygwin", "msys"):
+        for store in ("ROOT", "CA"):
+            try:
+                for cert, enc, trust in ssl.enum_certificates(store):
+                    if enc == "x509_asn":
+                        try:
+                            ctx.load_verify_locations(cadata=cert)
+                        except ssl.SSLError:
+                            pass
+            except Exception:
+                pass
+        git = shutil.which("git")
+        candidates = [Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git/mingw64/etc/ssl/certs/ca-bundle.crt"]
+        if git:
+            g = Path(git).resolve()
+            candidates += [p / "mingw64/etc/ssl/certs/ca-bundle.crt" for p in (g.parents[1], g.parents[2]) if len(g.parents) > 2]
+        candidates.append(Path(sys.prefix) / "etc/ssl/certs/ca-bundle.crt")
+        for c in candidates:
+            if c.is_file():
+                try:
+                    ctx.load_verify_locations(str(c))
+                except Exception:
+                    pass
+    return ctx
+
+
+_https = urllib.request.HTTPSHandler(context=_ssl_context())
+_opener = urllib.request.build_opener(NoRedirect, _https)
 
 
 def call(method, url, tok, body=None, headers=None, follow=True):
@@ -198,7 +236,7 @@ def download(url, dest, tok=None, label=""):
     return part
 
 
-_opener_plain = urllib.request.build_opener()
+_opener_plain = urllib.request.build_opener(_https)
 
 
 def drive_direct(url):
