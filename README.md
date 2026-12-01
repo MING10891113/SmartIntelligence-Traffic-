@@ -486,12 +486,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：AkmalAgzamov1；時間：2026-12-01 13:45:35 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 14:03:09 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留](docs/team-activity/pushes/46587482987.md) |
 | 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox](docs/team-activity/pushes/46585305953.md) |
 | 2026-12-01 13:33:57 +08:00 | MING10891113 | [幀率太低時警告：急煞與事故規則需要每秒 8 張以上](docs/team-activity/pushes/46583878577.md) |
 | 2026-12-01 13:13:40 +08:00 | MING10891113 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框](docs/team-activity/pushes/46581394059.md) |
@@ -521,5 +522,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | [新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4](docs/team-activity/pushes/45529447594.md) |
 | 2026-11-24 14:51:47 +08:00 | MING10891113 | [新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送](docs/team-activity/pushes/45343609837.md) |
 | 2026-11-24 14:32:14 +08:00 | ccalice07 | [Add video annotation format, templates and helper scripts](docs/team-activity/pushes/45341181645.md) |
-| 2026-11-24 12:55:03 +08:00 | MING10891113 | [新增一鍵執行腳本、成果截圖與簡報講稿，README 進度依簡報分類](docs/team-activity/pushes/45329662014.md) |
 <!-- team-activity:end -->
