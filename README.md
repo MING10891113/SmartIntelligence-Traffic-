@@ -186,10 +186,11 @@ python src/realtime.py video.mp4 --web --web-lan --web-hold
 | ![Console](docs/images/web_console.jpg) | ![Driver screen](docs/images/web_driver.jpg) |
 
 - **Console** (for a traffic control centre): live analysis view, a ticker styled like a roadside message sign (CMS), event log (filter by type), road users of each type in view, events so far, and the direction of the latest emergency vehicle. An alert sound can be turned on.
-- **Driver screen** (for a phone): normally a green "Road ahead clear"; on an alert it switches to a triangle warning sign, a direction compass and a description; danger alerts stay 20 s, caution alerts 12 s. After tapping "Turn on voice alerts" it reads alerts aloud (English; Mandarin with `--lang zh`), vibrates for danger alerts, and keeps the screen on.
+- **Driver screen** (for a phone): normally a green "Road ahead clear"; on an alert it switches to a triangle warning sign, a direction compass and a description; danger alerts stay 20 s, caution alerts 12 s. After tapping "Turn on voice alerts" it sounds a warning tone (1 beep for caution, 3 fast beeps for danger), then reads the alert aloud (English; Mandarin with `--lang zh`), vibrates for danger alerts, and keeps the screen on.
 - **Phone connection**: add `--web-lan`; the terminal prints `http://<laptop IP>:8080/driver`, which a phone on the same Wi-Fi can open. The first time, Windows asks about the firewall; allow "private networks".
 - No extra packages needed (Python standard-library HTTP server; MJPEG for the video, Server-Sent Events for events). Pages reconnect by themselves after a disconnect.
 - `--web-hold`: keeps the web pages open after the video ends, handy for demos; quit with Ctrl+C. `--web-port` changes the port.
+- **Replay and video picker**: above the video on the console, "Replay" runs the current file again and the "Video" list switches to any video in `data/`. Use `--web-hold` so they still work after a video ends. Only the computer running the program can switch videos, not phones.
 - **Language**: alert text, video labels and both web pages are in English by default. `--lang zh` switches all of them to Chinese; to see only the pages in Chinese, add `?lang=zh` to the address (the alert text still follows `--lang`). The offline `src/reason.py` and `scripts/run_pipeline.py` take the same `--lang`.
 - When capturing the screen, keep the browser **off the selected video** (e.g. split the screen with Win+← / Win+→), or the console will analyse its own picture.
 - Limits: a phone browser in the background or with the screen off gets no alerts; voice needs a voice for that language (English or Chinese) on the phone.
@@ -426,10 +427,11 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 | ![監看台](docs/images/web_console.jpg) | ![駕駛端](docs/images/web_driver.jpg) |
 
 - **監看台**（給交控中心）：即時分析畫面、仿路側資訊看板（CMS）的跑馬燈、事件紀錄（可依類型篩選）、畫面中各類用路人數、本次累計事件、最近一次緊急車輛的來向。可開「提示音」。
-- **駕駛端**（給手機）：平常顯示綠色「Road ahead clear」（中文模式為「前方路況正常」）；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「Turn on voice alerts」後念出警示（英文；`--lang zh` 時為中文），危險級會震動，並保持螢幕常亮。
+- **駕駛端**（給手機）：平常顯示綠色「Road ahead clear」（中文模式為「前方路況正常」）；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「Turn on voice alerts」後先響提示音（注意級 1 聲、危險級急促 3 聲），再念出警示（英文；`--lang zh` 時為中文），危險級會震動，並保持螢幕常亮。
 - **手機連線**：加上 `--web-lan`，終端機會印出 `http://<筆電 IP>:8080/driver`，手機和筆電連同一個 Wi-Fi 即可開啟。Windows 第一次會跳出防火牆詢問，請允許「私人網路」。
 - 不需安裝其他套件（Python 標準函式庫 HTTP 伺服器；畫面用 MJPEG、事件用 Server-Sent Events）。斷線時頁面會自動重連。
 - `--web-hold`：影片結束後網頁不關，方便展示；按 Ctrl+C 結束。`--web-port` 可換埠號。
+- **重播與選片**：監看台影像上方的「Replay／重新播放」會重跑目前的影片檔，「Video／影片」清單可切換 `data/` 裡的任一支影片。搭配 `--web-hold`，影片結束後仍可使用。只有執行程式的電腦能換片，手機不行。
 - **語言**：警示文字、影片上的標籤和兩個網頁預設為英文。加 `--lang zh` 全部改成中文；只想看中文網頁時，網址後加 `?lang=zh`（警示內容仍依 `--lang`）。離線的 `src/reason.py` 也有同樣的 `--lang`。
 - 螢幕擷取時請讓瀏覽器**不要蓋住被框選的影片**（例如 Win+← / Win+→ 左右分割），否則會分析到監看台自己的畫面。
 - 限制：手機瀏覽器在背景或螢幕關閉時收不到警示；語音需手機有對應語言的語音（英文或中文）。
