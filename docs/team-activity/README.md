@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 15:05:09 +08:00 | AkmalAgzamov1 | main | Driver screen warning beep; replay and video picker on the console；docs: record team upload 46595365321；Merge pull request #10 from MING10891113/akmal/beep-replay-picker | [查看](pushes/46595505884.md) |
 | 2026-12-01 15:04:05 +08:00 | AkmalAgzamov1 | akmal/beep-replay-picker | Driver screen warning beep; replay and video picker on the console | [查看](pushes/46595365321.md) |
 | 2026-12-01 14:57:27 +08:00 | AkmalAgzamov1 | main | Update videodataset link；docs: record team upload 46593689775；Merge pull request #8 from MING10891113/MING10891113-patch-1 | [查看](pushes/46594478803.md) |
 | 2026-12-01 14:51:21 +08:00 | MING10891113 | MING10891113-patch-1 | Update videodataset link | [查看](pushes/46593689775.md) |
