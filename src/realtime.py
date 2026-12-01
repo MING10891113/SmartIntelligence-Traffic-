@@ -120,7 +120,7 @@ class ScreenSource(threading.Thread):
         screen:select       drag a box on a screenshot of the main monitor (screen:select:2 = monitor 2)
     Only the newest capture is kept, like a live camera."""
 
-    def __init__(self, spec, fps=15.0, duration_s=None):
+    def __init__(self, spec, fps=15.0, duration_s=None, trim=True):
         super().__init__(daemon=True)
         import mss
         self.live, self.every_frame = True, False
@@ -139,6 +139,8 @@ class ScreenSource(threading.Thread):
                 box = tuple(int(v) for v in arg.split(","))
             else:
                 raise SystemExit(f"unknown screen source '{spec}' (use screen, screen:2, screen:x,y,w,h or screen:select)")
+            if trim:
+                box = trim_box(sct, box)
         x, y, w, h = box
         w, h = w - w % 2, h - h % 2                    # even size for the video writer
         if w < 64 or h < 64:
@@ -180,6 +182,53 @@ class ScreenSource(threading.Thread):
 
     def stop(self):
         self.stopped = True
+
+
+def content_bounds(img, level=24, share=0.15):
+    """Rows/columns of the picture inside black bars (a player window, letterboxing).
+    Returns (x0, y0, x1, y1) or None when there are no bars worth removing."""
+    g = img.max(axis=2) if img.ndim == 3 else img
+    lit = g > level
+
+    def longest_run(on):
+        best, start = (0, 0), None
+        for i, v in enumerate(list(on) + [False]):
+            if v and start is None:
+                start = i
+            elif not v and start is not None:
+                if i - start > best[1] - best[0]:
+                    best = (start, i)
+                start = None
+        return best
+
+    y0, y1 = longest_run(lit.mean(axis=1) >= share)      # longest band of lit rows: skips title bars and player controls
+    if y1 - y0 < 32:
+        return None
+    x0, x1 = longest_run(lit[y0:y1].mean(axis=0) >= share)
+    h, w = g.shape
+    if x1 - x0 < 32 or (x1 - x0) * (y1 - y0) < 0.2 * w * h:
+        return None
+    if (x1 - x0) >= 0.97 * w and (y1 - y0) >= 0.97 * h:  # nothing to remove
+        return None
+    return x0, y0, x1, y1
+
+
+def trim_box(sct, box, seconds=1.0, shots=6):
+    """Shrink a screen area to the video inside it, using the brightest value of each pixel
+    over about a second so a dark scene is not mistaken for a black bar."""
+    x, y, w, h = box
+    area = {"left": x, "top": y, "width": w, "height": h}
+    peak = None
+    for _ in range(shots):
+        f = np.asarray(sct.grab(area))[:, :, :3]
+        peak = f.copy() if peak is None else np.maximum(peak, f)
+        time.sleep(seconds / shots)
+    b = content_bounds(peak)
+    if b is None:
+        return box
+    x0, y0, x1, y1 = b
+    print(f"[source] removed black borders: {w}x{h} -> {x1 - x0}x{y1 - y0}  (keep them with --screen-trim off)", flush=True)
+    return (x + x0, y + y0, x1 - x0, y1 - y0)
 
 
 def select_region(sct, monitor):
@@ -668,6 +717,8 @@ def main():
                                    "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
                                    "screen:x,y,w,h to analyse part of the screen")
     ap.add_argument("--screen-fps", type=float, default=15.0, help="capture rate for screen sources")
+    ap.add_argument("--screen-trim", choices=["on", "off"], default="on",
+                    help="screen sources: cut away black bars and window edges around the video")
     ap.add_argument("--night", choices=["auto", "on", "off"], default="auto",
                     help="night settings (lower thresholds for cars seen as headlight glare); "
                          "auto = by the clock for live sources")
@@ -711,7 +762,7 @@ def main():
     model = YOLO(args.model)
     print(f"[start] model ready ({device})", flush=True)
     if str(args.source).startswith("screen"):
-        src = ScreenSource(args.source, args.screen_fps, args.duration)
+        src = ScreenSource(args.source, args.screen_fps, args.duration, trim=args.screen_trim == "on")
         if args.show:
             print("[source] keep the result window outside the captured area (or on another monitor), "
                   "otherwise it captures itself", flush=True)

@@ -152,7 +152,7 @@ scripts\windows\run_realtime.bat screen:select
 2. The terminal prints the area, e.g. `screen:100,150,960,540`; use that string next time instead of drawing again.
 3. Keep the result window **outside** the selected area, or on a second screen, or it will capture itself.
 
-Other forms: `screen` (whole main screen), `screen:2` (second screen); `--screen-fps` sets captures per second, default 15.
+Other forms: `screen` (whole main screen), `screen:2` (second screen); `--screen-fps` sets captures per second, default 15. Black bars and window edges around the video are cut away automatically, so the box can be loose; `--screen-trim off` keeps the whole box.
 
 #### Night mode (`--night auto|on|off`)
 Night cameras raise their gain automatically, so the picture is not darker, but vehicles become just headlight blobs with detection confidence mostly 0.08–0.2; the day setting (tracking starts at confidence 0.25) loses them completely.
@@ -392,7 +392,7 @@ scripts\windows\run_realtime.bat screen:select
 2. 終端機會印出這個範圍，例如 `screen:100,150,960,540`；下次直接用這串就不必再框。
 3. 分析結果視窗要放在框選範圍**外面**，或放到第二個螢幕，否則會把自己的畫面也拍進去。
 
-其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。
+其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。影片周圍的黑邊和視窗邊框會自動裁掉，框選時框大一點也沒關係；加 `--screen-trim off` 則保留整個框。
 
 ### 夜間模式（`--night auto|on|off`）
 夜間監視器會自動拉高增益，畫面並不比較暗，但車輛只剩車頭燈光團，偵測信心多半只有 0.08–0.2，日間設定（信心 0.25 才開始追蹤）會完全追不到。
