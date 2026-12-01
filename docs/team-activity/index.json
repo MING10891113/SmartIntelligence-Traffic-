@@ -1,5 +1,27 @@
 [
   {
+    "id": "46571660175",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "705e0e24ddb04defe25d9dd78074248d42d8cdef",
+    "after": "1c97773369442888de200e8accc456a9f72888de",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:52:23 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:52:33 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46571660175",
+    "commits": [
+      {
+        "sha": "1c97773369442888de200e8accc456a9f72888de",
+        "message": "videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46571660175.md"
+  },
+  {
     "id": "46571307005",
     "branch": "main",
     "actor": "AkmalAgzamov1",
