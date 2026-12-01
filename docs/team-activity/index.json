@@ -1,5 +1,32 @@
 [
   {
+    "id": "46570816186",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "1475b38eeebfb6377994625af5e12e4bde1a9b20",
+    "after": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:45:18 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:45:27 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570816186",
+    "commits": [
+      {
+        "sha": "b0a9ef1cbb0098b0ce778aa821b090279ad34611",
+        "message": "English alerts and web pages by default (--lang en|zh)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+        "message": "Merge main (README split into Chinese and English) and carry the language notes into README.en.md",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46570816186.md"
+  },
+  {
     "id": "46570463887",
     "branch": "main",
     "actor": "AkmalAgzamov1",
