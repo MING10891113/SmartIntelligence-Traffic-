@@ -1,0 +1,20 @@
+﻿video_id,start,end,kind,objects,position,direction,desc,annotator,note
+data2,0:02.0,0:05.0,MOTO_CRASH,motorcycle+car,中間偏上,,夜間片段：遠處機車倒在路上，前景另有機車駛過,Claude初稿,只看每秒截圖；是否被車撞、倒地時間都需確認
+data2,0:07.5,0:10.0,ACCIDENT,car+tree,左側人行道,,汽車衝上人行道撞樹（與 v3_gt 的 tree_crash 8.0–10.0 相同）,Claude初稿,v3_gt.json 已有此事件
+data2,0:12.0,0:25.0,OTHER,car+tree,左側,,撞樹事故重播（多段慢動作）,Claude初稿,重播不是新事件；評分時這段的警示要另外看
+data2,0:32.0,0:35.5,MOTO_CRASH,motorcycle,中間偏右,,雨夜片段：路中央有機車／物體倒地，汽車從旁經過,Claude初稿,畫面很暗很反光，不確定是機車還是掉落物
+data2,0:37.0,0:39.5,COLLISION_RISK,motorcycle+car,中間,,機車從汽車旁切出，疑似擦撞或險些碰撞,Claude初稿,不確定有沒有撞到，請看原片
+data2,0:51.0,0:52.5,NO_ALERT,truck+car,右側,從右往左,紅色拖吊車拖著白色汽車，屬正常拖吊,Claude初稿,系統可能把兩台車重疊誤判為事故
+data2,0:55.0,0:57.5,FOREIGN_OBJECT,truck,中間,從右往左,藍色貨車掉落貨物，碎片散落路面（與 v3_gt 的 cargo_spill 相同）,Claude初稿,v3_gt.json 已有此事件
+data2,1:02.5,1:04.5,MOTO_CRASH,motorcycle,右上,,雨天片段：右上角騎士翻車（依 v3_gt 的 moto_crash_63）,Claude初稿,截圖看不太出來，請看原片確認
+data2,1:10.0,1:12.0,OTHER,car,右側,,休旅車在右側急轉／打滑，揚起塵土,Claude初稿,v3_gt 把 70.5–72.5 標為 NO_ALERT（路上裝置被誤認為卡車），請確認是否另有事故
+data2,1:20.0,1:22.5,ACCIDENT,car+motorcycle,中間,,深色汽車在白色賓士旁撞上機車／物體，有碎片（v3_gt moto_crash_82 為騎士翻車躲到白車後方）,Claude初稿,事件類型請確認：汽車事故或機車事故
+data2,1:26.0,1:35.0,NO_ALERT,,右上,,右上角樹枝晃動，沒有車輛（依 v3_gt 的 branches）,Claude初稿,
+data2,1:52.0,1:54.5,HARD_DECEL,car,左上,從上往下,車輛在道路中急停（依 v3_gt 的 hard_stop_113）,Claude初稿,截圖時間可能差 1 秒
+data2,2:01.0,2:04.0,MOTO_CRASH,motorcycle,右下,,夜間片段：機車疑似在右下角倒地,Claude初稿,不確定，請看原片
+data2,2:20.5,2:22.0,MOTO_CRASH,motorcycle+car,中間,,騎士翻車（依 v3_gt 的 moto_crash_141）,Claude初稿,
+data2,2:22.0,2:23.0,NO_ALERT,motorcycle,左側,,機車一直停在原地（依 v3_gt 的 parked_1572）,Claude初稿,影片在 2:23 結束，比 v3 短約 8 秒
+data7,0:00.0,1:00.0,NO_ALERT,,全畫面,,全段為正常路口車流：無事故、無救護車；車輛停等紅燈、起步都不該警示,Claude初稿,以每秒截圖檢查，可能漏掉 1 秒內的事件
+data7,0:00.0,0:04.0,NO_ALERT,truck+bus,左下,,大型油罐車與公車轉彎，被中央燈柱遮擋,Claude初稿,容易誤判急煞或事故的區段
+data7,0:38.0,0:44.0,NO_ALERT,bus,中間,從左往右,公車經過中央燈柱後方，被遮擋,Claude初稿,容易誤判急煞或事故的區段
+data7,0:48.0,0:59.0,NO_ALERT,motorcycle+car,全畫面,,綠燈起步，大量機車與汽車同時進入路口,Claude初稿,車多擁擠，容易有接觸誤報
