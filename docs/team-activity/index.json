@@ -1,5 +1,297 @@
 [
   {
+    "id": "46594629202",
+    "branch": "claude/youthful-planck-pcxf48",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "013fdf9c37cb006708a3ea896b233cd095ce7724",
+    "after": "0d918361270abb0bbbad0f2c099ca1cb4f67a15d",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 14:58:36 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:59:08 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46594629202",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      },
+      {
+        "sha": "854a30fa3b55a4a5b2c0194eea3009f7f44e6333",
+        "message": "docs: record team upload 45140720873",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "3d1268ae043f46983ad16f8a360da43eadc86158",
+        "message": "Add video annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "279f78a06a9c002b5965823e9dbf64aced40dd27",
+        "message": "docs: record team upload 45341181645",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "a04cc2c61e5158e0a84b064f65bbb52f24c134c2",
+        "message": "Add web console and driver screen for live analysis",
+        "author_login": "claude"
+      },
+      {
+        "sha": "cd30711259c580734d4fa92929321463bea5eb04",
+        "message": "docs: record team upload 46550918341",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "79fdb8b2f53f902d2768ae9c3b7ed1a7aa432a34",
+        "message": "Merge docs/add-project-doc: annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "b440363c1095dd526765796f023bb02875257a99",
+        "message": "Move dataset videos to the cloud (GitHub Release) with scripts/videos.py",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d87d6f442c3de42bf2faf3dab30c801f9fe3611a",
+        "message": "docs: record team upload 46561652925",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "993d584c68f894fb15fd2a57a9a13e79a1077090",
+        "message": "Show progress while starting, and a countdown before screen selection",
+        "author_login": "claude"
+      },
+      {
+        "sha": "b8f1ca83238d1336df4cac7e214afc870dcb9e2e",
+        "message": "docs: record team upload 46565045274",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "ceef60740c3138b9b5884bd747b6d692c08f6405",
+        "message": "Use mss.MSS when available (mss.mss is deprecated in newer mss)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "4004f83f80323aad8f8ca4e0eb58f4d55d44838d",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      },
+      {
+        "sha": "2fa7f67056068e927e765be4c4654dbc6fae8c21",
+        "message": "docs: record team upload 46565313143",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "35f42959e78bd1fa38bb00f44a6ed52aca355a4e",
+        "message": "Console: stop the video overlapping other panels on narrow or short windows",
+        "author_login": "claude"
+      },
+      {
+        "sha": "be95cc13ec924fdff7cec675ea4ba04ef5f5694c",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      },
+      {
+        "sha": "b23f5480b446fabc1e7bed9d3a613f141a0bf95d",
+        "message": "docs: record team upload 46566495471",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+        "message": "docs: add weekly checklist and final date (Dec 22) to plan",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "a0f66e05f4c4e14d26b33a8d05918b9b22364e26",
+        "message": "docs: record team upload 46568071449",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "37f5909cc96a6487382dd8c29434c3b708ce098c",
+        "message": "Merge pull request #1 from MING10891113/akmal/weekly-checklist",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "a4040b3d8468536c8c612e51acba023439401497",
+        "message": "docs: record team upload 46568781407",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "49ce54ac72c6528fa83e2784f4cf6cc631b592b6",
+        "message": "動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d6b053069b594f49aa738fbba2e6c13c4e5cb5a4",
+        "message": "docs: record team upload 46569772634",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "21eeed7ce3a58c28475562728b2b8ce12f5d12fb",
+        "message": "docs: record team upload 46570370643",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "0e2a7058a91968180fcdc1f57c4d138f49d7bc54",
+        "message": "Merge pull request #2 from MING10891113/akmal/readme-zh-en",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "1475b38eeebfb6377994625af5e12e4bde1a9b20",
+        "message": "docs: record team upload 46570463887",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "b0a9ef1cbb0098b0ce778aa821b090279ad34611",
+        "message": "English alerts and web pages by default (--lang en|zh)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+        "message": "Merge main (README split into Chinese and English) and carry the language notes into README.en.md",
+        "author_login": "claude"
+      },
+      {
+        "sha": "255e20f2bd94e6a31ff6006e6c66cdf3e23aeaa5",
+        "message": "README: driver screen speaks English or Chinese",
+        "author_login": "claude"
+      },
+      {
+        "sha": "a4c661e9a88c79badc3669c4ea9f2132f5d2ee16",
+        "message": "docs: record team upload 46570816186",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "8a3532f1dd36f9ad36d691d0faffd1a9290242e1",
+        "message": "docs: record team upload 46570836828",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "b5975953c5ce78d87e1860ae9ffc76d91d1bfe87",
+        "message": "docs: show the English README on the main page as a collapsible section",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "989489a479717cb3c562b6a13305a79992b00fd3",
+        "message": "docs: record team upload 46571018661",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "20e91c8336c53f5ffcadae69b167ff2a62896011",
+        "message": "Merge pull request #4 from MING10891113/akmal/readme-english-section",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "705e0e24ddb04defe25d9dd78074248d42d8cdef",
+        "message": "docs: record team upload 46571307005",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "1c97773369442888de200e8accc456a9f72888de",
+        "message": "videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED",
+        "author_login": "claude"
+      },
+      {
+        "sha": "95a696817aa4caf85ac93cddd4be5179b0456397",
+        "message": "docs: record team upload 46571660175",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "72adec40ec1861ba1fa1edfa4d9ceadc9dce73d8",
+        "message": "videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證",
+        "author_login": "claude"
+      },
+      {
+        "sha": "db568cb0b00a6504e9b8320cec67813e8178aef4",
+        "message": "docs: record team upload 46572025115",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "6961909f0e4bc8c01087ddbdbff1a38b4835c61d",
+        "message": "新增動物測試影片 v010、v011",
+        "author_login": "ccalice07"
+      },
+      {
+        "sha": "f5cab67b0ca8beb8ce8023f642e9c5d802376eca",
+        "message": "docs: record team upload 46580512634",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "047b8ba9780f2af79468b4b1def9da8dc4187cb7",
+        "message": "螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框",
+        "author_login": "claude"
+      },
+      {
+        "sha": "1f84f55a25b9e1a2be31b1d470db59b6bd3eec20",
+        "message": "docs: record team upload 46581394059",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "b2987fdaa8416e440abc68192becfebc7d26be9b",
+        "message": "幀率太低時警告：急煞與事故規則需要每秒 8 張以上",
+        "author_login": "claude"
+      },
+      {
+        "sha": "5a7d608daf550f5db1c893c8f92c7bce9cf19f5e",
+        "message": "docs: record team upload 46583878577",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "e8bca7bfc4f4be5cb30526f5ef850ec6dda15d9b",
+        "message": "Merge pull request #6 from MING10891113/ming/screen-trim-letterbox",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "55e468bfd2fb047fae58b1602a5d602abc37863f",
+        "message": "docs: record team upload 46585305953",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "8668f0aa50d6181684d1bb8c47d45a02038e17a6",
+        "message": "合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "76c3043e1af3528638fc30e560209e6b3b5ebb6a",
+        "message": "docs: record team upload 46587482987",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "e40d10ee065118a438d23da0811701a3a39cf2e6",
+        "message": "Merge pull request #7 from MING10891113/ming/low-fps-warning",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "67836a3a9fa7fdc3a503e9aa68d61ec9ddeb7ed9",
+        "message": "docs: record team upload 46587556308",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "839b21c82eac913fb7d3847376fa7daa4f63c2b3",
+        "message": "合併 main（上傳紀錄衝突採用 main 版本）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "53063b0fc772386975699fa218b3668ad08cde1b",
+        "message": "修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "0d918361270abb0bbbad0f2c099ca1cb4f67a15d",
+        "message": "Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46594629202.md"
+  },
+  {
     "id": "46587556308",
     "branch": "main",
     "actor": "AkmalAgzamov1",
