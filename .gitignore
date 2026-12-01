@@ -10,10 +10,8 @@
 *.onnx
 data/*
 !data/.gitkeep
-# 例外：第三人稱視角（Thrid-Person View）影片納入版控
-!data/Thrid-Person View/
-data/Thrid-Person View/*
-!data/Thrid-Person View/*.mp4
+# 資料集影片放在雲端（GitHub Release「data-videos」），用 scripts/videos.py 下載／上傳，清單見 eval/annotations/videos.csv
+*.part
 outputs/*
 !outputs/.gitkeep
 runs/
