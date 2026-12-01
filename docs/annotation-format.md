@@ -29,6 +29,11 @@
 | `north` | 畫面中北方的方向，不知道就空白 | `上方` |
 | `annotator` | 標註人 | `Alice` |
 | `status` | `todo` / `doing` / `done` / `checked`（第二個人複查過） | `done` |
+| `cloud` | 雲端位置，`push` 會自動填，不用手動改 | `release:v003.mp4` |
+| `size_mb`、`sha256` | 檔案大小與檢查碼，`push` 會自動填 | `59.9` |
+
+影片本身不放進 Git：用 `python scripts/videos.py push <影片> --id <video_id>` 上傳，會自動在這張表新增一列；
+其他人用 `python scripts/videos.py pull` 下載到 `data/<file_name>`。在 Google 試算表編輯時，請保留 `cloud`、`size_mb`、`sha256` 三欄。
 
 ### 2. 事件表 `events.csv`（一個事件一列）
 

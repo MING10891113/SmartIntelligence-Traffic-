@@ -80,7 +80,15 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 - `--ev-appearance-alerts`：只看外觀（沒有閃爍燈）也發緊急車輛警示。預設關閉，原因見下方限制。
 - `--no-foreign`：略過掉落物偵測（較快）。
 
-> 影片預設不納入版控（見 `.gitignore`），請放在 `data/`；唯一例外是 `data/Thrid-Person View/` 內的 `.mp4`（第三人稱視角影片），已納入版控。YOLO 預訓練權重第一次執行時會自動下載。
+> 影片不放進 Git，統一存在雲端（本倉庫的 GitHub Release `data-videos`），清單在 `eval/annotations/videos.csv`。YOLO 預訓練權重第一次執行時會自動下載。
+>
+> | 要做的事 | 指令（Windows 可直接雙擊 `scripts/windows/` 裡的檔案） |
+> |---|---|
+> | 下載所有影片到 `data/` | `python scripts/videos.py pull`（`videos_pull.bat`） |
+> | 上傳新影片並登記 | `python scripts/videos.py push 影片.mp4 --id v010 --source-url <來源網址>`（把影片拖到 `videos_push.bat` 上） |
+> | 看哪些影片已下載／已上傳 | `python scripts/videos.py status` |
+>
+> 用的是 `git push` 已經登入的 GitHub 帳號，不用另外設定；只會下載缺少或內容有變的檔案，並用 SHA-256 檢查是否完整。上傳後記得提交 `videos.csv`。
 
 ## 即時模式 Real-time
 
