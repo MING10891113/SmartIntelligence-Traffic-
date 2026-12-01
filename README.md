@@ -7,6 +7,8 @@
 
 Detects vehicles, pedestrians and animals in intersection video, uses rule-based scene reasoning to recognise accidents, fallen objects, approaching emergency vehicles and similar situations, and overlays alerts on the video (English by default, Chinese with `--lang zh`).
 
+VideoDataset link:https://drive.google.com/drive/folders/1f7UJc97Yp2cnyJ62IwZjB3ccGoP46yFJ?usp=drive_link
+
 ### System design
 
 Two-stage pipeline: the slower AI detection runs once and saves every frame's tracks; all later decisions only read that record, so re-running after a rule change takes just a few minutes.
@@ -486,12 +488,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：AkmalAgzamov1；時間：2026-12-01 14:03:46 +08:00。
+最近上傳者：MING10891113；時間：2026-12-01 14:51:21 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 14:51:21 +08:00 | MING10891113 | [Update videodataset link](docs/team-activity/pushes/46593689775.md) |
 | 2026-12-01 14:03:46 +08:00 | AkmalAgzamov1 | [幀率太低時警告：急煞與事故規則需要每秒 8 張以上；docs: record team upload 46583878577；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留；docs: record team upload 46587482987；Merge pull request #7 from MING10891113/ming/low-fps-warning](docs/team-activity/pushes/46587556308.md) |
 | 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留](docs/team-activity/pushes/46587482987.md) |
 | 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox](docs/team-activity/pushes/46585305953.md) |
@@ -521,5 +524,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-11-30 22:40:21 +08:00 | MING10891113 | [新增 Windows 筆電即時模式腳本與速度測試](docs/team-activity/pushes/46441563922.md) |
 | 2026-11-30 21:23:09 +08:00 | ccalice07 | [docs: add plan.md with roles, structure cleanup and timeline (draft)](docs/team-activity/pushes/46427852695.md) |
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | [新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4](docs/team-activity/pushes/45529447594.md) |
-| 2026-11-24 14:51:47 +08:00 | MING10891113 | [新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送](docs/team-activity/pushes/45343609837.md) |
 <!-- team-activity:end -->
