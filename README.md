@@ -486,12 +486,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-01 11:45:28 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 11:46:59 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 11:46:59 +08:00 | AkmalAgzamov1 | [docs: show the English README on the main page as a collapsible section](docs/team-activity/pushes/46571018661.md) |
 | 2026-12-01 11:45:28 +08:00 | MING10891113 | [README: driver screen speaks English or Chinese](docs/team-activity/pushes/46570836828.md) |
 | 2026-12-01 11:45:18 +08:00 | MING10891113 | [English alerts and web pages by default (--lang en&#124;zh)；Merge main (README split into Chinese and English) and carry the language notes into README.en.md](docs/team-activity/pushes/46570816186.md) |
 | 2026-12-01 11:42:23 +08:00 | AkmalAgzamov1 | [docs: README in Chinese only, add English README with language buttons；docs: record team upload 46570370643；Merge pull request #2 from MING10891113/akmal/readme-zh-en](docs/team-activity/pushes/46570463887.md) |
