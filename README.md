@@ -152,7 +152,7 @@ scripts\windows\run_realtime.bat screen:select
 2. The terminal prints the area, e.g. `screen:100,150,960,540`; use that string next time instead of drawing again.
 3. Keep the result window **outside** the selected area, or on a second screen, or it will capture itself.
 
-Other forms: `screen` (whole main screen), `screen:2` (second screen); `--screen-fps` sets captures per second, default 15.
+Other forms: `screen` (whole main screen), `screen:2` (second screen); `--screen-fps` sets captures per second, default 15. Black bars and window edges around the video are cut away automatically, so the box can be loose; `--screen-trim off` keeps the whole box.
 
 #### Night mode (`--night auto|on|off`)
 Night cameras raise their gain automatically, so the picture is not darker, but vehicles become just headlight blobs with detection confidence mostly 0.08–0.2; the day setting (tracking starts at confidence 0.25) loses them completely.
@@ -392,7 +392,7 @@ scripts\windows\run_realtime.bat screen:select
 2. 終端機會印出這個範圍，例如 `screen:100,150,960,540`；下次直接用這串就不必再框。
 3. 分析結果視窗要放在框選範圍**外面**，或放到第二個螢幕，否則會把自己的畫面也拍進去。
 
-其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。
+其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。影片周圍的黑邊和視窗邊框會自動裁掉，框選時框大一點也沒關係；加 `--screen-trim off` 則保留整個框。
 
 ### 夜間模式（`--night auto|on|off`）
 夜間監視器會自動拉高增益，畫面並不比較暗，但車輛只剩車頭燈光團，偵測信心多半只有 0.08–0.2，日間設定（信心 0.25 才開始追蹤）會完全追不到。
@@ -486,12 +486,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-01 13:06:14 +08:00。
+最近上傳者：MING10891113；時間：2026-12-01 13:13:40 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 13:13:40 +08:00 | MING10891113 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框](docs/team-activity/pushes/46581394059.md) |
 | 2026-12-01 13:06:14 +08:00 | ccalice07 | [新增動物測試影片 v010、v011](docs/team-activity/pushes/46580512634.md) |
 | 2026-12-01 11:55:29 +08:00 | ccalice07 | [videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證](docs/team-activity/pushes/46572025115.md) |
 | 2026-12-01 11:52:23 +08:00 | ccalice07 | [videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED](docs/team-activity/pushes/46571660175.md) |
