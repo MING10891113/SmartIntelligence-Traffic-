@@ -259,12 +259,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-01 09:08:25 +08:00。
+最近上傳者：MING10891113；時間：2026-12-01 11:58:35 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 11:58:35 +08:00 | MING10891113 | [Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py；Show progress while starting, and a countdown before screen selection；Use mss.MSS when available (mss.mss is deprecated in newer mss)；Console: stop the video overlapping other panels on narrow or short windows；English alerts and web pages by default (--lang en&#124;zh)；README: driver screen speaks English or Chinese](docs/team-activity/pushes/46572391012.md) |
 | 2026-12-01 09:08:25 +08:00 | MING10891113 | [Add web console and driver screen for live analysis](docs/team-activity/pushes/46550918341.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | [即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度](docs/team-activity/pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | [即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效）](docs/team-activity/pushes/46454092349.md) |

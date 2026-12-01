@@ -1,5 +1,57 @@
 [
   {
+    "id": "46572391012",
+    "branch": "ming/review-direct-pushes",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "190ed9496fc0b2e0b34da0f4facc8b5fdb036e50",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:58:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:58:47 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46572391012",
+    "commits": [
+      {
+        "sha": "d8c31c8e53fe50a1ac56ee2d0ff32e8a64a7c165",
+        "message": "Merge docs/add-project-doc: annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "0484bcdd453087c4ff4e87e40d8102d79573e003",
+        "message": "Move dataset videos to the cloud (GitHub Release) with scripts/videos.py",
+        "author_login": "claude"
+      },
+      {
+        "sha": "251e06208fd6717123e9fced3732b687ed19e72d",
+        "message": "Show progress while starting, and a countdown before screen selection",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d0edf70d2058531a74f317d9224d207ea0c63b4f",
+        "message": "Use mss.MSS when available (mss.mss is deprecated in newer mss)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "161067df674383b9f76e8494a8ff64393d16f7ec",
+        "message": "Console: stop the video overlapping other panels on narrow or short windows",
+        "author_login": "claude"
+      },
+      {
+        "sha": "634d643b7d3792affcd5bbf843ca31427441357a",
+        "message": "English alerts and web pages by default (--lang en|zh)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "190ed9496fc0b2e0b34da0f4facc8b5fdb036e50",
+        "message": "README: driver screen speaks English or Chinese",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46572391012.md"
+  },
+  {
     "id": "46550918341",
     "branch": "main",
     "actor": "MING10891113",
