@@ -231,12 +231,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-01 09:46:57 +08:00。
+最近上傳者：xym0116；時間：2026-12-01 11:02:16 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 11:02:16 +08:00 | xym0116 | [新增 12/1 進度報告簡報 v2：改用系統真實輸出截圖，加入 Data_2、Data_7 實測結果與錯誤分析；Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48](docs/team-activity/pushes/46565554040.md) |
 | 2026-12-01 09:46:57 +08:00 | xym0116 | [新增 Data_2、Data_7 標註初稿（依每秒截圖整理，待人工核對）](docs/team-activity/pushes/46556050284.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | [即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度](docs/team-activity/pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | [即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效）](docs/team-activity/pushes/46454092349.md) |
