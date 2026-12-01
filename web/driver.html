@@ -150,6 +150,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const hhmmss = ts => new Date(ts*1000).toLocaleTimeString(T("locale"),{hour12:false});
 
 let voiceOn = false, current = null, clearTimer = null, recent = [], wakeLock = null;
+let actx = null, speakTimer = null;
 
 function signSVG(kind){
   const ic = ICONS[ICON_OF[kind]] || ICONS.alert;
@@ -176,6 +177,36 @@ function speak(text){
   u.rate = 1.05;
   speechSynthesis.speak(u);
 }
+function audio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  actx = actx || new Ctx();
+  if (actx.state === "suspended") actx.resume();     // phones suspend sound until a tap / on return
+  return actx;
+}
+// Warning tone before the spoken message: caution (level 1) = 1 beep, danger (level 2) = 3 fast beeps.
+// Returns how long it lasts in ms, so the voice can start after it.
+function beep(level){
+  const c = audio();
+  if (!c) return 0;
+  const danger = level === 2, count = danger ? 3 : 1, len = danger ? .12 : .28, gap = .09;
+  for (let i = 0; i < count; i++){
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * (len + gap);
+    o.type = "square";
+    o.frequency.value = danger ? 1200 : 880;
+    g.gain.setValueAtTime(.22, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + len + .02);
+  }
+  return Math.round(count * (len + gap) * 1000);
+}
+function hush(){ clearTimeout(speakTimer); window.speechSynthesis?.cancel(); }
+function alarm(level, text){
+  if (!voiceOn) return;
+  hush();                                             // a newer alert replaces the one being read
+  speakTimer = setTimeout(() => speak(text), beep(level));
+}
 function show(a, live){
   const k = kindOf(a.kind) || {title:T("caution"), say:()=>a.message};
   current = a;
@@ -188,7 +219,7 @@ function show(a, live){
   $("msg").textContent = String(a.message).replace(/\s*#\d+\s*/g, " ").replace(/ ([,.;!])/g, "$1").trim();   // tracker IDs mean nothing to a driver
   $("ago").textContent = T("issued")(hhmmss(a.wall_time));
   if (live){
-    speak(k.say(a));
+    alarm(a.level, k.say(a));
     if (a.level===2 && navigator.vibrate) navigator.vibrate([300,150,300]);
   }
   clearTimeout(clearTimer);
@@ -216,11 +247,13 @@ $("voice").onclick = async e => {
   e.currentTarget.textContent = voiceOn ? T("voiceOn") : T("voiceOff");
   $("hint").style.display = voiceOn ? "none" : "";
   if (voiceOn){
+    beep(1);                                          // the tap also unlocks sound on phones
     speak(T("voiceReady"));
     try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (_) {}
-  } else { speechSynthesis?.cancel(); wakeLock?.release?.(); wakeLock = null; }
+  } else { hush(); wakeLock?.release?.(); wakeLock = null; }
 };
 document.addEventListener("visibilitychange", async () => {
+  if (voiceOn && document.visibilityState === "visible") audio();
   if (voiceOn && document.visibilityState === "visible") { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (_) {} }
 });
 
@@ -229,6 +262,7 @@ es.addEventListener("hello", ev => {
   const s = JSON.parse(ev.data);
   if (!URL_LANG && STR[s.meta.lang]) LANG = s.meta.lang;
   watching = String(s.meta.source).split(/[\\/]/).pop();
+  hush(); clearTimeout(clearTimer); calm();           // a new run starts from a clear road
   recent = []; s.alerts.slice(-3).forEach(pushRecent);
   applyStatic(); renderRecent();
   const last = s.alerts[s.alerts.length-1];
