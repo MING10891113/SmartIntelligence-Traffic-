@@ -31,6 +31,8 @@ header{display:flex;align-items:center;gap:20px;padding:12px 20px;border-bottom:
 .conn.on i{background:#39c27a}.conn.off i{background:var(--signal)}
 .night{display:none;padding:1px 8px;border:1px solid var(--lane);color:var(--lane);border-radius:3px}
 .night.on{display:inline-block}
+.slow{display:none;padding:1px 8px;border:1px solid #ff8a80;color:#ff8a80;border-radius:3px}
+.slow.on{display:inline-block}
 .clock{font-variant-numeric:tabular-nums;color:var(--text);font-size:16px}
 .toggle{background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer;color:var(--muted)}
 .toggle[aria-pressed="true"]{border-color:var(--lane);color:var(--lane)}
@@ -110,6 +112,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14p
     <span><span data-i="latency">latency</span> <b id="lat">–</b> ms</span>
     <span id="dev">–</span>
     <span class="night" id="night" data-i="night">Night mode</span>
+    <span class="slow" id="slow" data-i="slow">Too slow for alerts</span>
     <span class="conn" id="conn"><i></i><span id="connTxt" data-i="connecting">Connecting</span></span>
     <button class="toggle" id="beep" aria-pressed="false" data-i="sound">Sound</button>
     <span class="clock" id="clock">--:--:--</span>
@@ -147,7 +150,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14p
 
 <script>
 const STR = {
-  en: {title:"Intersection monitor", fps:"fps", latency:"latency", night:"Night mode", connecting:"Connecting",
+  en: {title:"Intersection monitor", fps:"fps", latency:"latency", night:"Night mode", slow:"Too slow for alerts", slowTip:"Braking and crashes need {n}+ fps. Use the GPU (setup_gpu.bat) or --model yolo11n.pt --imgsz 640.", connecting:"Connecting",
        connected:"Connected", lost:"Connection lost, retrying", sound:"Sound", cmsIdle:"Road clear, monitoring",
        liveVideo:"Live video", videoAlt:"Intersection being analysed, with detected road users and alerts",
        waiting:"Waiting for video…", videoLost:"Video interrupted, reconnecting…", events:"Events",
@@ -160,7 +163,7 @@ const STR = {
               MOTO_CRASH:"Motorcycle down", HARD_DECEL:"Hard braking", FOREIGN_OBJECT:"Object on road",
               COLLISION_RISK:"Collision risk", LOSS_OF_CONTROL:"Loss of control"},
        obj:{car:"Cars", motorcycle:"Motorcycles", person:"Pedestrians", bus:"Buses", truck:"Trucks", bicycle:"Bicycles", animal:"Animals"}},
-  zh: {title:"路口即時監看", fps:"幀/秒", latency:"延遲", night:"夜間模式", connecting:"連線中",
+  zh: {title:"路口即時監看", fps:"幀/秒", latency:"延遲", night:"夜間模式", slow:"幀率過低，警示可能失效", slowTip:"急煞與事故需要每秒 {n} 張以上。請改用顯卡（setup_gpu.bat）或 --model yolo11n.pt --imgsz 640。", connecting:"連線中",
        connected:"已連線", lost:"連線中斷，重試中", sound:"提示音", cmsIdle:"路況正常，持續監看中",
        liveVideo:"即時影像", videoAlt:"分析中的路口畫面，含車輛框選與警示",
        waiting:"等待影像…", videoLost:"影像中斷，重新連線中…", events:"事件紀錄",
@@ -326,6 +329,8 @@ function applyStats(s){
   if (!s || s.fps === undefined) return;
   $("fps").textContent = s.fps; $("lat").textContent = s.latency_ms;
   $("night").classList.toggle("on", !!s.night);
+  $("slow").classList.toggle("on", !!s.slow);
+  $("slow").title = T("slowTip").replace("{n}", s.min_fps || 8);
   $("vidTime").textContent = `${T("videoTime")} ${s.t} ${T("sec")}`;
   lastObjects = s.objects || {}; renderObjects(lastObjects);
 }
