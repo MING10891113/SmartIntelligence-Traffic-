@@ -1,0 +1,5 @@
+video_id,start,end,kind,objects,position,direction,desc,annotator,note
+v003,0:08.0,0:10.0,ACCIDENT,car+tree,正前方,,汽車撞樹,Alice,
+v003,0:55.0,0:57.5,FOREIGN_OBJECT,truck,中間,,卡車掉落物品,Alice,
+v003,1:02.5,1:04.5,MOTO_CRASH,motorcycle,右上,,右上角騎士翻車、人飛出,Alice,
+v003,1:10.5,1:12.5,NO_ALERT,,右側,,路上裝置，不是卡車,Alice,系統曾誤判成卡車

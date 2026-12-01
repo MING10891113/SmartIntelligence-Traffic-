@@ -15,5 +15,7 @@
 | 2026-11-30 21:23:09 +08:00 | ccalice07 | main | docs: add plan.md with roles, structure cleanup and timeline (draft) | [查看](pushes/46427852695.md) |
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | main | 新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4 | [查看](pushes/45529447594.md) |
 | 2026-11-24 14:51:47 +08:00 | MING10891113 | main | 新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送 | [查看](pushes/45343609837.md) |
+| 2026-11-24 14:32:14 +08:00 | ccalice07 | docs/add-project-doc | Add video annotation format, templates and helper scripts | [查看](pushes/45341181645.md) |
 | 2026-11-24 12:55:03 +08:00 | MING10891113 | main | 新增一鍵執行腳本、成果截圖與簡報講稿，README 進度依簡報分類 | [查看](pushes/45329662014.md) |
+| 2026-11-23 16:41:53 +08:00 | ccalice07 | docs/add-project-doc | docs: add group project document from Google Docs | [查看](pushes/45140720873.md) |
 | 2026-11-17 14:40:45 +08:00 | ccalice07 | main | ci: add automatic team upload records | [查看](pushes/44032990447.md) |
