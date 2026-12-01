@@ -127,7 +127,7 @@ class ScreenSource(threading.Thread):
         self.fps = float(fps)
         self.duration_s = duration_s
         arg = str(spec).strip()[len("screen"):].lstrip(":")
-        with mss.mss() as sct:
+        with (getattr(mss, "MSS", None) or mss.mss)() as sct:
             mons = sct.monitors                        # [0] = all monitors, [1] = main, [2] ...
             if arg.startswith("select"):
                 idx = int(arg.split(":")[1]) if ":" in arg else 1
@@ -152,7 +152,7 @@ class ScreenSource(threading.Thread):
 
     def run(self):
         import mss
-        with mss.mss() as sct:                         # mss handles must be created in the thread that uses them
+        with (getattr(mss, "MSS", None) or mss.mss)() as sct:                         # mss handles must be created in the thread that uses them
             t0 = time.monotonic()
             due = t0
             while not self.stopped:
