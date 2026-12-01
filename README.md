@@ -1,4 +1,6 @@
-# Intelligent Traffic Video Analytics（智慧交通影像分析）
+# 智慧交通影像分析
+
+[![中文](https://img.shields.io/badge/語言-中文-d6336c?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/Language-English-1f6feb?style=for-the-badge)](README.en.md)
 
 偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加中文警示。
 
@@ -90,7 +92,7 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 >
 > 用的是 `git push` 已經登入的 GitHub 帳號，不用另外設定；只會下載缺少或內容有變的檔案，並用 SHA-256 檢查是否完整。上傳後記得提交 `videos.csv`。
 
-## 即時模式 Real-time
+## 即時模式
 
 ```mermaid
 flowchart LR
@@ -208,9 +210,8 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 
 > 緊急車輛畫面為自錄路口影片加上合成閃爍燈的測試片段；動物畫面為 COCO 公開照片。
 
-## 目前進度 Current Progress
+## 目前進度
 
-**中文**
 - **已完成**
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
   - **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
@@ -227,23 +228,6 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 - **規劃中**
   - 推播給駕駛：目前駕駛端需開著網頁；背景推播（App 或 Web Push）與實體路側看板尚未串接。
 
-**English**
-- **Done**
-  - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
-  - **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters, pedestrians and animals with persistent IDs; vehicles hidden behind poles keep a dashed, interpolated box.
-  - **Reasoning (first version)**: Trajectory rules detect hard braking, collisions, scooter crashes and fallen objects.
-  - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction.
-  - **Results**:
-    - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
-    - Normal-traffic video: false alarms reduced from 38 to 3 (a "hard braking" alarm caused by the video freezing is now filtered out).
-- **In progress**
-  - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
-  - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
-  - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
-  - **Web interface**: a control-room console and a driver screen (phone) connected to the live analysis; the driver screen speaks alerts in Mandarin and vibrates. Not yet run continuously at a real intersection.
-- **Planned**
-  - Pushing alerts to drivers: the driver screen must be open in the browser; background push (app or Web Push) and a physical roadside sign are not connected yet.
-
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
 - 緊急車輛分類器的訓練照片多為歐美／印度車輛，在台灣路口會把彩繪廣告的公車、貨車誤判成緊急車輛，因此預設只依「閃爍警示燈」發警示；分類器也分不出救護車、消防車與警車。
@@ -258,12 +242,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-01 11:36:35 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 11:41:35 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-01 11:41:35 +08:00 | AkmalAgzamov1 | [docs: README in Chinese only, add English README with language buttons](docs/team-activity/pushes/46570370643.md) |
 | 2026-12-01 11:36:35 +08:00 | ccalice07 | [動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖](docs/team-activity/pushes/46569772634.md) |
 | 2026-12-01 11:28:32 +08:00 | AkmalAgzamov1 | [docs: add weekly checklist and final date (Dec 22) to plan；docs: record team upload 46568071449；Merge pull request #1 from MING10891113/akmal/weekly-checklist](docs/team-activity/pushes/46568781407.md) |
 | 2026-12-01 11:22:44 +08:00 | AkmalAgzamov1 | [docs: add weekly checklist and final date (Dec 22) to plan](docs/team-activity/pushes/46568071449.md) |

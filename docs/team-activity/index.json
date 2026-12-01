@@ -1,5 +1,27 @@
 [
   {
+    "id": "46570370643",
+    "branch": "akmal/readme-zh-en",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "f08884e13c82214c7420e725e858b59ea09206c4",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:41:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:41:42 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570370643",
+    "commits": [
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46570370643.md"
+  },
+  {
     "id": "46569772634",
     "branch": "main",
     "actor": "ccalice07",
