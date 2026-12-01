@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--no-foreign", action="store_true", help="skip the fallen-object detector (faster)")
     ap.add_argument("--ev-appearance-alerts", action="store_true",
                     help="alert on emergency-vehicle appearance alone (more false alarms)")
+    ap.add_argument("--lang", choices=["en", "zh"], default="en", help="language of the alert text on the video")
     ap.add_argument("--skip-detect", action="store_true", help="reuse existing tracks; only re-run the rules")
     args = ap.parse_args()
 
@@ -79,7 +80,7 @@ def main():
         sys.exit(f"--skip-detect given but no tracks file: {tracks}")
 
     cmd = [py, ROOT / "src" / "reason.py", "--video", video, "--tracks", tracks,
-           "--stride", args.stride, "--out", alerts]
+           "--stride", args.stride, "--out", alerts, "--lang", args.lang]
     if p["moving"]:
         cmd.append("--moving-camera")
     if args.north_deg is not None:

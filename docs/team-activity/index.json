@@ -1,25 +1,607 @@
 [
   {
-    "id": "46556050284",
-    "branch": "claude/youthful-planck-pcxf48",
-    "actor": "xym0116",
-    "sender": "xym0116",
+    "id": "46587556308",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "55e468bfd2fb047fae58b1602a5d602abc37863f",
+    "after": "e40d10ee065118a438d23da0811701a3a39cf2e6",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 14:03:46 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:03:54 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46587556308",
+    "commits": [
+      {
+        "sha": "b2987fdaa8416e440abc68192becfebc7d26be9b",
+        "message": "幀率太低時警告：急煞與事故規則需要每秒 8 張以上",
+        "author_login": "claude"
+      },
+      {
+        "sha": "5a7d608daf550f5db1c893c8f92c7bce9cf19f5e",
+        "message": "docs: record team upload 46583878577",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "8668f0aa50d6181684d1bb8c47d45a02038e17a6",
+        "message": "合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "76c3043e1af3528638fc30e560209e6b3b5ebb6a",
+        "message": "docs: record team upload 46587482987",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "e40d10ee065118a438d23da0811701a3a39cf2e6",
+        "message": "Merge pull request #7 from MING10891113/ming/low-fps-warning",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46587556308.md"
+  },
+  {
+    "id": "46587482987",
+    "branch": "ming/low-fps-warning",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "5a7d608daf550f5db1c893c8f92c7bce9cf19f5e",
+    "after": "8668f0aa50d6181684d1bb8c47d45a02038e17a6",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 14:03:09 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:03:19 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46587482987",
+    "commits": [
+      {
+        "sha": "047b8ba9780f2af79468b4b1def9da8dc4187cb7",
+        "message": "螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框",
+        "author_login": "claude"
+      },
+      {
+        "sha": "1f84f55a25b9e1a2be31b1d470db59b6bd3eec20",
+        "message": "docs: record team upload 46581394059",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "e8bca7bfc4f4be5cb30526f5ef850ec6dda15d9b",
+        "message": "Merge pull request #6 from MING10891113/ming/screen-trim-letterbox",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "55e468bfd2fb047fae58b1602a5d602abc37863f",
+        "message": "docs: record team upload 46585305953",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "8668f0aa50d6181684d1bb8c47d45a02038e17a6",
+        "message": "合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46587482987.md"
+  },
+  {
+    "id": "46585305953",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "f5cab67b0ca8beb8ce8023f642e9c5d802376eca",
+    "after": "e8bca7bfc4f4be5cb30526f5ef850ec6dda15d9b",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 13:45:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 13:45:44 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46585305953",
+    "commits": [
+      {
+        "sha": "047b8ba9780f2af79468b4b1def9da8dc4187cb7",
+        "message": "螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框",
+        "author_login": "claude"
+      },
+      {
+        "sha": "1f84f55a25b9e1a2be31b1d470db59b6bd3eec20",
+        "message": "docs: record team upload 46581394059",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "e8bca7bfc4f4be5cb30526f5ef850ec6dda15d9b",
+        "message": "Merge pull request #6 from MING10891113/ming/screen-trim-letterbox",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46585305953.md"
+  },
+  {
+    "id": "46583878577",
+    "branch": "ming/low-fps-warning",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
     "before": "0000000000000000000000000000000000000000",
-    "after": "6814057ecade19a51c303fa1f24fa16d4da33333",
+    "after": "b2987fdaa8416e440abc68192becfebc7d26be9b",
     "created": true,
     "forced": false,
     "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
-    "workflow_created_at_taipei": "2026-12-01 09:46:57 +08:00",
-    "recorded_at_taipei": "2026-12-01 09:47:08 +08:00",
-    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46556050284",
+    "workflow_created_at_taipei": "2026-12-01 13:33:57 +08:00",
+    "recorded_at_taipei": "2026-12-01 13:34:04 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46583878577",
     "commits": [
       {
-        "sha": "6814057ecade19a51c303fa1f24fa16d4da33333",
-        "message": "新增 Data_2、Data_7 標註初稿（依每秒截圖整理，待人工核對）",
+        "sha": "b2987fdaa8416e440abc68192becfebc7d26be9b",
+        "message": "幀率太低時警告：急煞與事故規則需要每秒 8 張以上",
         "author_login": "claude"
       }
     ],
-    "detail": "pushes/46556050284.md"
+    "detail": "pushes/46583878577.md"
+  },
+  {
+    "id": "46581394059",
+    "branch": "ming/screen-trim-letterbox",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "047b8ba9780f2af79468b4b1def9da8dc4187cb7",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 13:13:40 +08:00",
+    "recorded_at_taipei": "2026-12-01 13:13:48 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46581394059",
+    "commits": [
+      {
+        "sha": "047b8ba9780f2af79468b4b1def9da8dc4187cb7",
+        "message": "螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46581394059.md"
+  },
+  {
+    "id": "46580512634",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "db568cb0b00a6504e9b8320cec67813e8178aef4",
+    "after": "6961909f0e4bc8c01087ddbdbff1a38b4835c61d",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 13:06:14 +08:00",
+    "recorded_at_taipei": "2026-12-01 13:06:22 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46580512634",
+    "commits": [
+      {
+        "sha": "6961909f0e4bc8c01087ddbdbff1a38b4835c61d",
+        "message": "新增動物測試影片 v010、v011",
+        "author_login": "ccalice07"
+      }
+    ],
+    "detail": "pushes/46580512634.md"
+  },
+  {
+    "id": "46572025115",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "95a696817aa4caf85ac93cddd4be5179b0456397",
+    "after": "72adec40ec1861ba1fa1edfa4d9ceadc9dce73d8",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:55:29 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:55:37 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46572025115",
+    "commits": [
+      {
+        "sha": "72adec40ec1861ba1fa1edfa4d9ceadc9dce73d8",
+        "message": "videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46572025115.md"
+  },
+  {
+    "id": "46571660175",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "705e0e24ddb04defe25d9dd78074248d42d8cdef",
+    "after": "1c97773369442888de200e8accc456a9f72888de",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:52:23 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:52:33 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46571660175",
+    "commits": [
+      {
+        "sha": "1c97773369442888de200e8accc456a9f72888de",
+        "message": "videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46571660175.md"
+  },
+  {
+    "id": "46571307005",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "8a3532f1dd36f9ad36d691d0faffd1a9290242e1",
+    "after": "20e91c8336c53f5ffcadae69b167ff2a62896011",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:49:27 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:49:35 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46571307005",
+    "commits": [
+      {
+        "sha": "b5975953c5ce78d87e1860ae9ffc76d91d1bfe87",
+        "message": "docs: show the English README on the main page as a collapsible section",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "989489a479717cb3c562b6a13305a79992b00fd3",
+        "message": "docs: record team upload 46571018661",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "20e91c8336c53f5ffcadae69b167ff2a62896011",
+        "message": "Merge pull request #4 from MING10891113/akmal/readme-english-section",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46571307005.md"
+  },
+  {
+    "id": "46571018661",
+    "branch": "akmal/readme-english-section",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "b5975953c5ce78d87e1860ae9ffc76d91d1bfe87",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:46:59 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:47:07 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46571018661",
+    "commits": [
+      {
+        "sha": "b5975953c5ce78d87e1860ae9ffc76d91d1bfe87",
+        "message": "docs: show the English README on the main page as a collapsible section",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46571018661.md"
+  },
+  {
+    "id": "46570836828",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+    "after": "255e20f2bd94e6a31ff6006e6c66cdf3e23aeaa5",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:45:28 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:45:35 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570836828",
+    "commits": [
+      {
+        "sha": "255e20f2bd94e6a31ff6006e6c66cdf3e23aeaa5",
+        "message": "README: driver screen speaks English or Chinese",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46570836828.md"
+  },
+  {
+    "id": "46570816186",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "1475b38eeebfb6377994625af5e12e4bde1a9b20",
+    "after": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:45:18 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:45:27 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570816186",
+    "commits": [
+      {
+        "sha": "b0a9ef1cbb0098b0ce778aa821b090279ad34611",
+        "message": "English alerts and web pages by default (--lang en|zh)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "199be0e7fe47c173f8033e81d099a1cc95494fe4",
+        "message": "Merge main (README split into Chinese and English) and carry the language notes into README.en.md",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46570816186.md"
+  },
+  {
+    "id": "46570463887",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "d6b053069b594f49aa738fbba2e6c13c4e5cb5a4",
+    "after": "0e2a7058a91968180fcdc1f57c4d138f49d7bc54",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:42:23 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:42:32 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570463887",
+    "commits": [
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "21eeed7ce3a58c28475562728b2b8ce12f5d12fb",
+        "message": "docs: record team upload 46570370643",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "0e2a7058a91968180fcdc1f57c4d138f49d7bc54",
+        "message": "Merge pull request #2 from MING10891113/akmal/readme-zh-en",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46570463887.md"
+  },
+  {
+    "id": "46570370643",
+    "branch": "akmal/readme-zh-en",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "f08884e13c82214c7420e725e858b59ea09206c4",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:41:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:41:42 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46570370643",
+    "commits": [
+      {
+        "sha": "f08884e13c82214c7420e725e858b59ea09206c4",
+        "message": "docs: README in Chinese only, add English README with language buttons",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46570370643.md"
+  },
+  {
+    "id": "46569772634",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "a4040b3d8468536c8c612e51acba023439401497",
+    "after": "49ce54ac72c6528fa83e2784f4cf6cc631b592b6",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:36:35 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:36:42 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46569772634",
+    "commits": [
+      {
+        "sha": "49ce54ac72c6528fa83e2784f4cf6cc631b592b6",
+        "message": "動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46569772634.md"
+  },
+  {
+    "id": "46568781407",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "b23f5480b446fabc1e7bed9d3a613f141a0bf95d",
+    "after": "37f5909cc96a6487382dd8c29434c3b708ce098c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:28:32 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:28:45 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46568781407",
+    "commits": [
+      {
+        "sha": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+        "message": "docs: add weekly checklist and final date (Dec 22) to plan",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "a0f66e05f4c4e14d26b33a8d05918b9b22364e26",
+        "message": "docs: record team upload 46568071449",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "37f5909cc96a6487382dd8c29434c3b708ce098c",
+        "message": "Merge pull request #1 from MING10891113/akmal/weekly-checklist",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46568781407.md"
+  },
+  {
+    "id": "46568071449",
+    "branch": "akmal/weekly-checklist",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 11:22:44 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:22:51 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46568071449",
+    "commits": [
+      {
+        "sha": "2ecc04bc6a8adf86c22dfd37eb8b64c02dbe38dd",
+        "message": "docs: add weekly checklist and final date (Dec 22) to plan",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46568071449.md"
+  },
+  {
+    "id": "46566495471",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "2fa7f67056068e927e765be4c4654dbc6fae8c21",
+    "after": "be95cc13ec924fdff7cec675ea4ba04ef5f5694c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:09:59 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:10:06 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46566495471",
+    "commits": [
+      {
+        "sha": "35f42959e78bd1fa38bb00f44a6ed52aca355a4e",
+        "message": "Console: stop the video overlapping other panels on narrow or short windows",
+        "author_login": "claude"
+      },
+      {
+        "sha": "be95cc13ec924fdff7cec675ea4ba04ef5f5694c",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46566495471.md"
+  },
+  {
+    "id": "46565313143",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "b8f1ca83238d1336df4cac7e214afc870dcb9e2e",
+    "after": "4004f83f80323aad8f8ca4e0eb58f4d55d44838d",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 11:00:25 +08:00",
+    "recorded_at_taipei": "2026-12-01 11:00:33 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46565313143",
+    "commits": [
+      {
+        "sha": "ceef60740c3138b9b5884bd747b6d692c08f6405",
+        "message": "Use mss.MSS when available (mss.mss is deprecated in newer mss)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "4004f83f80323aad8f8ca4e0eb58f4d55d44838d",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46565313143.md"
+  },
+  {
+    "id": "46565045274",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "d87d6f442c3de42bf2faf3dab30c801f9fe3611a",
+    "after": "993d584c68f894fb15fd2a57a9a13e79a1077090",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 10:58:14 +08:00",
+    "recorded_at_taipei": "2026-12-01 10:58:26 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46565045274",
+    "commits": [
+      {
+        "sha": "993d584c68f894fb15fd2a57a9a13e79a1077090",
+        "message": "Show progress while starting, and a countdown before screen selection",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46565045274.md"
+  },
+  {
+    "id": "46561652925",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "cd30711259c580734d4fa92929321463bea5eb04",
+    "after": "b440363c1095dd526765796f023bb02875257a99",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 10:30:54 +08:00",
+    "recorded_at_taipei": "2026-12-01 10:31:10 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46561652925",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      },
+      {
+        "sha": "854a30fa3b55a4a5b2c0194eea3009f7f44e6333",
+        "message": "docs: record team upload 45140720873",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "3d1268ae043f46983ad16f8a360da43eadc86158",
+        "message": "Add video annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "279f78a06a9c002b5965823e9dbf64aced40dd27",
+        "message": "docs: record team upload 45341181645",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "79fdb8b2f53f902d2768ae9c3b7ed1a7aa432a34",
+        "message": "Merge docs/add-project-doc: annotation format, templates and helper scripts",
+        "author_login": "claude"
+      },
+      {
+        "sha": "b440363c1095dd526765796f023bb02875257a99",
+        "message": "Move dataset videos to the cloud (GitHub Release) with scripts/videos.py",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46561652925.md"
+  },
+  {
+    "id": "46550918341",
+    "branch": "main",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "db5444d212e74b54951d947fa5ad1925483c0720",
+    "after": "a04cc2c61e5158e0a84b064f65bbb52f24c134c2",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 09:08:25 +08:00",
+    "recorded_at_taipei": "2026-12-01 09:08:36 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46550918341",
+    "commits": [
+      {
+        "sha": "a04cc2c61e5158e0a84b064f65bbb52f24c134c2",
+        "message": "Add web console and driver screen for live analysis",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/46550918341.md"
   },
   {
     "id": "46458258104",
@@ -198,6 +780,28 @@
     "detail": "pushes/45343609837.md"
   },
   {
+    "id": "45341181645",
+    "branch": "docs/add-project-doc",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "854a30fa3b55a4a5b2c0194eea3009f7f44e6333",
+    "after": "3d1268ae043f46983ad16f8a360da43eadc86158",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-11-24 14:32:14 +08:00",
+    "recorded_at_taipei": "2026-11-24 14:32:23 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45341181645",
+    "commits": [
+      {
+        "sha": "3d1268ae043f46983ad16f8a360da43eadc86158",
+        "message": "Add video annotation format, templates and helper scripts",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45341181645.md"
+  },
+  {
     "id": "45329662014",
     "branch": "main",
     "actor": "MING10891113",
@@ -218,6 +822,28 @@
       }
     ],
     "detail": "pushes/45329662014.md"
+  },
+  {
+    "id": "45140720873",
+    "branch": "docs/add-project-doc",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "323e6b84eecc09e7971ea24864b5466efaac8374",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-11-23 16:41:53 +08:00",
+    "recorded_at_taipei": "2026-11-23 16:42:02 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45140720873",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45140720873.md"
   },
   {
     "id": "44032990447",

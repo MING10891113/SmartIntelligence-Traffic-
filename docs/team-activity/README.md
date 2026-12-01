@@ -6,7 +6,28 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
-| 2026-12-01 09:46:57 +08:00 | xym0116 | claude/youthful-planck-pcxf48 | 新增 Data_2、Data_7 標註初稿（依每秒截圖整理，待人工核對） | [查看](pushes/46556050284.md) |
+| 2026-12-01 14:03:46 +08:00 | AkmalAgzamov1 | main | 幀率太低時警告：急煞與事故規則需要每秒 8 張以上；docs: record team upload 46583878577；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留；docs: record team upload 46587482987；Merge pull request #7 from MING10891113/ming/low-fps-warning | [查看](pushes/46587556308.md) |
+| 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | ming/low-fps-warning | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留 | [查看](pushes/46587482987.md) |
+| 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | main | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox | [查看](pushes/46585305953.md) |
+| 2026-12-01 13:33:57 +08:00 | MING10891113 | ming/low-fps-warning | 幀率太低時警告：急煞與事故規則需要每秒 8 張以上 | [查看](pushes/46583878577.md) |
+| 2026-12-01 13:13:40 +08:00 | MING10891113 | ming/screen-trim-letterbox | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框 | [查看](pushes/46581394059.md) |
+| 2026-12-01 13:06:14 +08:00 | ccalice07 | main | 新增動物測試影片 v010、v011 | [查看](pushes/46580512634.md) |
+| 2026-12-01 11:55:29 +08:00 | ccalice07 | main | videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證 | [查看](pushes/46572025115.md) |
+| 2026-12-01 11:52:23 +08:00 | ccalice07 | main | videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED | [查看](pushes/46571660175.md) |
+| 2026-12-01 11:49:27 +08:00 | AkmalAgzamov1 | main | docs: show the English README on the main page as a collapsible section；docs: record team upload 46571018661；Merge pull request #4 from MING10891113/akmal/readme-english-section | [查看](pushes/46571307005.md) |
+| 2026-12-01 11:46:59 +08:00 | AkmalAgzamov1 | akmal/readme-english-section | docs: show the English README on the main page as a collapsible section | [查看](pushes/46571018661.md) |
+| 2026-12-01 11:45:28 +08:00 | MING10891113 | main | README: driver screen speaks English or Chinese | [查看](pushes/46570836828.md) |
+| 2026-12-01 11:45:18 +08:00 | MING10891113 | main | English alerts and web pages by default (--lang en&#124;zh)；Merge main (README split into Chinese and English) and carry the language notes into README.en.md | [查看](pushes/46570816186.md) |
+| 2026-12-01 11:42:23 +08:00 | AkmalAgzamov1 | main | docs: README in Chinese only, add English README with language buttons；docs: record team upload 46570370643；Merge pull request #2 from MING10891113/akmal/readme-zh-en | [查看](pushes/46570463887.md) |
+| 2026-12-01 11:41:35 +08:00 | AkmalAgzamov1 | akmal/readme-zh-en | docs: README in Chinese only, add English README with language buttons | [查看](pushes/46570370643.md) |
+| 2026-12-01 11:36:35 +08:00 | ccalice07 | main | 動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖 | [查看](pushes/46569772634.md) |
+| 2026-12-01 11:28:32 +08:00 | AkmalAgzamov1 | main | docs: add weekly checklist and final date (Dec 22) to plan；docs: record team upload 46568071449；Merge pull request #1 from MING10891113/akmal/weekly-checklist | [查看](pushes/46568781407.md) |
+| 2026-12-01 11:22:44 +08:00 | AkmalAgzamov1 | akmal/weekly-checklist | docs: add weekly checklist and final date (Dec 22) to plan | [查看](pushes/46568071449.md) |
+| 2026-12-01 11:09:59 +08:00 | MING10891113 | main | Console: stop the video overlapping other panels on narrow or short windows；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/46566495471.md) |
+| 2026-12-01 11:00:25 +08:00 | MING10891113 | main | Use mss.MSS when available (mss.mss is deprecated in newer mss)；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/46565313143.md) |
+| 2026-12-01 10:58:14 +08:00 | MING10891113 | main | Show progress while starting, and a countdown before screen selection | [查看](pushes/46565045274.md) |
+| 2026-12-01 10:30:54 +08:00 | MING10891113 | main | docs: add group project document from Google Docs；docs: record team upload 45140720873；Add video annotation format, templates and helper scripts；docs: record team upload 45341181645；Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py | [查看](pushes/46561652925.md) |
+| 2026-12-01 09:08:25 +08:00 | MING10891113 | main | Add web console and driver screen for live analysis | [查看](pushes/46550918341.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | main | 即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度 | [查看](pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | main | 即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效） | [查看](pushes/46454092349.md) |
 | 2026-11-30 23:25:04 +08:00 | MING10891113 | main | 即時模式新增螢幕擷取來源（screen:select / screen:x,y,w,h） | [查看](pushes/46450068498.md) |
@@ -15,5 +36,7 @@
 | 2026-11-30 21:23:09 +08:00 | ccalice07 | main | docs: add plan.md with roles, structure cleanup and timeline (draft) | [查看](pushes/46427852695.md) |
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | main | 新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4 | [查看](pushes/45529447594.md) |
 | 2026-11-24 14:51:47 +08:00 | MING10891113 | main | 新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送 | [查看](pushes/45343609837.md) |
+| 2026-11-24 14:32:14 +08:00 | ccalice07 | docs/add-project-doc | Add video annotation format, templates and helper scripts | [查看](pushes/45341181645.md) |
 | 2026-11-24 12:55:03 +08:00 | MING10891113 | main | 新增一鍵執行腳本、成果截圖與簡報講稿，README 進度依簡報分類 | [查看](pushes/45329662014.md) |
+| 2026-11-23 16:41:53 +08:00 | ccalice07 | docs/add-project-doc | docs: add group project document from Google Docs | [查看](pushes/45140720873.md) |
 | 2026-11-17 14:40:45 +08:00 | ccalice07 | main | ci: add automatic team upload records | [查看](pushes/44032990447.md) |

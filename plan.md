@@ -18,7 +18,7 @@
 | 緊急車輛 | 🟡 測試中 | 閃爍燈＋分類器（召回 84%），只用合成畫面測過 |
 | 動物 | 🟡 測試中 | 8 張公開照片 6 張觸發，尚無真實道路影片 |
 | 即時模式 | 🟡 測試中 | `src/realtime.py`，CPU 每秒 6–10 幀；GPU 未實測；掉落物未即時化 |
-| 標註格式 | 🟡 草案 | 在 `docs/add-project-doc` 分支，**尚未合併到 main** |
+| 標註格式 | ✅ 已合併 | `docs/annotation-format.md`，範本在 `eval/annotations/` |
 | 語音警示 | ⬜ 未開始 | |
 | 雨天／夜間影像增強 | ⬜ 未開始 | 上次報告提出 |
 
@@ -27,11 +27,11 @@
 組員反映結構混亂，主要是以下幾點：
 
 1. **文件分散在兩個分支**：標註格式（`docs/annotation-format.md`）、專題文件（`docs/project-doc.md`）、標註範本與兩支輔助腳本只在 `docs/add-project-doc` 分支，main 上看不到。
-   → 合併到 main 後刪除該分支。
+   → ✅ 已合併到 main（12/1）；分支可刪除。
 2. **資料夾名稱有錯字和空白**：`data/Thrid-Person View/`（Third 拼錯，空白在指令列要加引號）。
    → 改名為 `data/third_person/`，同步修改 `.gitignore` 與 README。
 3. **大型影片直接放進 Git**：兩支影片共約 78 MB，之後每加一支都會讓 clone 變慢。
-   → 新影片改放共用雲端資料夾，在 `eval/annotations/videos.csv` 記錄檔名與來源；已在 Git 的兩支先保留。
+   → ✅ 已改放雲端（GitHub Release `data-videos`），用 `scripts/videos.py` 上傳下載，清單在 `eval/annotations/videos.csv`；原本的兩支已移出 Git（歷史紀錄仍保留）。
 4. **不知道東西該放哪裡**：結果、標註、簡報、報告沒有固定位置。
    → 依下面的目標結構放置，新增檔案前先看這張表。
 
@@ -88,7 +88,7 @@ SmartIntelligence-Traffic-/
 
 ## 5. 時程
 
-期末報告日期：**[待填]**。以下以週為單位，每週會報前把進度更新到 README 的「目前進度」。
+期末報告日期：**2026-12-22（週二）**；每週會報：12/1、12/8、12/15。每週待辦清單（可直接打勾）：[docs/checklist.md](docs/checklist.md)。以下以週為單位，每週會報前把進度更新到 README 的「目前進度」。
 
 | 週次 | 工作 | 負責 | 完成標準 |
 |---|---|---|---|
@@ -109,14 +109,14 @@ SmartIntelligence-Traffic-/
 1. **先 pull 再 push。** 每次 push 後 GitHub 機器人會自動加一筆上傳紀錄的 commit，沒 pull 就會被拒絕。不要用 `--force`。
 2. **改程式開分支，改文件可直接推 main。** 分支命名 `名字/主題`（例：`john/finetune-yolo`），完成後開 Pull Request，請一位組員看過再合併。
 3. **commit 訊息寫清楚做了什麼、結果如何**，例如「調整急煞門檻 0.3→0.25，事故召回 2/6→3/6」。自動上傳紀錄會直接顯示這句話。
-4. **不要把大檔案推上 Git**：影片、`outputs/`、YOLO 預訓練權重。共用影片放雲端，在 `videos.csv` 登記。
+4. **不要把大檔案推上 Git**：影片、`outputs/`、YOLO 預訓練權重。影片用 `python scripts/videos.py push` 上傳到雲端，會自動登記在 `videos.csv`。
 5. **改了數字就更新 README**：測試結果有變動時，同一個 commit 一起更新 README 的「目前進度」，避免簡報與 README 數字不一致。
 6. **每週會報前一天**，各主責人在群組回報：本週完成、卡住的地方、下週要做的事。
 
 ## 7. 待組員討論決定
 
 - [ ] 分工是否照第 4 節（可互換）。
-- [ ] 期末報告日期與報告格式。
-- [ ] 共用影片放哪個雲端資料夾。
-- [ ] 是否把已在 Git 的兩支影片改用 Git LFS 或移到雲端。
+- [ ] 期末報告日期與報告格式（日期：12/22；格式待定）。
+- [x] 共用影片放哪個雲端資料夾：本倉庫的 GitHub Release `data-videos`（私人倉庫，只有組員能下載）。
+- [x] 已在 Git 的兩支影片：移到雲端。
 - [ ] 語音警示用哪種方式（例如 Windows 內建語音、gTTS 或其他 TTS）。

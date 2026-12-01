@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intersection monitor</title>
+<style>
+:root{
+  --asphalt:#33373B; --panel:#3F4449; --panel-2:#4A5056; --line:#596067;
+  --text:#EEF0F2; --muted:#AEB5BC;
+  --lane:#F2C230; --signal:#D7262E; --guide:#0B7A4B; --led:#FFB000; --led-red:#FF5A36;
+  --font:"Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","PingFang TC","Heiti TC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{min-height:680px}
+body{background:var(--asphalt);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lane);outline-offset:2px}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:19px;font-weight:700;margin:0;letter-spacing:.04em}
+.brand .src{color:var(--muted);font-size:14px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
+.status b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.conn{display:flex;align-items:center;gap:6px}
+.conn i{width:9px;height:9px;border-radius:50%;background:#7c858d}
+.conn.on i{background:#39c27a}.conn.off i{background:var(--signal)}
+.night{display:none;padding:1px 8px;border:1px solid var(--lane);color:var(--lane);border-radius:3px}
+.night.on{display:inline-block}
+.slow{display:none;padding:1px 8px;border:1px solid #ff8a80;color:#ff8a80;border-radius:3px}
+.slow.on{display:inline-block}
+.clock{font-variant-numeric:tabular-nums;color:var(--text);font-size:16px}
+.toggle{background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer;color:var(--muted)}
+.toggle[aria-pressed="true"]{border-color:var(--lane);color:var(--lane)}
+
+/* changeable message sign */
+.cms{margin:14px 20px 0;background:#000;border:6px solid #1d1f21;border-radius:6px;padding:10px 22px;
+  display:flex;align-items:center;gap:18px;min-height:72px;box-shadow:inset 0 0 0 1px #2b2e31}
+.cms .led{flex:1;min-width:0;font-size:clamp(20px,2.6vw,34px);font-weight:700;letter-spacing:.12em;color:var(--led);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  -webkit-mask-image:radial-gradient(circle,#000 58%,transparent 64%);mask-image:radial-gradient(circle,#000 58%,transparent 64%);
+  -webkit-mask-size:4px 4px;mask-size:4px 4px;text-shadow:0 0 6px rgba(255,176,0,.55)}
+.cms.danger .led{color:var(--led-red);text-shadow:0 0 6px rgba(255,90,54,.6)}
+.cms .when{color:#8a7440;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cms.danger .when{color:#9c4a38}
+@media (prefers-reduced-motion:no-preference){ .cms.flash .led{animation:blink .45s steps(1) 3} }
+@keyframes blink{50%{opacity:.15}}
+
+/* main area */
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:14px 20px;min-height:0}
+.video{background:var(--panel);border-radius:6px;padding:10px;display:flex;flex-direction:column;min-height:0}
+.video .frame{position:relative;flex:1;min-height:240px;background:#000;border-radius:3px;overflow:hidden;display:grid;place-items:center}
+.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.video .wait{position:absolute;color:var(--muted);font-size:15px}
+.video .cap{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:8px 2px 0}
+
+.feed{background:var(--panel);border-radius:6px;display:flex;flex-direction:column;min-height:0}
+.feed-head{display:flex;align-items:baseline;gap:10px;padding:12px 14px 8px}
+.feed-head h2{font-size:16px;margin:0;font-weight:700}
+.feed-head .count{color:var(--muted);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.filters button{background:none;border:1px solid var(--line);border-radius:14px;padding:2px 11px;font-size:13px;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--panel-2);color:var(--text);border-color:#7a828a}
+.list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ev.lv2{background:linear-gradient(90deg,rgba(215,38,46,.18),rgba(215,38,46,0) 70%)}
+.ev .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.ev .k{font-weight:700;font-size:16px}
+.ev.lv2 .k{color:#ff8a80}
+.ev .dir{font-size:13px;color:var(--lane)}
+.ev p{margin:2px 0 4px;color:#d6dadf;font-size:14px}
+.ev .m{display:flex;gap:14px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.empty{padding:26px 16px;color:var(--muted);font-size:14px}
+
+/* bottom strip */
+.strip{display:grid;grid-template-columns:1.4fr 1.4fr 1fr;gap:16px;padding:0 20px 16px}
+.strip section{background:var(--panel);border-radius:6px;padding:12px 14px}
+.strip h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:6px 18px}
+.tally div{display:flex;align-items:baseline;gap:6px;min-width:84px}
+.tally b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tally span{color:var(--muted);font-size:13px}
+.tally .zero b{color:#7d858c}
+.compass{display:flex;align-items:center;gap:14px}
+.compass p{margin:0;font-size:14px;color:var(--muted)}
+.compass p b{display:block;color:var(--text);font-size:17px}
+
+@media (max-width:1000px){
+  html,body{height:auto}
+  body{grid-template-rows:auto auto auto auto;min-height:100vh}
+  .video{min-height:auto}
+  main{grid-template-columns:1fr}.feed{max-height:60vh}
+  .video .frame{flex:none;aspect-ratio:16/9;min-height:0}
+  .strip{grid-template-columns:1fr}
+  .brand .src{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="27" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 8 L94 84 H6 Z" fill="#fff" stroke="#D7262E" stroke-width="10" stroke-linejoin="round"/><path d="M46 36h8l-1 26h-6z M50 68a5 5 0 1 1 0 .1z" fill="#1a1a1a"/></svg>
+    <h1 data-i="title">Intersection monitor</h1>
+    <span class="src" id="src"></span>
+  </div>
+  <div class="status">
+    <span><b id="fps">–</b> <span data-i="fps">fps</span></span>
+    <span><span data-i="latency">latency</span> <b id="lat">–</b> ms</span>
+    <span id="dev">–</span>
+    <span class="night" id="night" data-i="night">Night mode</span>
+    <span class="slow" id="slow" data-i="slow">Too slow for alerts</span>
+    <span class="conn" id="conn"><i></i><span id="connTxt" data-i="connecting">Connecting</span></span>
+    <button class="toggle" id="beep" aria-pressed="false" data-i="sound">Sound</button>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<div class="cms" id="cms" role="status" aria-live="polite">
+  <div class="led" id="cmsText" data-i="cmsIdle">Road clear, monitoring</div>
+  <div class="when" id="cmsWhen"></div>
+</div>
+
+<main>
+  <section class="video" data-i-label="liveVideo" aria-label="Live video">
+    <div class="frame">
+      <img id="video" data-i-alt="videoAlt" alt="Intersection being analysed, with detected road users and alerts" src="/stream.mjpg">
+      <span class="wait" id="wait" data-i="waiting">Waiting for video…</span>
+    </div>
+    <div class="cap"><span id="vidInfo"></span><span id="vidTime"></span></div>
+  </section>
+
+  <section class="feed" data-i-label="events" aria-label="Events">
+    <div class="feed-head"><h2 data-i="events">Events</h2><span class="count" id="count"></span></div>
+    <div class="filters" id="filters" role="group" data-i-label="filterBy" aria-label="Filter by event type"></div>
+    <ul class="list" id="list"><li class="empty" id="empty"></li></ul>
+  </section>
+</main>
+
+<div class="strip">
+  <section data-i-label="inView" aria-label="In view now"><h3 data-i="inView">In view now</h3><div class="tally" id="objects"></div></section>
+  <section data-i-label="totals" aria-label="Events this session"><h3 data-i="totals">Events this session</h3><div class="tally" id="totals"></div></section>
+  <section data-i-label="lastEv" aria-label="Latest emergency vehicle"><h3 data-i="lastEv">Latest emergency vehicle</h3>
+    <div class="compass"><svg id="compass" width="84" height="84" viewBox="0 0 100 100" aria-hidden="true"></svg><p id="evDir"></p></div>
+  </section>
+</div>
+
+<script>
+const STR = {
+  en: {title:"Intersection monitor", fps:"fps", latency:"latency", night:"Night mode", slow:"Too slow for alerts", slowTip:"Braking and crashes need {n}+ fps. Use the GPU (setup_gpu.bat) or --model yolo11n.pt --imgsz 640.", connecting:"Connecting",
+       connected:"Connected", lost:"Connection lost, retrying", sound:"Sound", cmsIdle:"Road clear, monitoring",
+       liveVideo:"Live video", videoAlt:"Intersection being analysed, with detected road users and alerts",
+       waiting:"Waiting for video…", videoLost:"Video interrupted, reconnecting…", events:"Events",
+       filterBy:"Filter by event type", all:"All", count:n => `${n}`, emptyNone:"No events yet. Hard braking, crashes, animals and emergency vehicles will appear here.",
+       emptyKind:"No events of this type.", inView:"In view now", totals:"Events this session",
+       lastEv:"Latest emergency vehicle", notYet:"None detected yet", from:"From", towards:"towards",
+       unknownDir:"unknown direction", videoAt:"Video", delay:"detected after", sec:"s", model:"model",
+       videoTime:"Video time", frameLab:["T","R","B","L"], compassLab:["N","E","S","W"], locale:"en-GB",
+       kinds:{EMERGENCY_VEHICLE:"Emergency vehicle", ANIMAL_ON_ROAD:"Animal on road", ACCIDENT:"Crash",
+              MOTO_CRASH:"Motorcycle down", HARD_DECEL:"Hard braking", FOREIGN_OBJECT:"Object on road",
+              COLLISION_RISK:"Collision risk", LOSS_OF_CONTROL:"Loss of control"},
+       obj:{car:"Cars", motorcycle:"Motorcycles", person:"Pedestrians", bus:"Buses", truck:"Trucks", bicycle:"Bicycles", animal:"Animals"}},
+  zh: {title:"路口即時監看", fps:"幀/秒", latency:"延遲", night:"夜間模式", slow:"幀率過低，警示可能失效", slowTip:"急煞與事故需要每秒 {n} 張以上。請改用顯卡（setup_gpu.bat）或 --model yolo11n.pt --imgsz 640。", connecting:"連線中",
+       connected:"已連線", lost:"連線中斷，重試中", sound:"提示音", cmsIdle:"路況正常，持續監看中",
+       liveVideo:"即時影像", videoAlt:"分析中的路口畫面，含車輛框選與警示",
+       waiting:"等待影像…", videoLost:"影像中斷，重新連線中…", events:"事件紀錄",
+       filterBy:"依事件類型篩選", all:"全部", count:n => `${n} 則`, emptyNone:"還沒有事件。系統偵測到急煞、事故、動物或緊急車輛時會列在這裡。",
+       emptyKind:"這個類型目前沒有事件。", inView:"畫面中的用路人", totals:"本次累計事件",
+       lastEv:"最近一次緊急車輛", notYet:"尚未偵測到", from:"來自", towards:"往",
+       unknownDir:"不明方向", videoAt:"影片", delay:"偵測延遲", sec:"秒", model:"模型",
+       videoTime:"影片時間", frameLab:["上","右","下","左"], compassLab:["北","東","南","西"], locale:"zh-TW",
+       kinds:{EMERGENCY_VEHICLE:"緊急車輛", ANIMAL_ON_ROAD:"動物闖入", ACCIDENT:"交通事故", MOTO_CRASH:"機車倒地",
+              HARD_DECEL:"車輛急煞", FOREIGN_OBJECT:"道路掉落物", COLLISION_RISK:"碰撞風險", LOSS_OF_CONTROL:"車輛失控"},
+       obj:{car:"汽車", motorcycle:"機車", person:"行人", bus:"公車", truck:"卡車", bicycle:"自行車", animal:"動物"}}
+};
+const URL_LANG = new URLSearchParams(location.search).get("lang");
+let LANG = STR[URL_LANG] ? URL_LANG : "en";
+const T = k => STR[LANG][k];
+const KINDS = {
+  EMERGENCY_VEHICLE:{icon:"ambulance"}, ANIMAL_ON_ROAD:{icon:"animal"}, ACCIDENT:{icon:"crash"}, MOTO_CRASH:{icon:"moto"},
+  HARD_DECEL:{icon:"brake"}, FOREIGN_OBJECT:{icon:"object"}, COLLISION_RISK:{icon:"crash"}, LOSS_OF_CONTROL:{icon:"skid"}
+};
+const kindName = k => T("kinds")[k] || k;
+const OBJ = ["car","motorcycle","person","bus","truck","bicycle","animal"];
+function applyStatic(){
+  document.documentElement.lang = LANG === "zh" ? "zh-Hant-TW" : "en";
+  document.querySelectorAll("[data-i]").forEach(e => e.textContent = T(e.dataset.i));
+  document.querySelectorAll("[data-i-label]").forEach(e => e.setAttribute("aria-label", T(e.dataset.iLabel)));
+  document.querySelectorAll("[data-i-alt]").forEach(e => e.alt = T(e.dataset.iAlt));
+}
+const ANIMALS = new Set(["cat","dog","horse","sheep","cow"]);
+const ICONS = {
+  ambulance:'<rect x="27" y="50" width="46" height="20" rx="2"/><rect x="41" y="44" width="12" height="5" rx="1"/><circle cx="36" cy="72" r="5"/><circle cx="63" cy="72" r="5"/><rect x="45" y="53" width="5" height="14" fill="#fff"/><rect x="40.5" y="57.5" width="14" height="5" fill="#fff"/>',
+  animal:'<ellipse cx="47" cy="60" rx="15" ry="7"/><circle cx="64" cy="52" r="6"/><path d="M66 46l4-6 1 7z"/><g stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"><path d="M37 64l-2 11M44 66v9M52 66v9M58 64l2 11M33 57l-6-6"/></g>',
+  crash:'<rect x="24" y="58" width="24" height="12" rx="2" transform="rotate(-18 36 64)"/><rect x="52" y="58" width="24" height="12" rx="2" transform="rotate(18 64 64)"/><path d="M50 38l3 9 8-4-5 8 8 3-9 2 2 8-7-6-7 6 2-8-9-2 8-3-5-8 8 4z"/>',
+  moto:'<circle cx="33" cy="70" r="7"/><circle cx="64" cy="62" r="7"/><path d="M33 70l31-8-6-10-20 6z"/><circle cx="72" cy="74" r="4"/><path d="M60 76h18" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>',
+  brake:'<rect x="44" y="54" width="30" height="16" rx="3"/><circle cx="51" cy="72" r="4"/><circle cx="67" cy="72" r="4"/><g stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"><path d="M24 66h16M28 72h12"/></g>',
+  object:'<rect x="40" y="38" width="20" height="16" rx="2" transform="rotate(14 50 46)"/><path d="M30 74h40" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><path d="M47 60l3 8 3-8z"/><rect x="58" y="64" width="12" height="8" rx="1"/>',
+  skid:'<rect x="38" y="58" width="28" height="14" rx="3" transform="rotate(-24 52 65)"/><path d="M30 50c10-12 30-12 40 0" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><path d="M70 42l2 10-10-2z"/>',
+  alert:'<path d="M46 36h8l-1 26h-6z M50 68a5 5 0 1 1 0 .1z"/>'
+};
+function sign(kind, size=46){
+  const ic = ICONS[(KINDS[kind]||{}).icon] || ICONS.alert;
+  return `<svg width="${size}" height="${size*0.9}" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 8 L94 84 H6 Z" fill="#fff" stroke="#D7262E" stroke-width="9" stroke-linejoin="round"/><g fill="#1a1a1a">${ic}</g></svg>`;
+}
+// Directions: newer servers send to_deg / ref; older ones only Chinese words.
+const COMPASS = {"北":0,"東北":45,"東":90,"東南":135,"南":180,"西南":225,"西":270,"西北":315};
+const IMG = {"上方":0,"右上方":45,"右方":90,"右下方":135,"下方":180,"左下方":225,"左方":270,"左上方":315};
+function angleOf(word){
+  if(!word) return null;
+  if(word.startsWith("畫面")) return IMG[word.slice(2)] ?? null;
+  return COMPASS[word.replace(/方$/,"")] ?? null;
+}
+const toAngle = a => a.to_deg ?? angleOf(a.to);
+const isFrameRef = a => a.ref ? a.ref === "frame" : !!(a.from && a.from.startsWith("畫面"));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hhmmss = ts => new Date(ts*1000).toLocaleTimeString(T("locale"),{hour12:false});
+
+let alerts = [], filter = "all", totals = {}, beepOn = false, actx = null;
+
+function renderFilters(){
+  const kinds = ["all", ...Object.keys(KINDS).filter(k => alerts.some(a => a.kind===k))];
+  $("filters").innerHTML = kinds.map(k => `<button aria-pressed="${filter===k}" data-k="${k}">${k==="all"?T("all"):kindName(k)}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.k; renderFilters(); renderList(); });
+}
+function rowHTML(a){
+  const dir = a.from ? `<span class="dir">${esc(a.from)} → ${esc(a.to||"")}</span>` : "";
+  return `<li class="ev ${a.level===2?"lv2":""}">${sign(a.kind)}<div>
+    <div class="t"><span class="k">${esc(kindName(a.kind))}</span>${dir}</div>
+    <p>${esc(a.message)}</p>
+    <div class="m"><span>${hhmmss(a.wall_time)}</span><span>${T("videoAt")} ${Number(a.t).toFixed(1)} ${T("sec")}</span><span>${T("delay")} ${Number(a.delay_s||0).toFixed(1)} ${T("sec")}</span></div>
+  </div></li>`;
+}
+function renderList(){
+  const shown = alerts.filter(a => filter==="all" || a.kind===filter).slice().reverse();
+  $("count").textContent = T("count")(alerts.length);
+  $("list").innerHTML = shown.length ? shown.map(rowHTML).join("")
+    : `<li class="empty">${alerts.length ? T("emptyKind") : T("emptyNone")}</li>`;
+}
+function renderTotals(){
+  $("totals").innerHTML = Object.entries(KINDS).filter(([k]) => k!=="FOREIGN_OBJECT")
+    .map(([k]) => `<div class="${totals[k]?"":"zero"}"><b>${totals[k]||0}</b><span>${kindName(k)}</span></div>`).join("");
+}
+function renderObjects(obj){
+  const c = {};
+  for (const [k,v] of Object.entries(obj||{})) { const key = ANIMALS.has(k) ? "animal" : k; c[key] = (c[key]||0) + v; }
+  $("objects").innerHTML = OBJ.map(k => `<div class="${c[k]?"":"zero"}"><b>${c[k]||0}</b><span>${T("obj")[k]}</span></div>`).join("");
+}
+function drawCompass(a){
+  const lab = a && isFrameRef(a) ? T("frameLab") : T("compassLab");
+  const ang = a ? toAngle(a) : null;
+  const arrow = ang==null ? "" : `<g transform="rotate(${ang} 50 50)"><path d="M50 18 L60 40 H54 V74 H46 V40 H40 Z" fill="#F2C230"/></g>`;
+  $("compass").innerHTML = `<circle cx="50" cy="50" r="46" fill="none" stroke="#596067" stroke-width="2"/>
+    <g fill="#AEB5BC" font-size="12" text-anchor="middle" font-family="inherit"><text x="50" y="14">${lab[0]}</text><text x="91" y="54">${lab[1]}</text><text x="50" y="96">${lab[2]}</text><text x="9" y="54">${lab[3]}</text></g>${arrow}`;
+  $("evDir").innerHTML = !a ? esc(T("notYet")) : LANG === "zh"
+    ? `<b>來自${esc(a.from||T("unknownDir"))}</b>往${esc(a.to||T("unknownDir"))}，${hhmmss(a.wall_time)}`
+    : `<b>From the ${esc(a.from||T("unknownDir"))}</b>${T("towards")} the ${esc(a.to||T("unknownDir"))}, ${hhmmss(a.wall_time)}`;
+}
+// Short wording for the message board, like a roadside changeable-message sign.
+const CMS_EN = {EMERGENCY_VEHICLE:a => `Emergency vehicle${a.from ? " from the " + a.from : ""} - make way`,
+  ANIMAL_ON_ROAD:() => "Animal on road - slow down", ACCIDENT:() => "Crash ahead - slow down",
+  MOTO_CRASH:() => "Motorcycle down - slow down", HARD_DECEL:() => "Sudden braking - keep your distance",
+  FOREIGN_OBJECT:() => "Object on road - slow down", COLLISION_RISK:() => "Collision risk - keep your distance",
+  LOSS_OF_CONTROL:() => "Vehicle out of control - slow down"};
+function cmsLine(a){
+  if (LANG === "en" && CMS_EN[a.kind]) return CMS_EN[a.kind](a);
+  return String(a.message).replace(/\s*#\d+\s*/g, " ").replace(/ ([,.;!])/g, "$1").trim();   // no tracker ids on the sign
+}
+function showCMS(a){
+  const cms = $("cms");
+  $("cmsText").textContent = cmsLine(a);
+  $("cmsWhen").textContent = hhmmss(a.wall_time);
+  cms.classList.toggle("danger", a.level===2);
+  cms.classList.remove("flash"); void cms.offsetWidth; if (a.level===2) cms.classList.add("flash");
+  clearTimeout(showCMS.t);
+  showCMS.t = setTimeout(() => { $("cmsText").textContent = T("cmsIdle"); $("cmsWhen").textContent = ""; cms.classList.remove("danger"); }, 60000);
+}
+function beep(){
+  if (!beepOn) return;
+  actx = actx || new AudioContext();
+  [0, .28].forEach(d => { const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.18, actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+d+.22);
+    o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.24); });
+}
+function addAlert(a, live){
+  alerts.push(a); if (alerts.length > 300) alerts.shift();
+  totals[a.kind] = (totals[a.kind]||0) + 1;
+  renderFilters(); renderList(); renderTotals();
+  if (a.kind==="EMERGENCY_VEHICLE") { lastEv = a; drawCompass(a); }
+  if (live){ showCMS(a); if (a.level===2) beep(); }
+}
+function setConn(state, key){ connState = [state, key]; $("conn").className = "conn " + state;
+  $("connTxt").textContent = key in STR[LANG] ? T(key) : key; }
+
+$("beep").onclick = e => { beepOn = !beepOn; e.currentTarget.setAttribute("aria-pressed", beepOn); if (beepOn) beep(); };
+$("video").onload = () => $("wait").style.display = "none";
+$("video").onerror = () => { $("wait").textContent = T("videoLost"); $("wait").style.display = ""; setTimeout(() => $("video").src = "/stream.mjpg?" + Date.now(), 3000); };
+setInterval(() => $("clock").textContent = new Date().toLocaleTimeString(T("locale"),{hour12:false}), 1000);
+let lastObjects = {}, lastEv = null, connState = ["", "connecting"];
+function renderAll(){ applyStatic(); renderTotals(); renderObjects(lastObjects); drawCompass(lastEv); renderFilters(); renderList();
+  if (!$("cms").classList.contains("danger") && !$("cmsWhen").textContent) $("cmsText").textContent = T("cmsIdle");
+  $("connTxt").textContent = connState[1] in STR[LANG] ? T(connState[1]) : connState[1]; }
+renderAll();
+
+const es = new EventSource("/events");
+es.addEventListener("hello", ev => {
+  const s = JSON.parse(ev.data);
+  alerts = []; totals = {}; lastEv = null;
+  if (!URL_LANG && STR[s.meta.lang] && s.meta.lang !== LANG) LANG = s.meta.lang;
+  renderAll();
+  const base = String(s.meta.source).split(/[\\/]/).pop();
+  $("src").textContent = base; $("src").title = s.meta.source;
+  document.title = `${T("title")}: ${base}`;
+  $("dev").textContent = /^(0|cuda)/.test(String(s.meta.device)) ? "GPU" : String(s.meta.device).toUpperCase();
+  $("vidInfo").textContent = `${s.meta.width}×${s.meta.height}　${T("model")} ${String(s.meta.model).split(/[\\/]/).pop()}`;
+  applyStats(s.stats);
+  s.alerts.forEach(a => addAlert(a, false));
+  const last = s.alerts[s.alerts.length-1];
+  if (last && Date.now()/1000 - last.wall_time < 60) showCMS(last);
+  if (s.meta.ended) setConn("off", s.meta.ended); else setConn("on", "connected");
+});
+es.addEventListener("alert", ev => addAlert(JSON.parse(ev.data), true));
+function applyStats(s){
+  if (!s || s.fps === undefined) return;
+  $("fps").textContent = s.fps; $("lat").textContent = s.latency_ms;
+  $("night").classList.toggle("on", !!s.night);
+  $("slow").classList.toggle("on", !!s.slow);
+  $("slow").title = T("slowTip").replace("{n}", s.min_fps || 8);
+  $("vidTime").textContent = `${T("videoTime")} ${s.t} ${T("sec")}`;
+  lastObjects = s.objects || {}; renderObjects(lastObjects);
+}
+es.addEventListener("stats", ev => applyStats(JSON.parse(ev.data)));
+es.addEventListener("end", ev => { setConn("off", JSON.parse(ev.data).message); });
+es.onerror = () => setConn("off", "lost");
+es.onopen = () => setConn("on", "connected");
+</script>
+</body>
+</html>

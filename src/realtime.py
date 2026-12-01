@@ -62,6 +62,7 @@ FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is mo
 MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
 STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
+MIN_ALERT_FPS = 8.0   # below this many analysed frames per video second, braking and crashes are missed
 JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
 WINDOW = "Intelligent Traffic Video Analytics"
@@ -120,14 +121,14 @@ class ScreenSource(threading.Thread):
         screen:select       drag a box on a screenshot of the main monitor (screen:select:2 = monitor 2)
     Only the newest capture is kept, like a live camera."""
 
-    def __init__(self, spec, fps=15.0, duration_s=None):
+    def __init__(self, spec, fps=15.0, duration_s=None, trim=True):
         super().__init__(daemon=True)
         import mss
         self.live, self.every_frame = True, False
         self.fps = float(fps)
         self.duration_s = duration_s
         arg = str(spec).strip()[len("screen"):].lstrip(":")
-        with mss.mss() as sct:
+        with (getattr(mss, "MSS", None) or mss.mss)() as sct:
             mons = sct.monitors                        # [0] = all monitors, [1] = main, [2] ...
             if arg.startswith("select"):
                 idx = int(arg.split(":")[1]) if ":" in arg else 1
@@ -139,6 +140,8 @@ class ScreenSource(threading.Thread):
                 box = tuple(int(v) for v in arg.split(","))
             else:
                 raise SystemExit(f"unknown screen source '{spec}' (use screen, screen:2, screen:x,y,w,h or screen:select)")
+            if trim:
+                box = trim_box(sct, box)
         x, y, w, h = box
         w, h = w - w % 2, h - h % 2                    # even size for the video writer
         if w < 64 or h < 64:
@@ -152,7 +155,7 @@ class ScreenSource(threading.Thread):
 
     def run(self):
         import mss
-        with mss.mss() as sct:                         # mss handles must be created in the thread that uses them
+        with (getattr(mss, "MSS", None) or mss.mss)() as sct:                         # mss handles must be created in the thread that uses them
             t0 = time.monotonic()
             due = t0
             while not self.stopped:
@@ -182,13 +185,71 @@ class ScreenSource(threading.Thread):
         self.stopped = True
 
 
+def content_bounds(img, level=24, share=0.15):
+    """Rows/columns of the picture inside black bars (a player window, letterboxing).
+    Returns (x0, y0, x1, y1) or None when there are no bars worth removing."""
+    g = img.max(axis=2) if img.ndim == 3 else img
+    lit = g > level
+
+    def longest_run(on):
+        best, start = (0, 0), None
+        for i, v in enumerate(list(on) + [False]):
+            if v and start is None:
+                start = i
+            elif not v and start is not None:
+                if i - start > best[1] - best[0]:
+                    best = (start, i)
+                start = None
+        return best
+
+    y0, y1 = longest_run(lit.mean(axis=1) >= share)      # longest band of lit rows: skips title bars and player controls
+    if y1 - y0 < 32:
+        return None
+    x0, x1 = longest_run(lit[y0:y1].mean(axis=0) >= share)
+    h, w = g.shape
+    if x1 - x0 < 32 or (x1 - x0) * (y1 - y0) < 0.2 * w * h:
+        return None
+    if (x1 - x0) >= 0.97 * w and (y1 - y0) >= 0.97 * h:  # nothing to remove
+        return None
+    return x0, y0, x1, y1
+
+
+def trim_box(sct, box, seconds=1.0, shots=6):
+    """Shrink a screen area to the video inside it, using the brightest value of each pixel
+    over about a second so a dark scene is not mistaken for a black bar."""
+    x, y, w, h = box
+    area = {"left": x, "top": y, "width": w, "height": h}
+    peak = None
+    for _ in range(shots):
+        f = np.asarray(sct.grab(area))[:, :, :3]
+        peak = f.copy() if peak is None else np.maximum(peak, f)
+        time.sleep(seconds / shots)
+    b = content_bounds(peak)
+    if b is None:
+        return box
+    x0, y0, x1, y1 = b
+    print(f"[source] removed black borders: {w}x{h} -> {x1 - x0}x{y1 - y0}  (keep them with --screen-trim off)", flush=True)
+    return (x + x0, y + y0, x1 - x0, y1 - y0)
+
+
 def select_region(sct, monitor):
     """Show a screenshot and let the user drag a box around the video to analyse."""
+    wait = int(os.environ.get("SCREEN_SELECT_DELAY", "5"))
+    if wait > 0:
+        print(f"[source] Capturing the screen in {wait} s: switch to the video and keep this window off it ...", flush=True)
+        for left in range(wait, 0, -1):
+            print(f"  {left} ...", flush=True)
+            time.sleep(1)
     shot = np.ascontiguousarray(np.asarray(sct.grab(monitor))[:, :, :3])
     scale = min(1.0, 1280 / shot.shape[1], 720 / shot.shape[0])
     view = cv2.resize(shot, None, fx=scale, fy=scale) if scale < 1 else shot
     title = "Drag a box around the video, then press ENTER (C = cancel)"
     print("[source] " + title, flush=True)
+    cv2.namedWindow(title, cv2.WINDOW_AUTOSIZE)
+    try:
+        cv2.setWindowProperty(title, cv2.WND_PROP_TOPMOST, 1)   # keep it in front of the console window
+    except cv2.error:
+        pass
     x, y, w, h = cv2.selectROI(title, view, showCrosshair=False, fromCenter=False)
     cv2.destroyWindow(title)
     if w == 0 or h == 0:
@@ -517,14 +578,15 @@ class OnlineReasoner:
                 self.ev_prob[tid] = self._classify(frame, rows[-1]["xyxy"])
             p = self.ev_prob.get(tid, 0.0)
             moving = not R.is_static(rows)
-            frm, to = R.heading_words(rows, None if self.moving else self.north)
-            what = "救護車／緊急車輛" if p >= R.EV_PROB else "緊急車輛（警示燈閃爍）"
-            msg = (f"{what} #{tid} 從{frm}駛來、往{to}行駛，請讓出道路！" if frm and moving
-                   else f"{what} #{tid} 正在附近執勤，請注意讓道！")
+            hd = R.heading(rows, None if self.moving else self.north)
+            frm, to = (hd["from"], hd["to"]) if hd else (None, None)
+            msg = R.ev_message(p >= R.EV_PROB, tid, hd, moving, 2)
             x1, y1, x2, y2 = rows[-1]["xyxy"]
             out.append({"_xy": ((x1 + x2) / 2, (y1 + y2) / 2, y2 - y1), "t": round(now, 3), "f": rows[-1]["f"],
                         "kind": "EMERGENCY_VEHICLE", "level": 2, "ids": [tid], "emergency_prob": round(p, 2),
-                        "flashing": True, "flips_red_blue": [nr, nb], "from": frm, "to": to, "message": msg})
+                        "flashing": True, "flips_red_blue": [nr, nb], "from": frm, "to": to,
+                        **({"from_deg": hd["from_deg"], "to_deg": hd["to_deg"], "ref": hd["ref"]} if hd else {}),
+                        "message": msg})
         return out
 
 
@@ -577,21 +639,14 @@ class Renderer:
         img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         d = ImageDraw.Draw(img, "RGBA")
         for o, occluded in [(d_, False) for d_ in dets] + [(p, True) for p in predicted]:
-            name = "人" if o["cls"] == "person" else R.ZH.get(o["cls"], o["cls"])
+            zh = R.LANG == "zh"
+            name = ("人" if zh else "person") if o["cls"] == "person" else R.cname(o["cls"])
             d.text((o["xyxy"][0], max(0, o["xyxy"][1] - self.h * 0.03)),
-                   f"{name} #{o['id']}" + ("（遮擋）" if occluded else ""), font=self.small,
+                   f"{name} #{o['id']}" + (("（遮擋）" if zh else " (occluded)") if occluded else ""), font=self.small,
                    fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 255))
         d.rectangle([0, 0, d.textbbox((0, 0), hud, font=self.small)[2] + 16, self.h * 0.04], fill=(0, 0, 0, 150))
         d.text((8, 2), hud, font=self.small, fill=(255, 255, 255, 255))
-        y = self.h - 12
-        for e in sorted(alerts, key=lambda e: (-e["level"], -e["detected_at"]))[:2]:
-            bg = (200, 30, 30, 215) if e["level"] == 2 else (230, 140, 20, 215)
-            bbox = d.textbbox((0, 0), e["message"], font=self.font)
-            bh = bbox[3] - bbox[1] + 20
-            y -= bh
-            d.rectangle([0, y, self.w, y + bh], fill=bg)
-            d.text((16, y + 6), e["message"], font=self.font, fill=(255, 255, 255, 255))
-            y -= 6
+        R.draw_banners(d, sorted(alerts, key=lambda e: (-e["level"], -e["detected_at"])), self.font, self.w, self.h)
         return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
 
 
@@ -663,10 +718,23 @@ def main():
                                    "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
                                    "screen:x,y,w,h to analyse part of the screen")
     ap.add_argument("--screen-fps", type=float, default=15.0, help="capture rate for screen sources")
+    ap.add_argument("--screen-trim", choices=["on", "off"], default="on",
+                    help="screen sources: cut away black bars and window edges around the video")
     ap.add_argument("--night", choices=["auto", "on", "off"], default="auto",
                     help="night settings (lower thresholds for cars seen as headlight glare); "
                          "auto = by the clock for live sources")
     ap.add_argument("--night-hours", default="18-6", help="hours counted as night in auto mode")
+    ap.add_argument("--web", action="store_true",
+                    help="serve the console (http://localhost:PORT/) and driver screen (/driver)")
+    ap.add_argument("--web-port", type=int, default=8080)
+    ap.add_argument("--web-lan", action="store_true",
+                    help="also accept other devices on the same network (e.g. a phone for /driver)")
+    ap.add_argument("--web-open", action="store_true",
+                    help="open the console in the default browser once the server is up")
+    ap.add_argument("--web-hold", action="store_true",
+                    help="keep the web pages up after the video ends (stop with Ctrl+C)")
+    ap.add_argument("--lang", choices=["en", "zh"], default="en",
+                    help="language of alerts, video labels and the web pages (en = English, zh = Traditional Chinese)")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
@@ -687,12 +755,15 @@ def main():
     ap.add_argument("--start", type=float, default=0.0, help="files only: start at this second")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
     args = ap.parse_args()
+    R.set_lang(args.lang)
 
+    print(f"[start] loading model {args.model} ...", flush=True)
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
+    print(f"[start] model ready ({device})", flush=True)
     if str(args.source).startswith("screen"):
-        src = ScreenSource(args.source, args.screen_fps, args.duration)
+        src = ScreenSource(args.source, args.screen_fps, args.duration, trim=args.screen_trim == "on")
         if args.show:
             print("[source] keep the result window outside the captured area (or on another monitor), "
                   "otherwise it captures itself", flush=True)
@@ -707,8 +778,27 @@ def main():
           f"model={args.model} imgsz={args.imgsz}", flush=True)
 
     reasoner = OnlineReasoner(W, H, args.camera == "dashcam", args.north_deg)
-    render = args.show or args.save
+    render = args.show or args.save or args.web
     renderer = Renderer(W, H) if render else None
+    hub = None
+    if args.web:
+        from web_server import WebHub, lan_ip
+        host = "0.0.0.0" if args.web_lan else "127.0.0.1"
+        try:
+            hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
+                                               "width": W, "height": H, "camera": args.camera, "lang": args.lang,
+                                               "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+        except OSError as e:
+            raise SystemExit(f"[web] cannot use port {args.web_port} ({e.strerror}). Another analysis may still be "
+                             f"running: close its window, or add --web-port {args.web_port + 1}.")
+        print(f"[web] console  http://localhost:{args.web_port}/", flush=True)
+        print(f"[web] driver   http://localhost:{args.web_port}/driver", flush=True)
+        if args.web_lan and lan_ip():
+            print(f"[web] on other devices: http://{lan_ip()}:{args.web_port}/driver", flush=True)
+        if args.web_open:
+            import webbrowser
+            webbrowser.open(f"http://localhost:{args.web_port}/")
+    kind_totals, last_stats = Counter(), 0.0
     writer, rec_t, out_fps = None, None, src.fps
     if args.save:
         Path(args.save).parent.mkdir(parents=True, exist_ok=True)
@@ -727,6 +817,7 @@ def main():
     on_screen = []
     prev_g, diffs, freeze_run = None, deque(maxlen=30), []
     loop_t, lat = deque(maxlen=30), []
+    seen_t, slow, slow_told = deque(maxlen=30), False, False
     n, n_events, n_frozen, t_start, cur_epoch = 0, 0, 0, time.monotonic(), 0
     hours = parse_hours(args.night_hours)
     night, night_checked, night_applied, day_track = None, -1e9, False, {}
@@ -816,20 +907,46 @@ def main():
                 ev_log.flush()
                 if hook:
                     hook.send(e)
+                if hub:
+                    kind_totals[e["kind"]] += 1
+                    hub.publish_alert(e)
                 on_screen.append(e)
             on_screen = [e for e in on_screen if t - e["detected_at"] <= SHOW_S]
 
             now = time.monotonic()
             loop_t.append(now)
             fps = (len(loop_t) - 1) / (loop_t[-1] - loop_t[0]) if len(loop_t) > 1 else 0.0
+            # frames analysed per second of video: the rules need several looks within half a second
+            seen_t.append(t)
+            span = seen_t[-1] - seen_t[0]
+            if len(seen_t) == seen_t.maxlen and span > 0:
+                slow = (len(seen_t) - 1) / span < MIN_ALERT_FPS
+                if slow and not slow_told:
+                    slow_told = True
+                    print(f"[warn] only {(len(seen_t) - 1) / span:.1f} frames per second are analysed; hard braking and "
+                          f"crashes need {MIN_ALERT_FPS:.0f}+ and will be missed. Use the GPU (setup_gpu.bat), "
+                          f"or a lighter setup: --model yolo11n.pt --imgsz 640", flush=True)
             if render:
-                hud = f"{fps:4.1f} FPS  延遲 {1000 * (now - captured):4.0f} ms  {device}"
+                hud = f"{fps:4.1f} FPS  {'延遲' if R.LANG == 'zh' else 'latency'} {1000 * (now - captured):4.0f} ms  {device}"
                 pred = predicted_boxes(reasoner, {reasoner.alias.get(d_["id"], d_["id"]) for d_ in dets}, t, W, H)
                 shown = dets
                 if night:                              # weak night detections: show once confirmed
                     shown = [d_ for d_ in dets
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
-                view = renderer.draw(frame, shown, pred, on_screen, t, hud + ("  夜間" if night else ""))
+                if night:
+                    hud += "  夜間" if R.LANG == "zh" else "  night"
+                if slow:
+                    hud += "  幀率過低" if R.LANG == "zh" else "  TOO SLOW"
+                view = renderer.draw(frame, shown, pred, on_screen, t, hud)
+                if hub:
+                    hub.publish_frame(view)
+                    if time.monotonic() - last_stats >= 1.0:
+                        last_stats = time.monotonic()
+                        hub.publish_stats({
+                            "t": round(t, 1), "fps": round(fps, 1), "latency_ms": round(1000 * (now - captured)),
+                            "night": bool(night), "slow": bool(slow), "min_fps": MIN_ALERT_FPS, "frames": n, "skipped": src.dropped,
+                            "objects": dict(Counter(d_["cls"] for d_ in shown)),
+                            "alerts_by_kind": dict(kind_totals), "active": [e["kind"] for e in on_screen]})
                 if writer:
                     # skipped frames: repeat this one so the recording plays back in real time
                     copies = 1 if args.every_frame or rec_t is None else max(1, round((t - rec_t) * out_fps))
@@ -870,6 +987,16 @@ def main():
                "night": bool(night), "alerts": n_events, "events_log": str(ev_path)}
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
+    if hub:
+        zh = R.LANG == "zh"
+        hub.close(("分析已結束" if zh else "Analysis finished") if n else ("沒有收到任何畫面" if zh else "No frames received"))
+        if args.web_hold:
+            print("[web] video finished; pages stay up until Ctrl+C", flush=True)
+            try:
+                while True:
+                    time.sleep(1)
+            except KeyboardInterrupt:
+                pass
     if hook:
         time.sleep(1.0)                                   # let queued webhooks go out
 

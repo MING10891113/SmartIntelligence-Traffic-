@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B7A4B">
+<title>Road ahead alerts</title>
+<style>
+:root{
+  --guide:#0B7A4B; --guide-dark:#075c38; --signal:#D7262E; --lane:#F2C230; --ink:#1a1a1a; --paper:#ffffff; --mist:#eef0f2;
+  --font:"Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","PingFang TC","Heiti TC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:var(--guide-dark);color:#fff;display:flex;flex-direction:column;min-height:100vh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:background .3s}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--lane);outline-offset:3px}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:14px}
+.conn{display:flex;align-items:center;gap:6px;opacity:.85}
+.conn i{width:9px;height:9px;border-radius:50%;background:#bbb}
+.conn.on i{background:#5be39a}.conn.off i{background:#ff6b6b}
+.voice{margin-left:auto;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+.voice[aria-pressed="true"]{background:#fff;color:var(--guide-dark);border-color:#fff}
+
+/* calm: a guide sign */
+.calm{flex:1;display:flex;align-items:center;justify-content:center;padding:18px}
+.guide{width:min(560px,100%);background:var(--guide);border:5px solid #fff;outline:6px solid var(--guide);border-radius:14px;padding:34px 26px;text-align:center}
+.guide h1{font-size:clamp(34px,10vw,58px);margin:0;letter-spacing:.08em;font-weight:800}
+.guide p{margin:14px 0 0;font-size:16px;opacity:.9}
+
+/* alert: a warning sign */
+body.alerting{background:var(--mist);color:var(--ink)}
+body.alerting .bar{color:var(--ink)}
+body.alerting .voice{border-color:#9aa0a6;color:var(--ink);background:#fff}
+body.alerting .voice[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.alert{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px 22px 18px;text-align:center}
+body.alerting .alert{display:flex}
+body.alerting .calm{display:none}
+.alert .sign{width:min(62vw,330px)}
+.alert h1{margin:0;font-size:clamp(34px,10vw,60px);font-weight:800;letter-spacing:.04em}
+body.lv2 .alert h1{color:var(--signal)}
+.dirrow{display:flex;align-items:center;gap:14px;font-size:clamp(20px,5.5vw,28px);font-weight:700}
+.dirrow svg{flex:none}
+.alert p{margin:0;max-width:34em;font-size:16px;color:#3b4045}
+.alert .ago{font-size:14px;color:#6b7177}
+@media (prefers-reduced-motion:no-preference){
+  body.lv2 .alert .sign{animation:pulse 1s ease-in-out 3}
+}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+.recent{padding:0 16px 14px;font-size:14px}
+.recent h2{font-size:13px;font-weight:600;margin:0 0 6px;opacity:.8}
+.recent ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.recent li{display:flex;gap:10px;opacity:.85}
+.recent time{font-variant-numeric:tabular-nums;opacity:.8}
+.hint{margin:0 16px 14px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.18);font-size:14px}
+body.alerting .hint{background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="conn" id="conn"><i></i><span id="connTxt" data-i="connecting">Connecting</span></span>
+  <button class="voice" id="voice" aria-pressed="false" data-i="voiceOff">Turn on voice alerts</button>
+</div>
+
+<section class="calm" aria-live="polite">
+  <div class="guide">
+    <h1 data-i="calm">Road ahead clear</h1>
+    <p id="watching" data-i="connectingCam">Connecting to the intersection camera</p>
+  </div>
+</section>
+
+<section class="alert" aria-live="assertive">
+  <div class="sign" id="sign"></div>
+  <h1 id="title"></h1>
+  <div class="dirrow" id="dirrow"></div>
+  <p id="msg"></p>
+  <span class="ago" id="ago"></span>
+</section>
+
+<p class="hint" id="hint" data-i="hint">Turn on voice alerts to hear warnings read out. Alerts arrive only while this screen stays on.</p>
+<section class="recent" data-i-label="recent" aria-label="Recent alerts"><h2 data-i="recent">Recent alerts</h2><ol id="recent"><li data-i="none">None yet</li></ol></section>
+
+<script>
+const STR = {
+  en: {connecting:"Connecting", connected:"Connected", lost:"Connection lost, retrying", voiceOff:"Turn on voice alerts",
+       voiceOn:"Voice alerts on", calm:"Road ahead clear", connectingCam:"Connecting to the intersection camera",
+       hint:"Turn on voice alerts to hear warnings read out. Alerts arrive only while this screen stays on.",
+       recent:"Recent alerts", none:"None yet", watching:"Watching", from:d => `From the ${d}`, issued:t => `Issued ${t}`,
+       fromShort:d => `, from the ${d}`, alert:"Alert", caution:"Caution", voiceReady:"Voice alerts are on.",
+       frameLab:["T","R","B","L"], compassLab:["N","E","S","W"], locale:"en-GB", speech:"en-US",
+       kinds:{
+         EMERGENCY_VEHICLE:{title:"Emergency vehicle approaching", say:a=>`Caution. Emergency vehicle approaching${a.from?" from the "+a.from:""}. Please make way.`},
+         ANIMAL_ON_ROAD:{title:"Animal on the road", say:a=>"Caution. An animal has entered the road ahead. Slow down."},
+         ACCIDENT:{title:"Crash ahead", say:a=>"Caution. Crash at the intersection ahead. Slow down."},
+         MOTO_CRASH:{title:"Motorcycle down ahead", say:a=>"Caution. A motorcycle is down ahead. Slow down and keep your distance."},
+         HARD_DECEL:{title:"Sudden braking ahead", say:a=>"The vehicle ahead braked hard. Keep your distance."},
+         FOREIGN_OBJECT:{title:"Object on the road", say:a=>"Caution. Object on the road ahead."},
+         COLLISION_RISK:{title:"Collision risk", say:a=>"Caution. Too close to the vehicle ahead."},
+         LOSS_OF_CONTROL:{title:"Vehicle out of control", say:a=>"Caution. A vehicle ahead is out of control."}}},
+  zh: {connecting:"連線中", connected:"已連線", lost:"連線中斷，重試中", voiceOff:"開啟語音提醒",
+       voiceOn:"語音提醒已開啟", calm:"前方路況正常", connectingCam:"正在連接路口監視器",
+       hint:"開啟語音提醒後，警示會用語音念出；畫面保持亮著時才收得到提醒。",
+       recent:"最近的警示", none:"目前沒有", watching:"正在監看", from:d => `來自${d}`, issued:t => `${t} 發出`,
+       fromShort:d => `，來自${d}`, alert:"警示", caution:"注意", voiceReady:"語音提醒已開啟",
+       frameLab:["上","右","下","左"], compassLab:["北","東","南","西"], locale:"zh-TW", speech:"zh-TW",
+       kinds:{
+         EMERGENCY_VEHICLE:{title:"緊急車輛接近", say:a=>`注意，緊急車輛${a.from?"從"+a.from:""}接近，請讓出道路。`},
+         ANIMAL_ON_ROAD:{title:"注意動物", say:a=>"注意，前方路口有動物進入車道，請減速。"},
+         ACCIDENT:{title:"前方事故", say:a=>"注意，前方路口發生事故，請減速慢行。"},
+         MOTO_CRASH:{title:"前方機車倒地", say:a=>"注意，前方有機車倒地，請減速並保持距離。"},
+         HARD_DECEL:{title:"前車急煞", say:a=>"前方車輛急煞，請保持距離。"},
+         FOREIGN_OBJECT:{title:"道路掉落物", say:a=>"注意，前方道路有掉落物。"},
+         COLLISION_RISK:{title:"碰撞風險", say:a=>"注意，前車距離過近。"},
+         LOSS_OF_CONTROL:{title:"車輛失控", say:a=>"注意，前方車輛失控。"}}}
+};
+const URL_LANG = new URLSearchParams(location.search).get("lang");
+let LANG = STR[URL_LANG] ? URL_LANG : "en";
+const T = k => STR[LANG][k];
+const ICON_OF = {EMERGENCY_VEHICLE:"ambulance", ANIMAL_ON_ROAD:"animal", ACCIDENT:"crash", MOTO_CRASH:"moto",
+                 HARD_DECEL:"brake", FOREIGN_OBJECT:"object", COLLISION_RISK:"crash", LOSS_OF_CONTROL:"skid"};
+const kindOf = k => T("kinds")[k];
+let connState = ["", "connecting"], watching = null;
+function applyStatic(){
+  document.documentElement.lang = LANG === "zh" ? "zh-Hant-TW" : "en";
+  document.querySelectorAll("[data-i]").forEach(e => e.textContent = T(e.dataset.i));
+  document.querySelectorAll("[data-i-label]").forEach(e => e.setAttribute("aria-label", T(e.dataset.iLabel)));
+  $("voice").textContent = voiceOn ? T("voiceOn") : T("voiceOff");
+  if (watching) $("watching").textContent = `${T("watching")}${LANG === "zh" ? "：" : ": "}${watching}`;
+  $("connTxt").textContent = connState[1] in STR[LANG] ? T(connState[1]) : connState[1];
+}
+const ICONS = {
+  ambulance:'<rect x="27" y="50" width="46" height="20" rx="2"/><rect x="41" y="44" width="12" height="5" rx="1"/><circle cx="36" cy="72" r="5"/><circle cx="63" cy="72" r="5"/><rect x="45" y="53" width="5" height="14" fill="#fff"/><rect x="40.5" y="57.5" width="14" height="5" fill="#fff"/>',
+  animal:'<ellipse cx="47" cy="60" rx="15" ry="7"/><circle cx="64" cy="52" r="6"/><path d="M66 46l4-6 1 7z"/><g stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"><path d="M37 64l-2 11M44 66v9M52 66v9M58 64l2 11M33 57l-6-6"/></g>',
+  crash:'<rect x="24" y="58" width="24" height="12" rx="2" transform="rotate(-18 36 64)"/><rect x="52" y="58" width="24" height="12" rx="2" transform="rotate(18 64 64)"/><path d="M50 38l3 9 8-4-5 8 8 3-9 2 2 8-7-6-7 6 2-8-9-2 8-3-5-8 8 4z"/>',
+  moto:'<circle cx="33" cy="70" r="7"/><circle cx="64" cy="62" r="7"/><path d="M33 70l31-8-6-10-20 6z"/><circle cx="72" cy="74" r="4"/><path d="M60 76h18" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>',
+  brake:'<rect x="44" y="54" width="30" height="16" rx="3"/><circle cx="51" cy="72" r="4"/><circle cx="67" cy="72" r="4"/><g stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"><path d="M24 66h16M28 72h12"/></g>',
+  object:'<rect x="40" y="38" width="20" height="16" rx="2" transform="rotate(14 50 46)"/><path d="M30 74h40" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><path d="M47 60l3 8 3-8z"/><rect x="58" y="64" width="12" height="8" rx="1"/>',
+  skid:'<rect x="38" y="58" width="28" height="14" rx="3" transform="rotate(-24 52 65)"/><path d="M30 50c10-12 30-12 40 0" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><path d="M70 42l2 10-10-2z"/>',
+  alert:'<path d="M46 36h8l-1 26h-6z M50 68a5 5 0 1 1 0 .1z"/>'
+};
+const COMPASS = {"北":0,"東北":45,"東":90,"東南":135,"南":180,"西南":225,"西":270,"西北":315};
+const IMG = {"上方":0,"右上方":45,"右方":90,"右下方":135,"下方":180,"左下方":225,"左方":270,"左上方":315};
+const angleOf = w => !w ? null : w.startsWith("畫面") ? (IMG[w.slice(2)] ?? null) : (COMPASS[w.replace(/方$/,"")] ?? null);
+const toAngle = a => a.to_deg ?? angleOf(a.to);      // older servers sent only Chinese words
+const isFrameRef = a => a.ref ? a.ref === "frame" : !!(a.from && a.from.startsWith("畫面"));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hhmmss = ts => new Date(ts*1000).toLocaleTimeString(T("locale"),{hour12:false});
+
+let voiceOn = false, current = null, clearTimer = null, recent = [], wakeLock = null;
+
+function signSVG(kind){
+  const ic = ICONS[ICON_OF[kind]] || ICONS.alert;
+  return `<svg viewBox="0 0 100 90" width="100%" role="img" aria-label="${esc((kindOf(kind)||{}).title||T("alert"))}"><path d="M50 8 L94 84 H6 Z" fill="#fff" stroke="#D7262E" stroke-width="8" stroke-linejoin="round"/><g fill="#1a1a1a">${ic}</g></svg>`;
+}
+function arrowSVG(a){
+  const ang = toAngle(a);
+  if (ang == null) return "";
+  const lab = isFrameRef(a) ? T("frameLab") : T("compassLab");
+  return `<svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#9aa0a6" stroke-width="3"/>
+    <g fill="#6b7177" font-size="13" text-anchor="middle" font-weight="700"><text x="50" y="16">${lab[0]}</text><text x="89" y="55">${lab[1]}</text><text x="50" y="95">${lab[2]}</text><text x="11" y="55">${lab[3]}</text></g>
+    <g transform="rotate(${ang} 50 50)"><path d="M50 20 L61 42 H54 V76 H46 V42 H39 Z" fill="#D7262E"/></g></svg>`;
+}
+function speak(text){
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = T("speech");
+  const voices = speechSynthesis.getVoices();
+  const v = LANG === "zh"
+    ? voices.find(v => /zh[-_]TW/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang))
+    : voices.find(v => /en[-_](US|GB)/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  u.rate = 1.05;
+  speechSynthesis.speak(u);
+}
+function show(a, live){
+  const k = kindOf(a.kind) || {title:T("caution"), say:()=>a.message};
+  current = a;
+  document.body.classList.add("alerting");
+  document.body.classList.toggle("lv2", a.level===2);
+  document.querySelector('meta[name="theme-color"]').content = "#eef0f2";
+  $("sign").innerHTML = signSVG(a.kind);
+  $("title").textContent = k.title;
+  $("dirrow").innerHTML = a.from ? `${arrowSVG(a)}<span>${esc(T("from")(a.from))}</span>` : "";
+  $("msg").textContent = String(a.message).replace(/\s*#\d+\s*/g, " ").replace(/ ([,.;!])/g, "$1").trim();   // tracker IDs mean nothing to a driver
+  $("ago").textContent = T("issued")(hhmmss(a.wall_time));
+  if (live){
+    speak(k.say(a));
+    if (a.level===2 && navigator.vibrate) navigator.vibrate([300,150,300]);
+  }
+  clearTimeout(clearTimer);
+  clearTimer = setTimeout(calm, (a.level===2 ? 20 : 12) * 1000);
+}
+function calm(){
+  current = null;
+  document.body.classList.remove("alerting","lv2");
+  document.querySelector('meta[name="theme-color"]').content = "#0B7A4B";
+}
+function pushRecent(a){
+  recent.unshift(a); recent = recent.slice(0,3);
+  renderRecent();
+}
+function renderRecent(){
+  if (!recent.length) { $("recent").innerHTML = `<li>${esc(T("none"))}</li>`; return; }
+  $("recent").innerHTML = recent.map(r => `<li><time>${hhmmss(r.wall_time)}</time><span>${esc((kindOf(r.kind)||{title:r.kind}).title)}${r.from?esc(T("fromShort")(r.from)):""}</span></li>`).join("");
+}
+function setConn(state, key){ connState = [state, key]; $("conn").className = "conn " + state;
+  $("connTxt").textContent = key in STR[LANG] ? T(key) : key; }
+
+$("voice").onclick = async e => {
+  voiceOn = !voiceOn;
+  e.currentTarget.setAttribute("aria-pressed", voiceOn);
+  e.currentTarget.textContent = voiceOn ? T("voiceOn") : T("voiceOff");
+  $("hint").style.display = voiceOn ? "none" : "";
+  if (voiceOn){
+    speak(T("voiceReady"));
+    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (_) {}
+  } else { speechSynthesis?.cancel(); wakeLock?.release?.(); wakeLock = null; }
+};
+document.addEventListener("visibilitychange", async () => {
+  if (voiceOn && document.visibilityState === "visible") { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (_) {} }
+});
+
+const es = new EventSource("/events");
+es.addEventListener("hello", ev => {
+  const s = JSON.parse(ev.data);
+  if (!URL_LANG && STR[s.meta.lang]) LANG = s.meta.lang;
+  watching = String(s.meta.source).split(/[\\/]/).pop();
+  recent = []; s.alerts.slice(-3).forEach(pushRecent);
+  applyStatic(); renderRecent();
+  const last = s.alerts[s.alerts.length-1];
+  if (last && Date.now()/1000 - last.wall_time < 15) show(last, false);
+  if (s.meta.ended) setConn("off", s.meta.ended); else setConn("on", "connected");
+});
+es.addEventListener("alert", ev => { const a = JSON.parse(ev.data); pushRecent(a); show(a, true); });
+es.addEventListener("end", ev => setConn("off", JSON.parse(ev.data).message));
+es.onerror = () => setConn("off", "lost");
+es.onopen = () => setConn("on", "connected");
+applyStatic();
+</script>
+</body>
+</html>

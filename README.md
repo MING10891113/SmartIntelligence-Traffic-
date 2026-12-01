@@ -1,6 +1,251 @@
-# Intelligent Traffic Video Analytics（智慧交通影像分析）
+# 智慧交通影像分析
 
-偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加中文警示。
+<details>
+<summary><b>🌐 English version</b> (click to expand)</summary>
+
+> Translation of the Chinese README below. If the two differ, the Chinese text is the current one.
+
+Detects vehicles, pedestrians and animals in intersection video, uses rule-based scene reasoning to recognise accidents, fallen objects, approaching emergency vehicles and similar situations, and overlays alerts on the video (English by default, Chinese with `--lang zh`).
+
+### System design
+
+Two-stage pipeline: the slower AI detection runs once and saves every frame's tracks; all later decisions only read that record, so re-running after a rule change takes just a few minutes.
+
+```mermaid
+flowchart LR
+    V[Video<br/>intersection CCTV / dashcam] --> D["① Detection & tracking<br/>src/detect_track.py<br/>YOLO11 + BoT-SORT"]
+    D --> T[(tracks.jsonl<br/>per-frame tracks)]
+    T --> R["② Reasoning<br/>src/reason.py<br/>track cleanup + event rules"]
+    V --> R
+    R --> A[Alert video<br/>alert text + direction]
+    R --> E[(events.json)]
+    E --> G["③ Scoring<br/>eval/eval_gt.py"]
+    H[Manual labels] --> G
+```
+
+| File | Description |
+|---|---|
+| `scripts/run_pipeline.py` | Runs ① + ② in one step, with parameters chosen by camera type |
+| `src/realtime.py` | Real-time mode: camera / RTSP stream input, frame-by-frame detection + live rules, alerts pushed as they happen |
+| `scripts/alert_receiver.py` | Example server that receives real-time alerts (webhook); the place to forward them to drivers or a control centre |
+| `src/detect_track.py` | YOLO11 + BoT-SORT detection and tracking (vehicles, scooters, pedestrians, cats, dogs, horses, sheep, cows); outputs per-frame position, class and confidence |
+| `src/reason.py` | Track cleanup, scene understanding, event rules and alert overlay (English / Chinese) |
+| `configs/botsort_tuned.yaml` | General setting: lost targets are kept for 5 s |
+| `configs/botsort_lowconf.yaml` | Small-object setting: tracking starts at confidence 0.20 (distant scooters / scooters in shadow) |
+| `models/emergency_cls.pt` | Our own "emergency vehicle vs. normal vehicle" classifier (11 MB) |
+| `scripts/train_emergency_cls.py` | Retrains the classifier above |
+| `eval/eval_gt.py`, `eval/v3_gt.json` | Recall and false alarms against manual labels |
+| `eval/results/` | Event output of each test (events.json) and test ground truth |
+| `docs/presentation/` | Proposal slides PDF and speaker notes for slides 4–6 |
+| `docs/images/` | Result screenshots |
+
+#### Event types
+
+| Event | Camera | How it is decided |
+|---|---|---|
+| HARD_DECEL hard braking | Fixed | Speed drops below 30% of its peak within 0.6 s and stays there for 1.5 s |
+| ACCIDENT accident | Fixed | Touches another vehicle while braking hard, or is briefly hidden while braking hard (impact, dust) |
+| MOTO_CRASH scooter crash | Fixed | Rider stops abruptly, or the box shape changes suddenly (falling over) while slowing down and not occluded |
+| FOREIGN_OBJECT fallen object | Fixed | Fast / slow dual background finds a new object that stays; once it lands and stops it stays boxed for at least 3 s |
+| ANIMAL_ON_ROAD animal on road | Both | Cat, dog, horse, sheep or cow detected; raised to "danger" when a vehicle nearby is approaching |
+| EMERGENCY_VEHICLE emergency vehicle | Both | Red / blue roof lights flashing (at least 4 clear on→off changes within 2 s); the classifier labels "ambulance / emergency vehicle"; can report direction (e.g. "coming from the northeast") |
+| COLLISION_RISK collision risk | Dashcam | Time to collision (TTC) estimated from how fast the box grows, below 1.2 s |
+| LOSS_OF_CONTROL loss of control | Dashcam | The aspect ratio of the car ahead jumps within 0.6 s (the body suddenly turns sideways) |
+
+### Usage
+
+```bash
+pip install -r requirements.txt
+
+# One step (output goes to outputs/<video name>/)
+python scripts/run_pipeline.py data/intersection.mp4                  # fixed intersection camera
+python scripts/run_pipeline.py data/dashcam.mp4 --camera dashcam      # dashcam
+python scripts/run_pipeline.py data/intersection.mp4 --skip-detect    # rules changed only: reuse the last tracks
+python scripts/run_pipeline.py data/intersection.mp4 --max-frames 300 # quick test on the first 300 frames
+```
+
+Step by step:
+
+```bash
+# ① Detection & tracking (fixed intersection camera, small-object setting)
+python src/detect_track.py --source data/intersection.mp4 --stride 2 --imgsz 1280 --conf 0.12 \
+       --tracker configs/botsort_lowconf.yaml --out outputs/intersection_annotated.mp4
+
+# ② Reasoning and alerts
+python src/reason.py --video data/intersection.mp4 --tracks outputs/intersection_annotated.tracks.jsonl \
+       --stride 2 --north-deg 0
+
+# Dashcam video: add --moving-camera to both steps
+# ③ Score against manual labels
+python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.json
+```
+
+`reason.py` options:
+- `--north-deg`: angle of "north" in the image (0 = straight up, clockwise). When set, emergency-vehicle directions use north/south/east/west; otherwise descriptions like "upper left of the frame".
+- `--ev-appearance-alerts`: raise emergency-vehicle alerts from appearance alone (no flashing lights). Off by default; see the limitations below.
+- `--no-foreign`: skip fallen-object detection (faster).
+
+> Videos are not kept in Git; they are stored in the cloud (this repository's GitHub Release `data-videos`), listed in `eval/annotations/videos.csv`. YOLO pretrained weights download automatically on the first run.
+>
+> | Task | Command (on Windows you can double-click the files in `scripts/windows/`) |
+> |---|---|
+> | Download all videos to `data/` | `python scripts/videos.py pull` (`videos_pull.bat`) |
+> | Upload and register a new video | `python scripts/videos.py push video.mp4 --id v010 --source-url <source URL>` (drag the video onto `videos_push.bat`) |
+> | See which videos are downloaded / uploaded | `python scripts/videos.py status` |
+>
+> It uses the GitHub account `git push` is already signed in with, nothing else to set up; it only downloads files that are missing or changed, and checks them with SHA-256. Commit `videos.csv` after uploading.
+
+### Real-time mode
+
+```mermaid
+flowchart LR
+    S[Camera / RTSP stream] --> F["Reader thread<br/>keeps only the newest frame"]
+    F --> Y["YOLO11 + BoT-SORT<br/>every frame, GPU used automatically"]
+    Y --> O["Live reasoning<br/>rules on the last 8 s of tracks every 0.5 s"]
+    O --> A[On-screen alerts]
+    O --> J[(events.jsonl)]
+    O --> W[Webhook push]
+```
+
+```bash
+python src/realtime.py rtsp://user:password@192.168.1.10:554/stream1 --show --north-deg 0
+python src/realtime.py 0 --show                                  # USB camera
+python src/realtime.py data/intersection.mp4 --show              # video file, played at camera speed (simulated live)
+python src/realtime.py ... --save outputs/live.mp4               # record the view
+python src/realtime.py ... --webhook http://127.0.0.1:8000/alert # POST every alert as JSON
+python scripts/alert_receiver.py --port 8000                     # example receiver
+```
+
+- **Does not slow down over time**: when detection can't keep up with the camera, old frames are skipped and only the newest is processed, so latency stays constant.
+- **Rules available live**: hard braking, accident, scooter fall, animal on road, emergency vehicle (with direction); collision risk and loss of control for dashcams. Each alert includes its "detection delay": braking-type alerts watch for 1.5 s to confirm the vehicle really stopped, about 1.7 s delay; animals and emergency vehicles are almost immediate.
+- **Stream problems**:
+  - Automatic reconnect after a disconnect (retries after 1, 2, 4… up to 10 s).
+  - While the picture is frozen (network lag, identical frames) no hard braking is judged, so every car doesn't "stop suddenly" at once and cause false alarms.
+  - Tracking is reset on a camera change or reconnect.
+- **Occlusion fill-in**: when a vehicle is hidden behind a lamp post, its position is predicted from its speed and drawn as a dashed box (up to 1 s).
+- **Not real-time yet**: fallen-object detection (needs the whole video to build the background and intersection structure) still runs offline only.
+
+#### Using a GPU
+1. Go to [pytorch.org](https://pytorch.org/get-started/locally/), choose the CUDA version for your graphics card, and install the GPU build of PyTorch.
+2. No extra option needed: `--device auto` uses the GPU and turns on FP16.
+3. For more speed, convert to TensorRT: `yolo export model=yolo11s.pt format=engine half=True`, then use `--model yolo11s.engine`.
+
+Model choice: `yolo11n` on CPU; on GPU `yolo11s` / `yolo11m` with `--imgsz 960` or `1280` to catch distant scooters.
+
+#### Windows laptop quick start (`scripts/windows/`, double-click or run from Command Prompt)
+1. `setup_gpu.bat`: installs the packages and PyTorch for CUDA 12.6 (NVIDIA driver 560 or newer); it should end with `CUDA OK: True`.
+2. `benchmark.bat "video path.mp4"`: measures the speed of each model and resolution on this computer and suggests a setting (target: 10+ frames per second).
+3. `run_realtime.bat`: opens the live window, press `q` to quit; recordings and alert logs are saved in `outputs\realtime\`.
+   - `run_realtime.bat`: the laptop's built-in camera
+   - `run_realtime.bat "video path.mp4"`: a video file, played at camera speed
+   - `run_realtime.bat rtsp://user:password@IP:554/stream1`: a network camera
+   - The 2nd and 3rd arguments set the model and resolution, e.g. `run_realtime.bat "video.mp4" yolo11m.pt 960`
+   - A phone can also act as a network camera: install a camera app that offers an RTSP stream and use the address it shows
+4. `run_web.bat`: same, but with the web interface (console + phone driver screen); by default you draw a box around a video on screen. See "Web interface" below.
+
+#### Screen capture (`screen:select`)
+Anything playing on screen can be analysed: a camera on a web page, a YouTube live stream, a video call.
+```
+scripts\windows\run_realtime.bat screen:select
+```
+1. The program first takes a screenshot; drag a box around the video and press Enter to confirm (C to cancel).
+2. The terminal prints the area, e.g. `screen:100,150,960,540`; use that string next time instead of drawing again.
+3. Keep the result window **outside** the selected area, or on a second screen, or it will capture itself.
+
+Other forms: `screen` (whole main screen), `screen:2` (second screen); `--screen-fps` sets captures per second, default 15. Black bars and window edges around the video are cut away automatically, so the box can be loose; `--screen-trim off` keeps the whole box.
+
+#### Night mode (`--night auto|on|off`)
+Night cameras raise their gain automatically, so the picture is not darker, but vehicles become just headlight blobs with detection confidence mostly 0.08–0.2; the day setting (tracking starts at confidence 0.25) loses them completely.
+- `auto` (default): live sources (camera, stream, screen capture) switch it on between 18:00 and 06:00 by the computer's clock; video files keep the day setting. Change the hours with `--night-hours 18-6`.
+- Night setting: detection confidence 0.08, resolution at least 960, tracking threshold 0.10 (`configs/botsort_night.yaml`); an object is boxed only after 3 sightings, to avoid flickering false boxes; short disappearances caused by headlight glare are not treated as impact occlusion.
+- Measured (night recording at Minquan E. Rd. / Dunhua N. Rd., Taipei, yolo11s): stable tracked objects went from 8 to 11. Resolution and thresholds only help when changed together; changing just one makes almost no difference.
+- Limits: scooters with high beams and distant views are still often missed; the real fix is fine-tuning the model on night intersection images, or a better source picture (enlarge the player, pick the highest quality, connect to the original stream).
+
+#### Taipei City traffic cameras (`taipei:<camera id>`)
+```
+scripts\windows\run_realtime.bat taipei:138
+python src/realtime.py taipei:138 --show
+```
+- The camera id is the `id` at the end of the Taipei City Traffic Engineering Office live-video address, e.g. `https://hls.bote.gov.taipei/live/index.html?id=138` (`BOT138` on tw.live is the same camera).
+- The program follows the web player's steps: it asks the server to start transcoding and reads once the stream is ready: HLS, 720×480, about 1 s per segment.
+- **At most 150 s per run**, matching the web page's own "150 s per view" limit; run it again to keep watching.
+- Long-term or value-added use of Taipei's live video requires an access licence from the Taipei City Traffic Engineering Office. For class demos and short tests, stay within the limits above.
+- Camera orientation differs by location; to say directions like "coming from the northeast", work out north from the picture and add `--north-deg`.
+- HLS delivers about 1 s of video at a time; the program feeds it into the analysis evenly by video timestamp, so the view runs about 1.5 s behind the web page.
+
+#### Web interface: console + driver screen (`--web`)
+```
+scripts\windows\run_web.bat                 (draw a box around a video on screen; the console opens in the browser)
+python src/realtime.py taipei:138 --web --web-open
+python src/realtime.py video.mp4 --web --web-lan --web-hold
+```
+| Console `http://localhost:8080/` | Driver screen `/driver` |
+|---|---|
+| ![Console](docs/images/web_console.jpg) | ![Driver screen](docs/images/web_driver.jpg) |
+
+- **Console** (for a traffic control centre): live analysis view, a ticker styled like a roadside message sign (CMS), event log (filter by type), road users of each type in view, events so far, and the direction of the latest emergency vehicle. An alert sound can be turned on.
+- **Driver screen** (for a phone): normally a green "Road ahead clear"; on an alert it switches to a triangle warning sign, a direction compass and a description; danger alerts stay 20 s, caution alerts 12 s. After tapping "Turn on voice alerts" it reads alerts aloud (English; Mandarin with `--lang zh`), vibrates for danger alerts, and keeps the screen on.
+- **Phone connection**: add `--web-lan`; the terminal prints `http://<laptop IP>:8080/driver`, which a phone on the same Wi-Fi can open. The first time, Windows asks about the firewall; allow "private networks".
+- No extra packages needed (Python standard-library HTTP server; MJPEG for the video, Server-Sent Events for events). Pages reconnect by themselves after a disconnect.
+- `--web-hold`: keeps the web pages open after the video ends, handy for demos; quit with Ctrl+C. `--web-port` changes the port.
+- **Language**: alert text, video labels and both web pages are in English by default. `--lang zh` switches all of them to Chinese; to see only the pages in Chinese, add `?lang=zh` to the address (the alert text still follows `--lang`). The offline `src/reason.py` and `scripts/run_pipeline.py` take the same `--lang`.
+- When capturing the screen, keep the browser **off the selected video** (e.g. split the screen with Win+← / Win+→), or the console will analyse its own picture.
+- Limits: a phone browser in the background or with the screen off gets no alerts; voice needs a voice for that language (English or Chinese) on the phone.
+
+#### Test results (CPU, 2 cores)
+
+| Test | Result |
+|---|---|
+| Speed: yolo11n / yolo11s, 640 | 10.4 / 5.9 frames per second; median latency 97 / 175 ms |
+| Normal traffic (own intersection recording, 48–72 s) | 0 false alarms; vehicle with flashing lights detected, direction correct |
+| Crash compilation 4–18 s (car hits tree) | Tree crash detected (1.7 s delay) |
+| 8 animal photos | 6 raised alerts, all classes correct |
+| Network stream cut for 7 s | Reconnected automatically, the same ambulance was not alerted twice, webhook received normally |
+
+GPU speed has not been measured yet (this development machine has no GPU). Run it on a computer with a graphics card; the `fps` and `latency_ms` printed at the end are the measured values.
+
+### Screenshots
+
+| Accident (car hits tree) + debris | Cargo falling off a truck |
+|---|---|
+| ![Accident](docs/images/accident_tree.jpg) | ![Fallen object](docs/images/fallen_cargo.jpg) |
+| **Emergency vehicle (flashing lights) + occlusion fill-in (dashed)** | **Animal on road** |
+| ![Emergency vehicle](docs/images/emergency_occlusion.jpg) | ![Animal](docs/images/animal.jpg) |
+
+> The emergency-vehicle picture is a test clip of our own intersection video with synthetic flashing lights; the animal picture is a public COCO photo.
+
+### Current progress
+
+- **Done**
+  - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
+  - **Detection & tracking**: YOLO11 with BoT-SORT boxes cars, trucks, buses, scooters, pedestrians and animals and keeps the same ID on each; vehicles hidden behind lamp posts keep a dashed box.
+  - **Reasoning (first version)**: track rules detect hard braking, accidents, scooter falls and fallen objects on the road.
+  - **Alerts (first version)**: text overlaid on the video (English by default, Chinese with `--lang zh`), in two levels (Caution / Danger), with direction.
+  - **Results**:
+    - Crash compilation (6 labelled events): 2 detected (tree crash, truck cargo spill); false alarms inside labelled windows reduced from 2 to 0.
+    - Normal-traffic video: false alarms reduced from 38 to 3 (the "hard braking" alarms caused by the video itself freezing are now filtered out).
+- **In progress**
+  - **Live streams / real-time**: `src/realtime.py` takes cameras and RTSP streams, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames per second and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
+  - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation set (329 images) 84% recall, 1.7% false positives. Flashing lights tested on synthetic footage only (detection and direction correct; a steady red light control was not flagged).
+  - **Animals**: recognises dogs, cats, cows and more; 6 of 8 public photos raised alerts, one cat was labelled as a dog. Still needs real road footage.
+  - **Web interface**: the console and the driver screen (phone) connect to the live analysis; the driver screen reads alerts aloud (English or Mandarin) and vibrates. Not yet run continuously at a real intersection.
+- **Planned**
+  - Pushing alerts to drivers: the driver screen has to stay open in the browser; background push (app or Web Push) and a physical roadside sign are not connected yet.
+
+### Known limitations
+- The detector is a COCO-pretrained model; it handles fallen riders and distant scooters in rain or at night poorly and needs fine-tuning on our own videos.
+- The emergency-vehicle classifier was trained mostly on European/American and Indian vehicles; at Taiwanese intersections it mistakes buses and trucks with painted ads for emergency vehicles, so by default alerts are raised only for flashing lights. The classifier also cannot tell ambulances, fire engines and police cars apart.
+- Animal alerts do not yet tell the road from the sidewalk.
+- Rule thresholds were tuned on a few videos and may overfit; more labelled data is needed to validate them.
+- Real-time mode:
+  - Fallen-object detection and learning the intersection structure (lamp posts, signal arms) run offline only; in real-time mode, vehicle boxes cut by lamp posts are more likely to be misjudged as hard braking.
+  - Braking-type alerts need 1.5 s of confirmation, about 1.7 s delay.
+  - Below 3 frames per second, flashing lights may be missed.
+- The frozen-picture filter also treats freeze-frames and slow motion in edited videos as lag, so no hard-braking alerts are raised during them; live cameras are not affected.
+
+</details>
+
+偵測路口影片中的車輛、行人與動物，用規則式情境推理判斷事故、掉落物、緊急車輛接近等狀況，並在影片上疊加警示（預設英文，`--lang zh` 改為中文）。
 
 ## 系統設計
 
@@ -12,7 +257,7 @@ flowchart LR
     D --> T[(tracks.jsonl<br/>每幀軌跡)]
     T --> R["② 推理<br/>src/reason.py<br/>軌跡整理＋事件規則"]
     V --> R
-    R --> A[警示影片<br/>中文文字＋方位]
+    R --> A[警示影片<br/>文字警示＋方位]
     R --> E[(events.json)]
     E --> G["③ 評分<br/>eval/eval_gt.py"]
     H[人工標註] --> G
@@ -24,7 +269,7 @@ flowchart LR
 | `src/realtime.py` | 即時模式：攝影機／RTSP 串流輸入，逐幀偵測＋即時規則，警示即時推送 |
 | `scripts/alert_receiver.py` | 接收即時警示（webhook）的範例伺服器，之後可在這裡轉發給駕駛或控制中心 |
 | `src/detect_track.py` | YOLO11 + BoT-SORT 偵測與追蹤（車輛、機車、行人、貓狗馬羊牛），輸出每幀位置、類別、信心值 |
-| `src/reason.py` | 軌跡整理、場景理解、事件規則與中文警示疊加 |
+| `src/reason.py` | 軌跡整理、場景理解、事件規則與警示疊加（英文／中文） |
 | `configs/botsort_tuned.yaml` | 一般設定：遺失目標保留 5 秒 |
 | `configs/botsort_lowconf.yaml` | 小目標設定：信心值 0.20 就開始追蹤（遠處／陰影下的機車） |
 | `models/emergency_cls.pt` | 自行訓練的「緊急車輛 vs 一般車」分類器（11 MB） |
@@ -80,9 +325,17 @@ python eval/eval_gt.py --gt eval/v3_gt.json --events outputs/xxx_alerts.events.j
 - `--ev-appearance-alerts`：只看外觀（沒有閃爍燈）也發緊急車輛警示。預設關閉，原因見下方限制。
 - `--no-foreign`：略過掉落物偵測（較快）。
 
-> 影片預設不納入版控（見 `.gitignore`），請放在 `data/`；唯一例外是 `data/Thrid-Person View/` 內的 `.mp4`（第三人稱視角影片），已納入版控。YOLO 預訓練權重第一次執行時會自動下載。
+> 影片不放進 Git，統一存在雲端（本倉庫的 GitHub Release `data-videos`），清單在 `eval/annotations/videos.csv`。YOLO 預訓練權重第一次執行時會自動下載。
+>
+> | 要做的事 | 指令（Windows 可直接雙擊 `scripts/windows/` 裡的檔案） |
+> |---|---|
+> | 下載所有影片到 `data/` | `python scripts/videos.py pull`（`videos_pull.bat`） |
+> | 上傳新影片並登記 | `python scripts/videos.py push 影片.mp4 --id v010 --source-url <來源網址>`（把影片拖到 `videos_push.bat` 上） |
+> | 看哪些影片已下載／已上傳 | `python scripts/videos.py status` |
+>
+> 用的是 `git push` 已經登入的 GitHub 帳號，不用另外設定；只會下載缺少或內容有變的檔案，並用 SHA-256 檢查是否完整。上傳後記得提交 `videos.csv`。
 
-## 即時模式 Real-time
+## 即時模式
 
 ```mermaid
 flowchart LR
@@ -128,6 +381,7 @@ python scripts/alert_receiver.py --port 8000                     # 接收端範�
    - `run_realtime.bat rtsp://帳號:密碼@IP:554/stream1`：網路攝影機
    - 第 2、3 個參數可指定模型與解析度，例如 `run_realtime.bat "影片.mp4" yolo11m.pt 960`
    - 手機也能當網路攝影機：安裝提供 RTSP 串流的攝影機 App，把它顯示的網址填進去即可
+4. `run_web.bat`：同上，但改用網頁介面（監看台＋手機駕駛端），預設框選螢幕上的影片；說明見下方「網頁介面」。
 
 ### 擷取螢幕畫面（`screen:select`）
 任何正在螢幕上播放的影像都能分析：網頁上的監視器、YouTube 直播、視訊會議畫面。
@@ -138,7 +392,7 @@ scripts\windows\run_realtime.bat screen:select
 2. 終端機會印出這個範圍，例如 `screen:100,150,960,540`；下次直接用這串就不必再框。
 3. 分析結果視窗要放在框選範圍**外面**，或放到第二個螢幕，否則會把自己的畫面也拍進去。
 
-其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。
+其他寫法：`screen`（整個主螢幕）、`screen:2`（第 2 個螢幕）；`--screen-fps` 設定每秒擷取張數，預設 15。影片周圍的黑邊和視窗邊框會自動裁掉，框選時框大一點也沒關係；加 `--screen-trim off` 則保留整個框。
 
 ### 夜間模式（`--night auto|on|off`）
 夜間監視器會自動拉高增益，畫面並不比較暗，但車輛只剩車頭燈光團，偵測信心多半只有 0.08–0.2，日間設定（信心 0.25 才開始追蹤）會完全追不到。
@@ -158,6 +412,25 @@ python src/realtime.py taipei:138 --show
 - 臺北市的即時影像若要長期或加值使用，需向臺北市交通管制工程處申請介接授權。課堂展示、短時間測試請在上述限制內使用。
 - 鏡頭方位因點而異，要說出「從東北方來」這類方向時，請依畫面判斷北方，加上 `--north-deg`。
 - HLS 一次送來約 1 秒的畫面，程式會依影片時間戳平均送進分析，因此畫面會比網頁晚約 1.5 秒。
+
+### 網頁介面：監看台＋駕駛端（`--web`）
+```
+scripts\windows\run_web.bat                 （框選螢幕上的影片，瀏覽器自動開啟監看台）
+python src/realtime.py taipei:138 --web --web-open
+python src/realtime.py 影片.mp4 --web --web-lan --web-hold
+```
+| 監看台 `http://localhost:8080/` | 駕駛端 `/driver` |
+|---|---|
+| ![監看台](docs/images/web_console.jpg) | ![駕駛端](docs/images/web_driver.jpg) |
+
+- **監看台**（給交控中心）：即時分析畫面、仿路側資訊看板（CMS）的跑馬燈、事件紀錄（可依類型篩選）、畫面中各類用路人數、本次累計事件、最近一次緊急車輛的來向。可開「提示音」。
+- **駕駛端**（給手機）：平常顯示綠色「Road ahead clear」（中文模式為「前方路況正常」）；有警示時換成三角警告標誌、來向羅盤與說明，危險級警示停留 20 秒、注意級 12 秒。按「Turn on voice alerts」後念出警示（英文；`--lang zh` 時為中文），危險級會震動，並保持螢幕常亮。
+- **手機連線**：加上 `--web-lan`，終端機會印出 `http://<筆電 IP>:8080/driver`，手機和筆電連同一個 Wi-Fi 即可開啟。Windows 第一次會跳出防火牆詢問，請允許「私人網路」。
+- 不需安裝其他套件（Python 標準函式庫 HTTP 伺服器；畫面用 MJPEG、事件用 Server-Sent Events）。斷線時頁面會自動重連。
+- `--web-hold`：影片結束後網頁不關，方便展示；按 Ctrl+C 結束。`--web-port` 可換埠號。
+- **語言**：警示文字、影片上的標籤和兩個網頁預設為英文。加 `--lang zh` 全部改成中文；只想看中文網頁時，網址後加 `?lang=zh`（警示內容仍依 `--lang`）。離線的 `src/reason.py` 也有同樣的 `--lang`。
+- 螢幕擷取時請讓瀏覽器**不要蓋住被框選的影片**（例如 Win+← / Win+→ 左右分割），否則會分析到監看台自己的畫面。
+- 限制：手機瀏覽器在背景或螢幕關閉時收不到警示；語音需手機有對應語言的語音（英文或中文）。
 
 ### 測試結果（CPU，2 核心）
 
@@ -181,14 +454,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 
 > 緊急車輛畫面為自錄路口影片加上合成閃爍燈的測試片段；動物畫面為 COCO 公開照片。
 
-## 目前進度 Current Progress
+## 目前進度
 
-**中文**
 - **已完成**
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
   - **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
   - **推理（第一版）**：依軌跡判斷急煞、事故、機車倒地、路面掉落物。
-  - **警示（第一版）**：中文文字疊加在影片上，分「注意」與「危險」兩級，並標示方位。
+  - **警示（第一版）**：文字疊加在影片上（英文或中文），分「注意」與「危險」兩級，並標示方位。
   - **測試結果**：
     - 事故合輯（人工標註 6 起）：抓到 2 起（撞樹、卡車掉落物），標註區間內的誤報由 2 降到 0。
     - 正常車流影片：誤報由 38 降到 3（影片本身卡頓造成的「急煞」誤報已排除）。
@@ -196,26 +468,9 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
   - **即時串流／即時運行**：`src/realtime.py` 已可接攝影機與 RTSP 串流，逐幀偵測並即時發出警示（含 webhook 推送）；在 CPU 上每秒 6–10 幀、延遲約 0.1–0.2 秒。GPU 版程式已完成但尚未在顯示卡上實測；掉落物偵測尚未即時化。
   - **救護車／緊急車輛**：偵測車頂紅藍燈閃爍並回報來向；分類器驗證集（329 張）召回 84%、誤判 1.7%。閃爍燈只用合成畫面測過（偵測與方向正確，穩定紅燈對照組無誤判）。
   - **動物**：可辨識狗、貓、牛等；公開照片 8 張中 6 張觸發警示，1 隻貓被判成狗。尚需真實道路影片驗證。
+  - **網頁介面**：監看台與駕駛端（手機）已可接即時分析，駕駛端會念出警示（英文或中文）並震動；尚未在實際路口連續運行測試。
 - **規劃中**
-  - 語音警示。
-  - 推播給駕駛：目前已能把警示以 webhook 送出，接收端尚未串接 App 或路側看板。
-
-**English**
-- **Done**
-  - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
-  - **Detection & Tracking**: YOLO11 with BoT-SORT tracks cars, trucks, buses, scooters, pedestrians and animals with persistent IDs; vehicles hidden behind poles keep a dashed, interpolated box.
-  - **Reasoning (first version)**: Trajectory rules detect hard braking, collisions, scooter crashes and fallen objects.
-  - **Alerts (first version)**: Text overlays in two levels (Caution / Danger) with direction.
-  - **Results**:
-    - Crash compilation (6 labelled events): 2 detected (tree collision, truck cargo spill); false alarms in labelled windows reduced from 2 to 0.
-    - Normal-traffic video: false alarms reduced from 38 to 3 (a "hard braking" alarm caused by the video freezing is now filtered out).
-- **In progress**
-  - **Live streams / real-time**: `src/realtime.py` reads a camera or RTSP stream, detects frame by frame and raises alerts as they happen (with webhook push); 6–10 frames/s and about 0.1–0.2 s latency on CPU. The GPU path is written but not yet measured on a graphics card; fallen-object detection is not real-time yet.
-  - **Ambulance / emergency vehicles**: detects flashing red/blue roof lights and reports the direction; classifier validation (329 images) 84% recall, 1.7% false alarms. Flashing lights tested on synthetic footage only (correct detection and direction; a steady red light was ignored).
-  - **Animals**: recognizes dogs, cats, cows and more; 6 of 8 public photos alerted, one cat was labelled as a dog. Real road footage still needed.
-- **Planned**
-  - Voice alerts.
-  - Pushing alerts to drivers: alerts are already sent out by webhook; no app or roadside sign receives them yet.
+  - 推播給駕駛：目前駕駛端需開著網頁；背景推播（App 或 Web Push）與實體路側看板尚未串接。
 
 ## 已知限制
 - 偵測器為 COCO 預訓練模型，對倒地騎士、雨天或夜間的遠處機車辨識不佳，需用自有影片微調。
@@ -231,13 +486,34 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-01 09:46:57 +08:00。
+最近上傳者：AkmalAgzamov1；時間：2026-12-01 14:03:46 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
-| 2026-12-01 09:46:57 +08:00 | xym0116 | [新增 Data_2、Data_7 標註初稿（依每秒截圖整理，待人工核對）](docs/team-activity/pushes/46556050284.md) |
+| 2026-12-01 14:03:46 +08:00 | AkmalAgzamov1 | [幀率太低時警告：急煞與事故規則需要每秒 8 張以上；docs: record team upload 46583878577；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留；docs: record team upload 46587482987；Merge pull request #7 from MING10891113/ming/low-fps-warning](docs/team-activity/pushes/46587556308.md) |
+| 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留](docs/team-activity/pushes/46587482987.md) |
+| 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox](docs/team-activity/pushes/46585305953.md) |
+| 2026-12-01 13:33:57 +08:00 | MING10891113 | [幀率太低時警告：急煞與事故規則需要每秒 8 張以上](docs/team-activity/pushes/46583878577.md) |
+| 2026-12-01 13:13:40 +08:00 | MING10891113 | [螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框](docs/team-activity/pushes/46581394059.md) |
+| 2026-12-01 13:06:14 +08:00 | ccalice07 | [新增動物測試影片 v010、v011](docs/team-activity/pushes/46580512634.md) |
+| 2026-12-01 11:55:29 +08:00 | ccalice07 | [videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證](docs/team-activity/pushes/46572025115.md) |
+| 2026-12-01 11:52:23 +08:00 | ccalice07 | [videos.py：Windows 上自動信任系統與 Git 內附的憑證，修正 MSYS2 等 Python 出現 CERTIFICATE_VERIFY_FAILED](docs/team-activity/pushes/46571660175.md) |
+| 2026-12-01 11:49:27 +08:00 | AkmalAgzamov1 | [docs: show the English README on the main page as a collapsible section；docs: record team upload 46571018661；Merge pull request #4 from MING10891113/akmal/readme-english-section](docs/team-activity/pushes/46571307005.md) |
+| 2026-12-01 11:46:59 +08:00 | AkmalAgzamov1 | [docs: show the English README on the main page as a collapsible section](docs/team-activity/pushes/46571018661.md) |
+| 2026-12-01 11:45:28 +08:00 | MING10891113 | [README: driver screen speaks English or Chinese](docs/team-activity/pushes/46570836828.md) |
+| 2026-12-01 11:45:18 +08:00 | MING10891113 | [English alerts and web pages by default (--lang en&#124;zh)；Merge main (README split into Chinese and English) and carry the language notes into README.en.md](docs/team-activity/pushes/46570816186.md) |
+| 2026-12-01 11:42:23 +08:00 | AkmalAgzamov1 | [docs: README in Chinese only, add English README with language buttons；docs: record team upload 46570370643；Merge pull request #2 from MING10891113/akmal/readme-zh-en](docs/team-activity/pushes/46570463887.md) |
+| 2026-12-01 11:41:35 +08:00 | AkmalAgzamov1 | [docs: README in Chinese only, add English README with language buttons](docs/team-activity/pushes/46570370643.md) |
+| 2026-12-01 11:36:35 +08:00 | ccalice07 | [動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖](docs/team-activity/pushes/46569772634.md) |
+| 2026-12-01 11:28:32 +08:00 | AkmalAgzamov1 | [docs: add weekly checklist and final date (Dec 22) to plan；docs: record team upload 46568071449；Merge pull request #1 from MING10891113/akmal/weekly-checklist](docs/team-activity/pushes/46568781407.md) |
+| 2026-12-01 11:22:44 +08:00 | AkmalAgzamov1 | [docs: add weekly checklist and final date (Dec 22) to plan](docs/team-activity/pushes/46568071449.md) |
+| 2026-12-01 11:09:59 +08:00 | MING10891113 | [Console: stop the video overlapping other panels on narrow or short windows；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-](docs/team-activity/pushes/46566495471.md) |
+| 2026-12-01 11:00:25 +08:00 | MING10891113 | [Use mss.MSS when available (mss.mss is deprecated in newer mss)；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-](docs/team-activity/pushes/46565313143.md) |
+| 2026-12-01 10:58:14 +08:00 | MING10891113 | [Show progress while starting, and a countdown before screen selection](docs/team-activity/pushes/46565045274.md) |
+| 2026-12-01 10:30:54 +08:00 | MING10891113 | [docs: add group project document from Google Docs；docs: record team upload 45140720873；Add video annotation format, templates and helper scripts；docs: record team upload 45341181645；Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py](docs/team-activity/pushes/46561652925.md) |
+| 2026-12-01 09:08:25 +08:00 | MING10891113 | [Add web console and driver screen for live analysis](docs/team-activity/pushes/46550918341.md) |
 | 2026-12-01 00:07:45 +08:00 | MING10891113 | [即時模式新增夜間模式：依時間自動啟用，降低偵測與追蹤門檻並提高解析度](docs/team-activity/pushes/46458258104.md) |
 | 2026-11-30 23:46:02 +08:00 | MING10891113 | [即時視窗可用 q/Q/Esc 或關閉按鈕結束（避免中文輸入法、大寫鎖定時按 q 無效）](docs/team-activity/pushes/46454092349.md) |
 | 2026-11-30 23:25:04 +08:00 | MING10891113 | [即時模式新增螢幕擷取來源（screen:select / screen:x,y,w,h）](docs/team-activity/pushes/46450068498.md) |
@@ -246,6 +522,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-11-30 21:23:09 +08:00 | ccalice07 | [docs: add plan.md with roles, structure cleanup and timeline (draft)](docs/team-activity/pushes/46427852695.md) |
 | 2026-11-25 09:57:09 +08:00 | MING10891113 | [新增第三人稱視角影片 Data_2、Data_7，.gitignore 開放該資料夾 mp4](docs/team-activity/pushes/45529447594.md) |
 | 2026-11-24 14:51:47 +08:00 | MING10891113 | [新增即時串流模式（src/realtime.py），支援 GPU、斷線重連與 webhook 推送](docs/team-activity/pushes/45343609837.md) |
-| 2026-11-24 12:55:03 +08:00 | MING10891113 | [新增一鍵執行腳本、成果截圖與簡報講稿，README 進度依簡報分類](docs/team-activity/pushes/45329662014.md) |
-| 2026-11-17 14:40:45 +08:00 | ccalice07 | [ci: add automatic team upload records](docs/team-activity/pushes/44032990447.md) |
 <!-- team-activity:end -->
