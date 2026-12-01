@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 11:44:29 +08:00 | AkmalAgzamov1 | akmal/readme-english-toggle | docs: show the English README on the main page as a collapsible section | [查看](pushes/46570717045.md) |
 | 2026-12-01 11:42:23 +08:00 | AkmalAgzamov1 | main | docs: README in Chinese only, add English README with language buttons；docs: record team upload 46570370643；Merge pull request #2 from MING10891113/akmal/readme-zh-en | [查看](pushes/46570463887.md) |
 | 2026-12-01 11:41:35 +08:00 | AkmalAgzamov1 | akmal/readme-zh-en | docs: README in Chinese only, add English README with language buttons | [查看](pushes/46570370643.md) |
 | 2026-12-01 11:36:35 +08:00 | ccalice07 | main | 動物測試：奈良鹿（v010）與狗過斑馬線（v011）的事件輸出與截圖 | [查看](pushes/46569772634.md) |
