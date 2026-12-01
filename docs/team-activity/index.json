@@ -198,6 +198,28 @@
     "detail": "pushes/45343609837.md"
   },
   {
+    "id": "45341181645",
+    "branch": "docs/add-project-doc",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "854a30fa3b55a4a5b2c0194eea3009f7f44e6333",
+    "after": "3d1268ae043f46983ad16f8a360da43eadc86158",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-11-24 14:32:14 +08:00",
+    "recorded_at_taipei": "2026-11-24 14:32:23 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45341181645",
+    "commits": [
+      {
+        "sha": "3d1268ae043f46983ad16f8a360da43eadc86158",
+        "message": "Add video annotation format, templates and helper scripts",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45341181645.md"
+  },
+  {
     "id": "45329662014",
     "branch": "main",
     "actor": "MING10891113",
@@ -218,6 +240,28 @@
       }
     ],
     "detail": "pushes/45329662014.md"
+  },
+  {
+    "id": "45140720873",
+    "branch": "docs/add-project-doc",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "323e6b84eecc09e7971ea24864b5466efaac8374",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-11-23 16:41:53 +08:00",
+    "recorded_at_taipei": "2026-11-23 16:42:02 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/45140720873",
+    "commits": [
+      {
+        "sha": "323e6b84eecc09e7971ea24864b5466efaac8374",
+        "message": "docs: add group project document from Google Docs",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/45140720873.md"
   },
   {
     "id": "44032990447",
