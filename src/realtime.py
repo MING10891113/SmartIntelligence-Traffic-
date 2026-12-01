@@ -34,6 +34,7 @@ import json
 import os
 import queue
 import re
+import ssl
 import sys
 import threading
 import time
@@ -80,10 +81,20 @@ TAIPEI_BASE = os.environ.get("TAIPEI_CCTV_BASE", "https://hls.bote.gov.taipei")
 TAIPEI_VIEW_S = 150   # the site allows 150 s of viewing per page load; one run = one view
 
 
+def _tls_context():
+    """Default certificate checking, minus Python 3.13's extra strict X.509 rules:
+    the Taipei camera site's certificate has no Subject Key Identifier, which 3.13
+    rejects ("Missing Subject Key Identifier") although browsers accept it. The
+    certificate chain and host name are still verified."""
+    ctx = ssl.create_default_context()
+    ctx.verify_flags &= ~getattr(ssl, "VERIFY_X509_STRICT", 0)
+    return ctx
+
+
 def _http_json(url, body=None, timeout=10):
     data = None if body is None else json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"} if data else {})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=_tls_context()) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
