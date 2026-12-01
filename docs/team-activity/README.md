@@ -6,7 +6,9 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | ming/low-fps-warning | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留 | [查看](pushes/46587482987.md) |
 | 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | main | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox | [查看](pushes/46585305953.md) |
+| 2026-12-01 13:33:57 +08:00 | MING10891113 | ming/low-fps-warning | 幀率太低時警告：急煞與事故規則需要每秒 8 張以上 | [查看](pushes/46583878577.md) |
 | 2026-12-01 13:13:40 +08:00 | MING10891113 | ming/screen-trim-letterbox | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框 | [查看](pushes/46581394059.md) |
 | 2026-12-01 13:06:14 +08:00 | ccalice07 | main | 新增動物測試影片 v010、v011 | [查看](pushes/46580512634.md) |
 | 2026-12-01 11:55:29 +08:00 | ccalice07 | main | videos.py：Python 讀不到 Windows 憑證時（如 MSYS2），改用 PowerShell 匯出系統憑證 | [查看](pushes/46572025115.md) |

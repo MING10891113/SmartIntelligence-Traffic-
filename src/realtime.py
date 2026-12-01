@@ -62,6 +62,7 @@ FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is mo
 MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
 STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
+MIN_ALERT_FPS = 8.0   # below this many analysed frames per video second, braking and crashes are missed
 JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
 WINDOW = "Intelligent Traffic Video Analytics"
@@ -816,6 +817,7 @@ def main():
     on_screen = []
     prev_g, diffs, freeze_run = None, deque(maxlen=30), []
     loop_t, lat = deque(maxlen=30), []
+    seen_t, slow, slow_told = deque(maxlen=30), False, False
     n, n_events, n_frozen, t_start, cur_epoch = 0, 0, 0, time.monotonic(), 0
     hours = parse_hours(args.night_hours)
     night, night_checked, night_applied, day_track = None, -1e9, False, {}
@@ -914,6 +916,16 @@ def main():
             now = time.monotonic()
             loop_t.append(now)
             fps = (len(loop_t) - 1) / (loop_t[-1] - loop_t[0]) if len(loop_t) > 1 else 0.0
+            # frames analysed per second of video: the rules need several looks within half a second
+            seen_t.append(t)
+            span = seen_t[-1] - seen_t[0]
+            if len(seen_t) == seen_t.maxlen and span > 0:
+                slow = (len(seen_t) - 1) / span < MIN_ALERT_FPS
+                if slow and not slow_told:
+                    slow_told = True
+                    print(f"[warn] only {(len(seen_t) - 1) / span:.1f} frames per second are analysed; hard braking and "
+                          f"crashes need {MIN_ALERT_FPS:.0f}+ and will be missed. Use the GPU (setup_gpu.bat), "
+                          f"or a lighter setup: --model yolo11n.pt --imgsz 640", flush=True)
             if render:
                 hud = f"{fps:4.1f} FPS  {'延遲' if R.LANG == 'zh' else 'latency'} {1000 * (now - captured):4.0f} ms  {device}"
                 pred = predicted_boxes(reasoner, {reasoner.alias.get(d_["id"], d_["id"]) for d_ in dets}, t, W, H)
@@ -921,14 +933,18 @@ def main():
                 if night:                              # weak night detections: show once confirmed
                     shown = [d_ for d_ in dets
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
-                view = renderer.draw(frame, shown, pred, on_screen, t, hud + (("  夜間" if R.LANG == "zh" else "  night") if night else ""))
+                if night:
+                    hud += "  夜間" if R.LANG == "zh" else "  night"
+                if slow:
+                    hud += "  幀率過低" if R.LANG == "zh" else "  TOO SLOW"
+                view = renderer.draw(frame, shown, pred, on_screen, t, hud)
                 if hub:
                     hub.publish_frame(view)
                     if time.monotonic() - last_stats >= 1.0:
                         last_stats = time.monotonic()
                         hub.publish_stats({
                             "t": round(t, 1), "fps": round(fps, 1), "latency_ms": round(1000 * (now - captured)),
-                            "night": bool(night), "frames": n, "skipped": src.dropped,
+                            "night": bool(night), "slow": bool(slow), "min_fps": MIN_ALERT_FPS, "frames": n, "skipped": src.dropped,
                             "objects": dict(Counter(d_["cls"] for d_ in shown)),
                             "alerts_by_kind": dict(kind_totals), "active": [e["kind"] for e in on_screen]})
                 if writer:
