@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-10 14:45:44 +08:00 | ccalice07 | main | 掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照 | [查看](pushes/48489978860.md) |
 | 2026-12-09 10:18:58 +08:00 | ccalice07 | main | videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線 | [查看](pushes/48212062750.md) |
 | 2026-12-01 15:18:36 +08:00 | AkmalAgzamov1 | main | One-click bat files: setup, demo, update; existing ones use .venv；docs: record team upload 46597218365；Merge pull request #11 from MING10891113/akmal/one-click-bats | [查看](pushes/46597296564.md) |
 | 2026-12-01 15:18:00 +08:00 | AkmalAgzamov1 | akmal/one-click-bats | One-click bat files: setup, demo, update; existing ones use .venv | [查看](pushes/46597218365.md) |

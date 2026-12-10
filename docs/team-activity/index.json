@@ -1,5 +1,37 @@
 [
   {
+    "id": "48489978860",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "8162e34b3c2359ac381facfbe5c9c156dba15d91",
+    "after": "9c1c6dc507714f6c148d92402dd69052ff24039e",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-10 14:45:44 +08:00",
+    "recorded_at_taipei": "2026-12-10 14:45:54 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48489978860",
+    "commits": [
+      {
+        "sha": "2ec55b45b9cad2ff184fc06d8a5d5e9494b88040",
+        "message": "掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選",
+        "author_login": "claude"
+      },
+      {
+        "sha": "ba2b4fb8cb092d79382feff134a30b1ba4ad6dee",
+        "message": "Merge branch 'claude/fallen-object-fp'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9c1c6dc507714f6c148d92402dd69052ff24039e",
+        "message": "Data_2、Data_7 事件輸出；掉落物修正前後對照",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48489978860.md"
+  },
+  {
     "id": "48212062750",
     "branch": "main",
     "actor": "ccalice07",
