@@ -9,7 +9,7 @@
       4
     ],
     "animal": "cow",
-    "message": "危險：畫面左側的牛 #15 正位於汽車 #4 行進路線附近，請立即減速！"
+    "message": "Danger: cow #15 on the left is in the path of car #4. Slow down now!"
   },
   {
     "t": 0.133,
@@ -20,7 +20,7 @@
       10
     ],
     "animal": "cow",
-    "message": "注意：畫面左側有牛闖入道路，請減速慢行。"
+    "message": "Caution: a cow has entered the road on the left. Slow down."
   },
   {
     "t": 3.333,
@@ -32,7 +32,7 @@
       7
     ],
     "animal": "dog",
-    "message": "危險：畫面左側的狗 #171 正位於汽車 #7 行進路線附近，請立即減速！"
+    "message": "Danger: dog #171 on the left is in the path of car #7. Slow down now!"
   },
   {
     "t": 3.8,
@@ -44,23 +44,23 @@
       183
     ],
     "animal": "dog",
-    "message": "危險：畫面左側的狗 #194 正位於汽車 #183 行進路線附近，請立即減速！"
+    "message": "Danger: dog #194 on the left is in the path of car #183. Slow down now!"
   },
   {
-    "t": 4.4,
-    "f": 66,
+    "t": 4.533,
+    "f": 68,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
     "box": [
-      572.0,
-      340.0,
+      594.0,
+      342.0,
       662.0,
       368.0
     ],
-    "area_px": 2160,
-    "message": "注意：畫面正前方路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
-    "t_end": 15.933
+    "area_px": 1624,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 9.467
   },
   {
     "t": 4.8,
@@ -77,7 +77,7 @@
     ],
     "decel_s": 0.6,
     "fell": false,
-    "message": "疑似事故：汽車 #183 在畫面左側急煞，並與行人 #73 接觸。已通報控制中心，後方來車請減速繞行。"
+    "message": "Possible crash: car #183 braked hard on the left and touched pedestrian #73. Control centre notified; traffic behind, slow down and go around."
   },
   {
     "t": 5.4,
@@ -89,23 +89,7 @@
       7
     ],
     "animal": "dog",
-    "message": "危險：畫面左側的狗 #272 正位於汽車 #7 行進路線附近，請立即減速！"
-  },
-  {
-    "t": 8.067,
-    "f": 121,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      890.0,
-      356.0,
-      950.0,
-      376.0
-    ],
-    "area_px": 1168,
-    "message": "注意：畫面右側路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
-    "t_end": 11.067
+    "message": "Danger: dog #272 on the left is in the path of car #7. Slow down now!"
   },
   {
     "t": 8.267,
@@ -117,23 +101,7 @@
       1
     ],
     "animal": "cow",
-    "message": "危險：畫面左側的牛 #411 正位於公車 #1 行進路線附近，請立即減速！"
-  },
-  {
-    "t": 11.467,
-    "f": 172,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      328.0,
-      216.0,
-      364.0,
-      236.0
-    ],
-    "area_px": 660,
-    "message": "注意：畫面左側路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
-    "t_end": 14.467
+    "message": "Danger: cow #411 on the left is in the path of bus #1. Slow down now!"
   },
   {
     "t": 12.267,
@@ -145,39 +113,23 @@
       1
     ],
     "animal": "dog",
-    "message": "危險：畫面正前方的狗 #577 正位於公車 #1 行進路線附近，請立即減速！"
+    "message": "Danger: dog #577 in the middle is in the path of bus #1. Slow down now!"
   },
   {
-    "t": 14.2,
-    "f": 213,
+    "t": 12.333,
+    "f": 185,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
     "box": [
-      138.0,
-      220.0,
-      188.0,
+      350.0,
+      208.0,
+      376.0,
       240.0
     ],
-    "area_px": 956,
-    "message": "注意：畫面左側路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
-    "t_end": 17.2
-  },
-  {
-    "t": 14.933,
-    "f": 224,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      182.0,
-      350.0,
-      216.0,
-      386.0
-    ],
-    "area_px": 792,
-    "message": "注意：畫面左側路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
-    "t_end": 17.933
+    "area_px": 608,
+    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 15.333
   },
   {
     "t": 15.0,
@@ -189,7 +141,23 @@
       1
     ],
     "animal": "dog",
-    "message": "危險：畫面左側的狗 #655 正位於公車 #1 行進路線附近，請立即減速！"
+    "message": "Danger: dog #655 on the left is in the path of bus #1. Slow down now!"
+  },
+  {
+    "t": 15.533,
+    "f": 233,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      60.0,
+      330.0,
+      94.0,
+      358.0
+    ],
+    "area_px": 732,
+    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 18.533
   },
   {
     "t": 15.6,
@@ -201,10 +169,10 @@
       674.0,
       348.0,
       712.0,
-      370.0
+      372.0
     ],
-    "area_px": 788,
-    "message": "注意：畫面正前方路面出現不明物體（掉落物或倒地騎士），請減速並小心閃避。",
+    "area_px": 852,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
     "t_end": 18.6
   }
 ]
