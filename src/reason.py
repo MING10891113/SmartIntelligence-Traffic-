@@ -75,6 +75,12 @@ ASPECT_HOLD_S = 0.5     # ... and stay that wide this long
 EV_PROB_ALONE = 0.95    # stricter, for the optional appearance-only alert
 EV_PROB = 0.8           # classifier probability to call a vehicle an emergency vehicle
 MIN_SHOW_S = 3.0        # a reported object stays boxed at least this long after it has settled
+HIST_STEP_S = 0.5       # fallen-object history: one sample every 0.5 s ...
+HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
+HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
+HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
+NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
+DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
 HOLD_S = 2.0            # keep an alert on screen this long after it last fired
 
 ZH = {"car": "汽車", "truck": "卡車", "bus": "公車", "motorcycle": "機車", "person": "行人", "bicycle": "自行車",
@@ -469,7 +475,12 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         that left - a ghost - removes texture instead);
       - it must sit on a path a moving vehicle covered in the last 3 s (cargo falls
         off a vehicle, debris comes from a collision; shadows and reflections don't);
-      - cooldown is per location, so one firing can't mask a real one nearby.
+      - cooldown is per location, so one firing can't mask a real one nearby;
+      - the spot must also differ from its robust history: the per-pixel median of the
+        unoccupied samples from 3-20 s ago. The slow model above slowly absorbs whatever the
+        detector misses (shadows, body edges, a queue at the red light), and on Data_7 that
+        produced "debris" on bare road right after a truck or a bus had passed. A median
+        ignores such passing pollution; real cargo or debris was not there before.
     Both models reset at scene cuts.
     """
     W, H = 640, 360                                # debris is small specks: keep enough resolution
@@ -487,9 +498,29 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     shot_struct = shot_structures(video, stride, cuts, W, H, by_frame=by_frame)
     cutset = set(cuts)
     shot_start = 0
+    history = []                                  # (t, grey frame, occupied mask) every HIST_STEP_S
+    hist_every = max(1, int(round(HIST_STEP_S * fps_out)))
 
     def sobel(img):
         return cv2.magnitude(cv2.Sobel(img, cv2.CV_32F, 1, 0), cv2.Sobel(img, cv2.CV_32F, 0, 1))
+
+    def new_vs_history(blob, g_now, t_now):
+        """True if the blob looks different from what the spot showed 3-20 s ago, using only
+        samples where nothing detected covered it. None when there is too little history."""
+        old = [(fr, occ) for ht, fr, occ in history if HIST_MIN_AGE_S <= t_now - ht <= HIST_MAX_AGE_S]
+        if len(old) < 6:
+            return None
+        vals = np.stack([fr[blob] for fr, _ in old]).astype(np.float32)
+        occ = np.stack([occ[blob] for _, occ in old]).astype(bool)
+        vals[occ] = np.nan
+        enough = (~occ).sum(0) >= 3
+        if enough.mean() < 0.5:
+            return None
+        med = np.nanmedian(vals[:, enough], axis=0)
+        d = float(np.mean(np.abs(np.clip(g_now[blob][enough], 0, 255) - med)))
+        if DEBUG_FO:
+            print(f"  [fallen-object check] t={t_now:.1f}s  difference from history {d:.1f} (threshold {HIST_DIFF})")
+        return d > HIST_DIFF
 
     while True:
         if not cap.grab():
@@ -519,11 +550,16 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             persist[:] = 0
             trail[:] = 1e6
             shot_start = f
+            history = []
         free = (1 - boxes)
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
         trail = np.where(moving > 0, 0, trail + 1)
         t = f / fps_out
+        if (f - shot_start) % hist_every == 0:
+            history.append((t, np.clip(g, 0, 255).astype(np.uint8), boxes.copy()))
+            if t - history[0][0] > HIST_MAX_AGE_S + HIST_STEP_S:
+                history.pop(0)
         diff = (np.abs(fast - slow) > 20) & (np.abs(g - fast) < 10)
         diff[:int(0.30 * H)] = False                # far background / sky / overlays
         diff[int(0.82 * H):] = False                # burned-in title
@@ -558,6 +594,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
+            near_moving = cv2.dilate(moving, np.ones((NEAR_VEHICLE_PX * 2 + 1,) * 2, np.uint8)) > 0
             for k in range(1, n):
                 area = stats[k, cv2.CC_STAT_AREA]
                 if not 150 <= area <= 6000:
@@ -566,6 +603,10 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 if e_now[blob].mean() < 1.3 * e_old[blob].mean():          # ghost / smear, not a new object
                     continue
                 if np.median(trail[blob]) > 3.0 * fps_out:                  # no vehicle passed here recently
+                    continue
+                if near_moving[blob].any():                                  # still touching a moving vehicle: its shadow
+                    continue                                                 # or an unboxed part; cargo stays when it leaves
+                if new_vs_history(blob, g, t) is False:                      # looked like this before: background drift
                     continue
                 cx, cy = cent[k]
                 if any(t - ft < 8.0 and np.hypot(cx - fx, cy - fy) < 60 for ft, fx, fy in fired):
