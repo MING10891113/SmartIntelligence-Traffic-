@@ -1,5 +1,27 @@
 [
   {
+    "id": "48754024462",
+    "branch": "claude/far-riders",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "d1fc196ff3bb9c63c392d92e079eb5c096a170b1",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-11 17:26:00 +08:00",
+    "recorded_at_taipei": "2026-12-11 17:26:08 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48754024462",
+    "commits": [
+      {
+        "sha": "d1fc196ff3bb9c63c392d92e079eb5c096a170b1",
+        "message": "（驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48754024462.md"
+  },
+  {
     "id": "48751523095",
     "branch": "main",
     "actor": "ccalice07",

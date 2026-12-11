@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-11 17:26:00 +08:00 | ccalice07 | claude/far-riders | （驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報 | [查看](pushes/48754024462.md) |
 | 2026-12-11 17:10:09 +08:00 | ccalice07 | main | 事故召回：修正撞樹漏抓；掉落物加 1 秒確認；12/15 進度報告、更新各影片結果與 README 進度、時程；Merge branch 'claude/accident-recall' | [查看](pushes/48751523095.md) |
 | 2026-12-10 14:45:44 +08:00 | ccalice07 | main | 掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照 | [查看](pushes/48489978860.md) |
 | 2026-12-09 10:18:58 +08:00 | ccalice07 | main | videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線 | [查看](pushes/48212062750.md) |
