@@ -1,5 +1,42 @@
 [
   {
+    "id": "48814544762",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "02cc1afd8e1dcf403dc128c6f82990fb053e6c77",
+    "after": "d566e60fdb7f1ebc4205fa206b9406e9f5f4830f",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 23:31:41 +08:00",
+    "recorded_at_taipei": "2026-12-11 23:31:50 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48814544762",
+    "commits": [
+      {
+        "sha": "d1fc196ff3bb9c63c392d92e079eb5c096a170b1",
+        "message": "（驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報",
+        "author_login": "claude"
+      },
+      {
+        "sha": "14830187f5f5eef01378f354da46d6fc9fd10340",
+        "message": "docs: record team upload 48754024462",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "aa46d9f03c1fb4f7dc748308376fa89c5d156da4",
+        "message": "v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d566e60fdb7f1ebc4205fa206b9406e9f5f4830f",
+        "message": "Merge branch 'claude/far-riders'",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48814544762.md"
+  },
+  {
     "id": "48761004152",
     "branch": "main",
     "actor": "ccalice07",

@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-11 23:31:41 +08:00 | ccalice07 | main | （驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報；docs: record team upload 48754024462；v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷；Merge branch 'claude/far-riders' | [查看](pushes/48814544762.md) |
 | 2026-12-11 18:09:52 +08:00 | ccalice07 | main | ci: show the latest 100 upload records in README；docs: record team upload 48760658150；Merge pull request #12 from MING10891113/ci/readme-100-records | [查看](pushes/48761004152.md) |
 | 2026-12-11 18:07:39 +08:00 | ccalice07 | ci/readme-100-records | ci: show the latest 100 upload records in README | [查看](pushes/48760658150.md) |
 | 2026-12-11 17:21:37 +08:00 | ccalice07 | main | 修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）；資料夾改名：data/Thrid-Person View → data/third_person；補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型；進度文件：補上類型相符的評分表、標註與分支合併狀態；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/48753333153.md) |
