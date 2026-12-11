@@ -512,12 +512,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-11 23:31:41 +08:00。
+最近上傳者：ccalice07；時間：2026-12-12 01:01:16 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-12 01:01:16 +08:00 | ccalice07 | [消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）](docs/team-activity/pushes/48831519874.md) |
 | 2026-12-11 23:31:41 +08:00 | ccalice07 | [（驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報；docs: record team upload 48754024462；v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷；Merge branch 'claude/far-riders'](docs/team-activity/pushes/48814544762.md) |
 | 2026-12-11 18:09:52 +08:00 | ccalice07 | [ci: show the latest 100 upload records in README；docs: record team upload 48760658150；Merge pull request #12 from MING10891113/ci/readme-100-records](docs/team-activity/pushes/48761004152.md) |
 | 2026-12-11 18:07:39 +08:00 | ccalice07 | [ci: show the latest 100 upload records in README](docs/team-activity/pushes/48760658150.md) |
