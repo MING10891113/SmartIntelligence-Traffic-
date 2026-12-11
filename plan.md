@@ -95,9 +95,9 @@ SmartIntelligence-Traffic-/
 | 12/1–12/7 | 合併 `docs/add-project-doc`、資料夾改名（第 3 節 1、2 點） | Alice | main 上看得到標註格式，路徑無空白 |
 | 12/1–12/7 | 9 支影片全部標註（每人 2–3 支）並互相複查 | 全員 | `videos.csv` 狀態全部為 `checked` |
 | 12/1–12/7 | 對 `Data_2`、`Data_7` 跑完整流程 | John | `eval/results/` 有兩支的 events.json |
-| 12/8–12/14 | 用台灣影片微調 YOLO | John | 遠處機車、雨天的偵測率有前後對照數字 |
+| 12/8–12/14 | 用台灣影片微調 YOLO（Google Colab T4，見 docs/colab.md） | John | 遠處機車、雨天的偵測率有前後對照數字 |
 | 12/8–12/14 | 依標註調整規則，提升事故召回 | Morris | 事故召回高於 2/6，誤報不增加 |
-| 12/8–12/14 | GPU 實測、語音警示第一版 | Akmal | README 有 GPU 的 fps／延遲；警示能念出來 |
+| 12/8–12/14 | GPU 實測（Google Colab T4，見 docs/colab.md）、語音警示第一版 | Akmal | README 有 GPU 的 fps／延遲；警示能念出來 |
 | 12/8–12/14 | 所有影片的評分總表 | Alice | 一張表列出每支影片的召回與誤報 |
 | 12/15–12/21 | 雨天／夜間影像增強實驗 | John、Morris | 增強前後的偵測數字對照 |
 | 12/15–12/21 | 即時展示：攝影機串流 → 語音警示 | Akmal | 能現場示範的影片或流程 |
