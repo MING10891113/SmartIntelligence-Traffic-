@@ -9,7 +9,7 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
 **Goal:** Agree on roles and the final date. Everyone can download the videos and run the project.
 
 - [ ] **Everyone**: Download the videos and run the project once
-  pip install -r requirements.txt, then python scripts/videos.py pull (Windows: scripts\windows\videos_pull.bat), then python scripts/run_pipeline.py "data/Thrid-Person View/Data_7.mp4" --max-frames 300. Post any error in the group chat.
+  pip install -r requirements.txt, then python scripts/videos.py pull (Windows: scripts\windows\videos_pull.bat), then python scripts/run_pipeline.py "data/third_person/Data_7.mp4" --max-frames 300. Post any error in the group chat.
 - [ ] **Everyone**: Confirm roles and the final date at the meeting
   plan.md section 7. Final presentation is Tue Dec 22. After the meeting Alice changes the plan status to confirmed.
 - [x] **Akmal**: Put the weekly checklists on GitHub
@@ -19,7 +19,7 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
 
 **Goal:** All 9 videos labelled and cross-checked, Data_2 and Data_7 processed, alert sound on the driver screen.
 
-- [ ] **Alice**: Rename data/Thrid-Person View to data/third_person
+- [x] **Alice**: Rename data/Thrid-Person View to data/third_person (done 12/11)
   plan.md section 3, point 2. Update .gitignore, README and eval/annotations/videos.csv. The docs/add-project-doc branch is merged and can be deleted. Commit: `.gitignore, README.md, videos.csv`
 - [ ] **Everyone**: Label all 9 videos (2-3 each) and cross-check
   Format: docs/annotation-format.md, templates in eval/annotations/. Done when every row in videos.csv says checked. Commit: `eval/annotations/`

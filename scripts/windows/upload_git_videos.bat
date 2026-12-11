@@ -7,8 +7,8 @@ cd /d "%~dp0\..\.."
 call scripts\windows\_python.bat
 "%PY%" scripts\videos.py pull data2 data7 || goto :fail
 "%PY%" scripts\videos.py status --offline --check || goto :fail
-"%PY%" scripts\videos.py push "data\Thrid-Person View\Data_2.mp4" --id data2 --replace || goto :fail
-"%PY%" scripts\videos.py push "data\Thrid-Person View\Data_7.mp4" --id data7 --replace || goto :fail
+"%PY%" scripts\videos.py push data\third_person\Data_2.mp4 --id data2 --replace || goto :fail
+"%PY%" scripts\videos.py push data\third_person\Data_7.mp4 --id data7 --replace || goto :fail
 echo.
 "%PY%" scripts\videos.py status
 git status --short eval\annotations\videos.csv
