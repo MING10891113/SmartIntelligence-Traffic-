@@ -266,10 +266,19 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
         def jumped(i):
             return i > 0 and (abs(ws[i] / max(1.0, ws[i - 1]) - 1) > STRUCT_JUMP
                               or abs(hs[i] / max(1.0, hs[i - 1]) - 1) > STRUCT_JUMP)
+        def occluded(r):
+            # another road user covers a good part of the box: what is seen is only part of it
+            x1, y1, x2, y2 = r["xyxy"]
+            a = max(1.0, (x2 - x1) * (y2 - y1))
+            return any(max(0, min(x2, o["xyxy"][2]) - max(x1, o["xyxy"][0])) *
+                       max(0, min(y2, o["xyxy"][3]) - max(y1, o["xyxy"][1])) > 0.15 * a
+                       for o in by_frame[r["f"]] if o["id"] not in own_ids and o["cls"] in ROAD_USERS)
+        # a box that jumps in size while it runs along structure or behind another road user is
+        # being truncated, not moving (v010: a car emerging from behind a pedestrian "braked hard")
         clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
                 or r["xyxy"][1] < 0.005 * height or r["xyxy"][3] > 0.99 * height
                 or ((jumped(i) or jumped(i + 1) if i + 1 < len(rows) else jumped(i))
-                    and on_structure(r, struct, width, height)) for i, r in enumerate(rows)]
+                    and (on_structure(r, struct, width, height) or occluded(r))) for i, r in enumerate(rows)]
         raw = [smooth_speed(ts, cs, hs, i) for i in range(len(rows))]
         for i in range(len(rows)):
             j = i
@@ -499,6 +508,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     fast = slow = None
     persist = np.zeros((H, W), np.float32)
     trail = np.zeros((H, W), np.float32)          # frames since a moving vehicle last covered each pixel
+    animal_age = np.full((H, W), 1e6, np.float32)  # frames since an animal last covered each pixel
     events, src_i, f = [], -1, 0
     fired = []                                    # (t, cx, cy) for per-location cooldown
     active = []                                   # fired objects still lying there
@@ -544,6 +554,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         boxes = np.zeros((H, W), np.uint8)
         moving = np.zeros((H, W), np.uint8)
         people = np.zeros((H, W), np.uint8)
+        animals = np.zeros((H, W), np.uint8)
         for o in by_frame.get(f, []):
             x1, y1, x2, y2 = o["xyxy"]
             sl = (slice(max(0, int(y1 * sy) - 2), int(y2 * sy) + 3), slice(max(0, int(x1 * sx) - 2), int(x2 * sx) + 3))
@@ -552,6 +563,8 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 moving[sl] = 1
             if o["cls"] in ("person", "bicycle", "motorcycle"):
                 people[sl] = 1
+            if o["cls"] in ANIMALS:
+                animals[sl] = 1
         if fast is None or f in cutset:
             for e in active:                      # a cut ends every object still on screen
                 e["t_end"] = round(max(e["t"] + MIN_SHOW_S, (f - 1) / fps_out), 3)
@@ -566,6 +579,8 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
         trail = np.where(moving > 0, 0, trail + 1)
+        animal_age = np.where(animals > 0, 0, animal_age + 1)
+        animal_recent = (animal_age <= 2.0 * fps_out).astype(np.uint8)
         t = f / fps_out
         if (f - shot_start) % hist_every == 0:
             history.append((t, np.clip(g, 0, 255).astype(np.uint8), boxes.copy()))
@@ -617,7 +632,9 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
-            near_moving = cv2.dilate(moving, np.ones((NEAR_VEHICLE_PX * 2 + 1,) * 2, np.uint8)) > 0
+            # also next to people and animals: their shadows, and an animal the detector lost for a
+            # moment (v010 deer), are not debris
+            near_moving = cv2.dilate(moving | people | animal_recent, np.ones((NEAR_VEHICLE_PX * 2 + 1,) * 2, np.uint8)) > 0
             for k in range(1, n):
                 area = stats[k, cv2.CC_STAT_AREA]
                 if not 150 <= area <= 6000:
