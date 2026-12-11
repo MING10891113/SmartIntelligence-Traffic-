@@ -84,6 +84,19 @@ CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camer
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
 DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
+# Ablation study (scripts/ablation.py): REASON_ABLATE=a,b switches off individual improvements and
+# restores the earlier behaviour, so each one's contribution can be measured. Empty = everything on.
+ABLATE = {x.strip() for x in __import__("os").environ.get("REASON_ABLATE", "").split(",") if x.strip()}
+ABLATIONS = {
+    "stitch_overlap": "re-join a track whose new ID starts in the same frame (tree crash); small two-wheelers",
+    "struct_jump": "structure edge counts as truncation only while the box size jumps (lane lines, kerbs)",
+    "occlusion": "box covered by another road user while its size jumps counts as truncation",
+    "fo_history": "fallen object must differ from the median of the last 3-20 s",
+    "fo_confirm": "fallen object must still be there 1 s later",
+    "fo_cam_motion": "pause fallen-object checks while the whole picture moves",
+    "fo_near_vehicle": "fallen object must not touch a moving vehicle",
+    "animal_repeat": "animal still in view is reported again every 4 s",
+}
 HOLD_S = 2.0            # keep an alert on screen this long after it last fired
 
 ZH = {"car": "汽車", "truck": "卡車", "bus": "公車", "motorcycle": "機車", "person": "行人", "bicycle": "自行車",
@@ -280,7 +293,8 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
         clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
                 or r["xyxy"][1] < 0.005 * height or r["xyxy"][3] > 0.99 * height
                 or ((jumped(i) or jumped(i + 1) if i + 1 < len(rows) else jumped(i))
-                    and (on_structure(r, struct, width, height) or occluded(r))) for i, r in enumerate(rows)]
+                    and (on_structure(r, struct, width, height) or ("occlusion" not in ABLATE and occluded(r))))
+                or ("struct_jump" in ABLATE and on_structure(r, struct, width, height)) for i, r in enumerate(rows)]
         raw = [smooth_speed(ts, cs, hs, i) for i in range(len(rows))]
         for i in range(len(rows)):
             j = i
@@ -623,18 +637,18 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         # confirm candidates CONFIRM_S later: a passing shadow (a rider's umbrella on Data_2) or a
         # one-off artefact is gone by then, while cargo and crash debris are still lying there
         for p0, pblob, pev in list(pending):
-            if t - p0 < CONFIRM_S:
+            if t - p0 < (0 if "fo_confirm" in ABLATE else CONFIRM_S):
                 continue
             if boxes[pblob].mean() > 0.5 and t - p0 < CONFIRM_S + 2.0:
                 continue                          # a vehicle is driving over it: look again shortly
             pending.remove((p0, pblob, pev))
-            if boxes[pblob].mean() <= 0.5 and new_vs_history(pblob, g, p0) is not False:
+            if "fo_confirm" in ABLATE or (boxes[pblob].mean() <= 0.5 and new_vs_history(pblob, g, p0) is not False):
                 pev["t"], pev["f"] = round(t, 3), f
                 events.append(pev)
                 active.append(pev)
         stable = cv2.dilate(stable, np.ones((9, 9), np.uint8))   # merge a field of debris specks into one patch
         night = float(np.median(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))) < 70
-        cam_still = t - cam_moved_t > HIST_MAX_AGE_S
+        cam_still = t - cam_moved_t > HIST_MAX_AGE_S or "fo_cam_motion" in ABLATE
         if not cam_still:
             pending.clear()
         if (f - shot_start) / fps_out > 3.0 and stable.any() and not night and cam_still:   # headlights repaint the road at night
@@ -651,9 +665,9 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                     continue
                 if np.median(trail[blob]) > 3.0 * fps_out:                  # no vehicle passed here recently
                     continue
-                if near_moving[blob].any():                                  # still touching a moving vehicle: its shadow
+                if near_moving[blob].any() and "fo_near_vehicle" not in ABLATE:                                  # still touching a moving vehicle: its shadow
                     continue                                                 # or an unboxed part; cargo stays when it leaves
-                if new_vs_history(blob, g, t) is False:                      # looked like this before: background drift
+                if "fo_history" not in ABLATE and new_vs_history(blob, g, t) is False:                      # looked like this before: background drift
                     continue
                 cx, cy = cent[k]
                 if any(t - ft < 8.0 and np.hypot(cx - fx, cy - fy) < 60 for ft, fx, fy in fired):
@@ -790,7 +804,7 @@ def animal_events(segs, width, height, static_ids=frozenset()):
         # third sighting (past a one-frame flicker), then again every ANIMAL_REPEAT_S while it stays
         picks, last = [], None
         for k in range(2, len(rows)):
-            if last is None or (ANIMAL_REPEAT_S and rows[k]["t"] - last >= ANIMAL_REPEAT_S):
+            if last is None or ("animal_repeat" not in ABLATE and rows[k]["t"] - last >= ANIMAL_REPEAT_S):
                 picks.append(rows[k])
                 last = rows[k]["t"]
         for r in picks:
@@ -1149,7 +1163,7 @@ def stitch(segs, width, height, max_gap_s=1.5):
     items = sorted(segs.items(), key=lambda kv: kv[1][0]["t"])
     used, nxt = set(), {}
     for ka, ra in items:
-        min_h = (MIN_H_FRAC_2W if cls_of(ra) in TWO_WHEEL else 0.06) * height   # far scooters are small
+        min_h = (MIN_H_FRAC_2W if cls_of(ra) in TWO_WHEEL and "stitch_overlap" not in ABLATE else 0.06) * height
         if cls_of(ra) not in VEHICLES or not inside(ra[-1]) or centre(ra[-1])[2] < min_h:
             continue
         ax, ay, ah = centre(ra[-1])
@@ -1167,7 +1181,8 @@ def stitch(segs, width, height, max_gap_s=1.5):
             gap = rb[0]["t"] - ra[-1]["t"]
             # the tracker often starts the new ID in the very frame of the impact while the
             # old one lingers a frame or two (Data_2 tree crash: #185 -> #278 at 8.7 s, gap 0)
-            if not -STITCH_OVERLAP_S <= gap <= max_gap_s or rb[-1]["t"] <= ra[-1]["t"]:
+            lo = 1e-9 if "stitch_overlap" in ABLATE else -STITCH_OVERLAP_S
+            if not lo <= gap <= max_gap_s or rb[-1]["t"] <= ra[-1]["t"]:
                 continue
             bx, by, bh = centre(rb[0])
             dist = np.hypot(bx - (ax + vx * gap), by - (ay + vy * gap)) / max(ah, bh)
