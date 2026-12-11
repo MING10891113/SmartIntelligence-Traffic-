@@ -47,23 +47,6 @@
     "message": "Danger: dog #194 on the left is in the path of car #183. Slow down now!"
   },
   {
-    "t": 4.8,
-    "f": 72,
-    "kind": "ACCIDENT",
-    "level": 2,
-    "ids": [
-      183,
-      73
-    ],
-    "speed_from_to_bh_s": [
-      2.37,
-      0.7
-    ],
-    "decel_s": 0.6,
-    "fell": false,
-    "message": "Possible crash: car #183 braked hard on the left and touched pedestrian #73. Control centre notified; traffic behind, slow down and go around."
-  },
-  {
     "t": 5.4,
     "f": 81,
     "kind": "ANIMAL_ON_ROAD",
@@ -74,22 +57,6 @@
     ],
     "animal": "dog",
     "message": "Danger: dog #272 on the left is in the path of car #7. Slow down now!"
-  },
-  {
-    "t": 5.533,
-    "f": 83,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      594.0,
-      342.0,
-      662.0,
-      368.0
-    ],
-    "area_px": 1624,
-    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 9.467
   },
   {
     "t": 8.267,
@@ -114,22 +81,6 @@
     ],
     "animal": "dog",
     "message": "Danger: dog #577 in the middle is in the path of bus #1. Slow down now!"
-  },
-  {
-    "t": 13.467,
-    "f": 202,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      350.0,
-      208.0,
-      376.0,
-      240.0
-    ],
-    "area_px": 608,
-    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 16.467
   },
   {
     "t": 15.0,

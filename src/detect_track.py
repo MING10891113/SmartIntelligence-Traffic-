@@ -98,8 +98,10 @@ def main():
     ap.add_argument("--moving-camera", action="store_true",
                     help="dashcam footage: pixel motion != world motion, so skip the stopped-vehicle heuristic")
     ap.add_argument("--tile-top", type=float, default=0.0,
-                    help="fixed camera: also detect on enlarged tiles of the top part of the frame "
-                         "(e.g. 0.5 = top half), for far-away riders; 0 = off")
+                    help="EXPERIMENTAL, fixed camera: also detect on enlarged tiles of the top part of the "
+                         "frame (e.g. 0.5 = top half) for far-away riders; 0 = off. About 3-4x slower on CPU. "
+                         "On Data_2 it kept far riders tracked longer (140 s: 0.2 s -> 3.2 s) but did not "
+                         "yet turn the missed crashes into alerts")
     ap.add_argument("--tile-cols", type=int, default=3)
     ap.add_argument("--tile-zoom", type=float, default=2.0)
     args = ap.parse_args()

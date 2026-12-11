@@ -79,6 +79,7 @@ HIST_STEP_S = 0.5       # fallen-object history: one sample every 0.5 s ...
 HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
 HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
+CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camera itself moved
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
 DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
@@ -508,7 +509,6 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     fast = slow = None
     persist = np.zeros((H, W), np.float32)
     trail = np.zeros((H, W), np.float32)          # frames since a moving vehicle last covered each pixel
-    animal_age = np.full((H, W), 1e6, np.float32)  # frames since an animal last covered each pixel
     events, src_i, f = [], -1, 0
     fired = []                                    # (t, cx, cy) for per-location cooldown
     active = []                                   # fired objects still lying there
@@ -519,6 +519,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     shot_start = 0
     history = []                                  # (t, grey frame, occupied mask) every HIST_STEP_S
     pending = []                                  # (t, blob mask, event) waiting for confirmation
+    prev_g, cam_moved_t = None, -1e9              # last time the whole picture shifted (hand-held / pan)
     hist_every = max(1, int(round(HIST_STEP_S * fps_out)))
 
     def sobel(img):
@@ -554,7 +555,6 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         boxes = np.zeros((H, W), np.uint8)
         moving = np.zeros((H, W), np.uint8)
         people = np.zeros((H, W), np.uint8)
-        animals = np.zeros((H, W), np.uint8)
         for o in by_frame.get(f, []):
             x1, y1, x2, y2 = o["xyxy"]
             sl = (slice(max(0, int(y1 * sy) - 2), int(y2 * sy) + 3), slice(max(0, int(x1 * sx) - 2), int(x2 * sx) + 3))
@@ -563,8 +563,6 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 moving[sl] = 1
             if o["cls"] in ("person", "bicycle", "motorcycle"):
                 people[sl] = 1
-            if o["cls"] in ANIMALS:
-                animals[sl] = 1
         if fast is None or f in cutset:
             for e in active:                      # a cut ends every object still on screen
                 e["t_end"] = round(max(e["t"] + MIN_SHOW_S, (f - 1) / fps_out), 3)
@@ -575,13 +573,20 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             shot_start = f
             history = []
             pending = []
+            cam_moved_t = -1e9                    # a new shot starts a new history
         free = (1 - boxes)
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
         trail = np.where(moving > 0, 0, trail + 1)
-        animal_age = np.where(animals > 0, 0, animal_age + 1)
-        animal_recent = (animal_age <= 2.0 * fps_out).astype(np.uint8)
         t = f / fps_out
+        # a hand-held or panning camera shifts the whole picture, so every edge "differs from its
+        # history" (v010: zebra stripes and a far traffic-light pole reported as debris). The rule is
+        # for fixed cameras: pause while the picture has moved within the history window.
+        if prev_g is not None and f not in cutset:
+            (dx, dy), _ = cv2.phaseCorrelate(prev_g, g)
+            if np.hypot(dx, dy) > CAM_SHIFT_PX:
+                cam_moved_t = t
+        prev_g = g
         if (f - shot_start) % hist_every == 0:
             history.append((t, np.clip(g, 0, 255).astype(np.uint8), boxes.copy()))
             if t - history[0][0] > HIST_MAX_AGE_S + HIST_STEP_S:
@@ -628,13 +633,14 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 active.append(pev)
         stable = cv2.dilate(stable, np.ones((9, 9), np.uint8))   # merge a field of debris specks into one patch
         night = float(np.median(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))) < 70
-        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night:   # headlights repaint the road at night
+        cam_still = t - cam_moved_t > HIST_MAX_AGE_S
+        if not cam_still:
+            pending.clear()
+        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night and cam_still:   # headlights repaint the road at night
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
-            # also next to people and animals: their shadows, and an animal the detector lost for a
-            # moment (v010 deer), are not debris
-            near_moving = cv2.dilate(moving | people | animal_recent, np.ones((NEAR_VEHICLE_PX * 2 + 1,) * 2, np.uint8)) > 0
+            near_moving = cv2.dilate(moving, np.ones((NEAR_VEHICLE_PX * 2 + 1,) * 2, np.uint8)) > 0
             for k in range(1, n):
                 area = stats[k, cv2.CC_STAT_AREA]
                 if not 150 <= area <= 6000:
