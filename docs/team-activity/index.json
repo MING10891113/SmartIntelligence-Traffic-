@@ -1,5 +1,47 @@
 [
   {
+    "id": "48753333153",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "12c80e1f15fdeb1085de3f3e63fef3230ac77ae3",
+    "after": "10c8eb28d06cac81fc55462df7116ac3edcca7f3",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 17:21:37 +08:00",
+    "recorded_at_taipei": "2026-12-11 17:21:47 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48753333153",
+    "commits": [
+      {
+        "sha": "ea1f040ae520bd49c650b30dc15ad64954c1b31f",
+        "message": "修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "026b23a2d273329f4be7141052644324d808b289",
+        "message": "資料夾改名：data/Thrid-Person View → data/third_person",
+        "author_login": "claude"
+      },
+      {
+        "sha": "557a198603ae1c7443eceb98259ed25bda00830d",
+        "message": "補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型",
+        "author_login": "claude"
+      },
+      {
+        "sha": "8007b2278426ce368b48559b23f0e25afd0a6ae1",
+        "message": "進度文件：補上類型相符的評分表、標註與分支合併狀態",
+        "author_login": "claude"
+      },
+      {
+        "sha": "10c8eb28d06cac81fc55462df7116ac3edcca7f3",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48753333153.md"
+  },
+  {
     "id": "48751523095",
     "branch": "main",
     "actor": "ccalice07",

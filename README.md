@@ -512,12 +512,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-11 17:10:09 +08:00。
+最近上傳者：ccalice07；時間：2026-12-11 17:21:37 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-11 17:21:37 +08:00 | ccalice07 | [修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）；資料夾改名：data/Thrid-Person View → data/third_person；補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型；進度文件：補上類型相符的評分表、標註與分支合併狀態；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-](docs/team-activity/pushes/48753333153.md) |
 | 2026-12-11 17:10:09 +08:00 | ccalice07 | [事故召回：修正撞樹漏抓；掉落物加 1 秒確認；12/15 進度報告、更新各影片結果與 README 進度、時程；Merge branch 'claude/accident-recall'](docs/team-activity/pushes/48751523095.md) |
 | 2026-12-10 14:45:44 +08:00 | ccalice07 | [掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照](docs/team-activity/pushes/48489978860.md) |
 | 2026-12-09 10:18:58 +08:00 | ccalice07 | [videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線](docs/team-activity/pushes/48212062750.md) |
@@ -547,5 +548,4 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 | 2026-12-01 11:09:59 +08:00 | MING10891113 | [Console: stop the video overlapping other panels on narrow or short windows；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-](docs/team-activity/pushes/46566495471.md) |
 | 2026-12-01 11:00:25 +08:00 | MING10891113 | [Use mss.MSS when available (mss.mss is deprecated in newer mss)；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-](docs/team-activity/pushes/46565313143.md) |
 | 2026-12-01 10:58:14 +08:00 | MING10891113 | [Show progress while starting, and a countdown before screen selection](docs/team-activity/pushes/46565045274.md) |
-| 2026-12-01 10:30:54 +08:00 | MING10891113 | [docs: add group project document from Google Docs；docs: record team upload 45140720873；Add video annotation format, templates and helper scripts；docs: record team upload 45341181645；Merge docs/add-project-doc: annotation format, templates and helper scripts；Move dataset videos to the cloud (GitHub Release) with scripts/videos.py](docs/team-activity/pushes/46561652925.md) |
 <!-- team-activity:end -->
