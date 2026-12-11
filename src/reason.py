@@ -79,6 +79,7 @@ HIST_STEP_S = 0.5       # fallen-object history: one sample every 0.5 s ...
 HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
 HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
+CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
 DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
 HOLD_S = 2.0            # keep an alert on screen this long after it last fired
@@ -258,9 +259,17 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             _, a, b = struct(r["f"])
             return a * width / 640, b * width / 640
         # a box cut off by the frame/letterbox edge grows as the object enters - that is not motion
+        # fixed structure (poles, arms) truncates a box the same way. The structure map also holds
+        # lane lines and kerbs, which every car drives over, so an edge on it only counts while
+        # the box size actually jumps (Data_2 tree crash: the car was "clipped" its whole approach)
+        ws = [r["xyxy"][2] - r["xyxy"][0] for r in rows]
+        def jumped(i):
+            return i > 0 and (abs(ws[i] / max(1.0, ws[i - 1]) - 1) > STRUCT_JUMP
+                              or abs(hs[i] / max(1.0, hs[i - 1]) - 1) > STRUCT_JUMP)
         clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
                 or r["xyxy"][1] < 0.005 * height or r["xyxy"][3] > 0.99 * height
-                or on_structure(r, struct, width, height) for r in rows]
+                or ((jumped(i) or jumped(i + 1) if i + 1 < len(rows) else jumped(i))
+                    and on_structure(r, struct, width, height)) for i, r in enumerate(rows)]
         raw = [smooth_speed(ts, cs, hs, i) for i in range(len(rows))]
         for i in range(len(rows)):
             j = i
@@ -499,6 +508,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     cutset = set(cuts)
     shot_start = 0
     history = []                                  # (t, grey frame, occupied mask) every HIST_STEP_S
+    pending = []                                  # (t, blob mask, event) waiting for confirmation
     hist_every = max(1, int(round(HIST_STEP_S * fps_out)))
 
     def sobel(img):
@@ -551,6 +561,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             trail[:] = 1e6
             shot_start = f
             history = []
+            pending = []
         free = (1 - boxes)
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
@@ -588,6 +599,18 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             if e["_miss"] > fps_out:              # gone for a full second
                 e["t_end"] = round(max(e["t"] + MIN_SHOW_S, (f - e["_miss"]) / fps_out), 3)
                 active.remove(e)
+        # confirm candidates CONFIRM_S later: a passing shadow (a rider's umbrella on Data_2) or a
+        # one-off artefact is gone by then, while cargo and crash debris are still lying there
+        for p0, pblob, pev in list(pending):
+            if t - p0 < CONFIRM_S:
+                continue
+            if boxes[pblob].mean() > 0.5 and t - p0 < CONFIRM_S + 2.0:
+                continue                          # a vehicle is driving over it: look again shortly
+            pending.remove((p0, pblob, pev))
+            if boxes[pblob].mean() <= 0.5 and new_vs_history(pblob, g, p0) is not False:
+                pev["t"], pev["f"] = round(t, 3), f
+                events.append(pev)
+                active.append(pev)
         stable = cv2.dilate(stable, np.ones((9, 9), np.uint8))   # merge a field of debris specks into one patch
         night = float(np.median(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))) < 70
         if (f - shot_start) / fps_out > 3.0 and stable.any() and not night:   # headlights repaint the road at night
@@ -627,8 +650,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                                   f"Caution: unknown object on the road {where} (fallen cargo or a fallen rider). "
                                   f"Slow down and steer clear."),
                       "_box_s": (x, y, x + w - 1, y + h - 1), "_miss": 0}
-                events.append(ev)
-                active.append(ev)
+                pending.append((t, blob.copy(), ev))  # report only if it is still there CONFIRM_S later
                 fired.append((t, cx, cy))
         f += 1
     for e in active:
@@ -1095,7 +1117,8 @@ def stitch(segs, width, height, max_gap_s=1.5):
     items = sorted(segs.items(), key=lambda kv: kv[1][0]["t"])
     used, nxt = set(), {}
     for ka, ra in items:
-        if cls_of(ra) not in VEHICLES or not inside(ra[-1]) or centre(ra[-1])[2] < 0.06 * height:
+        min_h = (MIN_H_FRAC_2W if cls_of(ra) in TWO_WHEEL else 0.06) * height   # far scooters are small
+        if cls_of(ra) not in VEHICLES or not inside(ra[-1]) or centre(ra[-1])[2] < min_h:
             continue
         ax, ay, ah = centre(ra[-1])
         # velocity over the last ~0.5 s, to predict where it should reappear
@@ -1110,7 +1133,9 @@ def stitch(segs, width, height, max_gap_s=1.5):
             if kb in used or kb == ka or cls_of(rb) not in VEHICLES:
                 continue
             gap = rb[0]["t"] - ra[-1]["t"]
-            if not 0 < gap <= max_gap_s:
+            # the tracker often starts the new ID in the very frame of the impact while the
+            # old one lingers a frame or two (Data_2 tree crash: #185 -> #278 at 8.7 s, gap 0)
+            if not -STITCH_OVERLAP_S <= gap <= max_gap_s or rb[-1]["t"] <= ra[-1]["t"]:
                 continue
             bx, by, bh = centre(rb[0])
             dist = np.hypot(bx - (ax + vx * gap), by - (ay + vy * gap)) / max(ah, bh)
@@ -1126,13 +1151,17 @@ def stitch(segs, width, height, max_gap_s=1.5):
         rows, k = list(ra), ka
         while k in nxt:
             k = nxt[k]
-            rows += [dict(segs[k][0], stitch=True)] + segs[k][1:]
+            later = [r for r in segs[k] if r["t"] > rows[-1]["t"]]      # drop the overlapping frames
+            if later:
+                rows += [dict(later[0], stitch=True)] + later[1:]
         out[ka] = rows
     return out
 
 
 SHOW_STATIC_CONF = 0.45   # a stationary track is drawn only if confidently detected (waiting cars yes,
                           # tree branches / road furniture misread as people no)
+STRUCT_JUMP = 0.15        # box width/height change between samples that counts as truncation
+STITCH_OVERLAP_S = 0.2   # a new ID may start up to this long before the old one ends
 MAX_INTERP_S = 2.0        # fill gaps (occlusion by a pole, a missed frame) up to this long
 
 
