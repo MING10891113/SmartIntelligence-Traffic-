@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-12 01:21:39 +08:00 | ccalice07 | main | 消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）；docs: record team upload 48831519874；消融實驗結果與 D（停在車道中）的結論寫入進度文件；Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation；Merge branch 'claude/ablation' | [查看](pushes/48835360946.md) |
 | 2026-12-12 00:59:36 +08:00 | ccalice07 | main | 動物仍在畫面中時每 4 秒再警示一次：v011 召回 2/3 → 3/3 | [查看](pushes/48831185866.md) |
 | 2026-12-11 23:31:41 +08:00 | ccalice07 | main | （驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報；docs: record team upload 48754024462；v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷；Merge branch 'claude/far-riders' | [查看](pushes/48814544762.md) |
 | 2026-12-11 18:09:52 +08:00 | ccalice07 | main | ci: show the latest 100 upload records in README；docs: record team upload 48760658150；Merge pull request #12 from MING10891113/ci/readme-100-records | [查看](pushes/48761004152.md) |

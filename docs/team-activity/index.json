@@ -1,5 +1,47 @@
 [
   {
+    "id": "48835360946",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "e49b726398f70533f5e3afc13dd581689b060a4b",
+    "after": "9c0c299aaac1830302c5a7a7c6be4f9a242b8a01",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 01:21:39 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:21:49 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48835360946",
+    "commits": [
+      {
+        "sha": "82fe2118c1e84a34ac9e86fe1065dc28baf7e335",
+        "message": "消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "3f43a9a8ad71b65861f7590f3bded21618c93d6c",
+        "message": "docs: record team upload 48831519874",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "3d84ec510a7e785ffd58f39f755dae4278080525",
+        "message": "消融實驗結果與 D（停在車道中）的結論寫入進度文件",
+        "author_login": "claude"
+      },
+      {
+        "sha": "7c5478e576d9ee35fac1100bc2d0ef7e1847a00d",
+        "message": "Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9c0c299aaac1830302c5a7a7c6be4f9a242b8a01",
+        "message": "Merge branch 'claude/ablation'",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48835360946.md"
+  },
+  {
     "id": "48831185866",
     "branch": "main",
     "actor": "ccalice07",
