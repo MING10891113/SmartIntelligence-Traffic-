@@ -12,7 +12,7 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
   pip install -r requirements.txt, then python scripts/videos.py pull (Windows: scripts\windows\videos_pull.bat), then python scripts/run_pipeline.py "data/Thrid-Person View/Data_7.mp4" --max-frames 300. Post any error in the group chat.
 - [ ] **Everyone**: Confirm roles and the final date at the meeting
   plan.md section 7. Final presentation is Tue Dec 22. After the meeting Alice changes the plan status to confirmed.
-- [ ] **Akmal**: Put the weekly checklists on GitHub
+- [x] **Akmal**: Put the weekly checklists on GitHub
   Pull request: docs/checklist.md with tick boxes per checkpoint, and the final date plus a link in plan.md. Commit: `docs/checklist.md, plan.md`
 
 ## CP1 · Tue Dec 8 · Label the data
@@ -23,14 +23,16 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
   plan.md section 3, point 2. Update .gitignore, README and eval/annotations/videos.csv. The docs/add-project-doc branch is merged and can be deleted. Commit: `.gitignore, README.md, videos.csv`
 - [ ] **Everyone**: Label all 9 videos (2-3 each) and cross-check
   Format: docs/annotation-format.md, templates in eval/annotations/. Done when every row in videos.csv says checked. Commit: `eval/annotations/`
-- [ ] **John**: Run the full pipeline on Data_2 and Data_7
+- [x] **John**: Run the full pipeline on Data_2 and Data_7 (done 12/9, eval/results/data2_events.json, data7_events.json)
   Done when eval/results/ has events.json for both videos. Commit: `eval/results/`
-- [ ] **Akmal**: Alert sound + English voice on the driver screen
+- [x] **Akmal**: Alert sound + English voice on the driver screen
   web/driver.html already speaks Mandarin with the browser voice. Add a beep before it (1 for caution, 3 for danger) and an English option. Browser voice needs no install, which also answers the TTS question in plan.md section 7. Commit: `web/driver.html`
-- [ ] **Morris**: List why 4 of 6 labelled crashes are missed
+- [x] **Morris**: List why 4 of 6 labelled crashes are missed (done 12/11: docs/progress-2026-12-15.md section 4; tree crash now caught, 2/6)
   Prep for rule tuning: compare eval/results/v3_crash_compilation_events.json with eval/v3_gt.json using eval/eval_gt.py. For each miss: time, which rule should fire, why it didn't. Commit: `eval/results/missed_events.md`
 
 ## CP2 · Tue Dec 15 · Improve and measure
+
+Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-15.md), section 6.
 
 **Goal:** Fine-tuned YOLO, better accident recall, GPU speed and a score table for every video.
 

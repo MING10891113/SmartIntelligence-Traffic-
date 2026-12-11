@@ -47,22 +47,6 @@
     "message": "Danger: dog #194 on the left is in the path of car #183. Slow down now!"
   },
   {
-    "t": 4.533,
-    "f": 68,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      594.0,
-      342.0,
-      662.0,
-      368.0
-    ],
-    "area_px": 1624,
-    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 9.467
-  },
-  {
     "t": 4.8,
     "f": 72,
     "kind": "ACCIDENT",
@@ -92,6 +76,22 @@
     "message": "Danger: dog #272 on the left is in the path of car #7. Slow down now!"
   },
   {
+    "t": 5.533,
+    "f": 83,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      594.0,
+      342.0,
+      662.0,
+      368.0
+    ],
+    "area_px": 1624,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 9.467
+  },
+  {
     "t": 8.267,
     "f": 124,
     "kind": "ANIMAL_ON_ROAD",
@@ -116,8 +116,8 @@
     "message": "Danger: dog #577 in the middle is in the path of bus #1. Slow down now!"
   },
   {
-    "t": 12.333,
-    "f": 185,
+    "t": 13.467,
+    "f": 202,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
@@ -129,7 +129,7 @@
     ],
     "area_px": 608,
     "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 15.333
+    "t_end": 16.467
   },
   {
     "t": 15.0,
@@ -142,37 +142,5 @@
     ],
     "animal": "dog",
     "message": "Danger: dog #655 on the left is in the path of bus #1. Slow down now!"
-  },
-  {
-    "t": 15.533,
-    "f": 233,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      60.0,
-      330.0,
-      94.0,
-      358.0
-    ],
-    "area_px": 732,
-    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 18.533
-  },
-  {
-    "t": 15.6,
-    "f": 234,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      674.0,
-      348.0,
-      712.0,
-      372.0
-    ],
-    "area_px": 852,
-    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 18.6
   }
 ]

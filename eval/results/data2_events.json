@@ -1,7 +1,24 @@
 [
   {
-    "t": 11.067,
-    "f": 166,
+    "t": 8.467,
+    "f": 127,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      185,
+      278
+    ],
+    "speed_from_to_bh_s": [
+      2.62,
+      0.65
+    ],
+    "decel_s": 0.53,
+    "fell": false,
+    "message": "Possible crash: car #185 stopped abruptly from speed on the left and was briefly hidden (impact or dust), likely hitting a roadside object. Control centre notified; traffic behind, slow down."
+  },
+  {
+    "t": 12.067,
+    "f": 181,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
@@ -16,56 +33,8 @@
     "t_end": 26.0
   },
   {
-    "t": 25.267,
-    "f": 379,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      606.0,
-      260.0,
-      726.0,
-      326.0
-    ],
-    "area_px": 5896,
-    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 28.267
-  },
-  {
-    "t": 25.8,
-    "f": 387,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      400.0,
-      318.0,
-      444.0,
-      350.0
-    ],
-    "area_px": 1112,
-    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 28.8
-  },
-  {
-    "t": 53.733,
-    "f": 806,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      1130.0,
-      364.0,
-      1158.0,
-      396.0
-    ],
-    "area_px": 804,
-    "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 56.733
-  },
-  {
-    "t": 53.867,
-    "f": 808,
+    "t": 54.867,
+    "f": 823,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
@@ -80,24 +49,8 @@
     "t_end": 60.867
   },
   {
-    "t": 53.867,
-    "f": 808,
-    "kind": "FOREIGN_OBJECT",
-    "level": 1,
-    "ids": [],
-    "box": [
-      706.0,
-      306.0,
-      798.0,
-      368.0
-    ],
-    "area_px": 3028,
-    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 56.867
-  },
-  {
-    "t": 54.133,
-    "f": 812,
+    "t": 55.133,
+    "f": 827,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
@@ -109,11 +62,11 @@
     ],
     "area_px": 772,
     "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 57.133
+    "t_end": 60.867
   },
   {
-    "t": 54.933,
-    "f": 824,
+    "t": 55.933,
+    "f": 839,
     "kind": "FOREIGN_OBJECT",
     "level": 1,
     "ids": [],
@@ -125,6 +78,6 @@
     ],
     "area_px": 1316,
     "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
-    "t_end": 57.933
+    "t_end": 60.867
   }
 ]
