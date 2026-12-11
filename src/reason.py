@@ -79,6 +79,7 @@ HIST_STEP_S = 0.5       # fallen-object history: one sample every 0.5 s ...
 HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
 HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
+CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camera itself moved
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
 DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
@@ -266,10 +267,19 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
         def jumped(i):
             return i > 0 and (abs(ws[i] / max(1.0, ws[i - 1]) - 1) > STRUCT_JUMP
                               or abs(hs[i] / max(1.0, hs[i - 1]) - 1) > STRUCT_JUMP)
+        def occluded(r):
+            # another road user covers a good part of the box: what is seen is only part of it
+            x1, y1, x2, y2 = r["xyxy"]
+            a = max(1.0, (x2 - x1) * (y2 - y1))
+            return any(max(0, min(x2, o["xyxy"][2]) - max(x1, o["xyxy"][0])) *
+                       max(0, min(y2, o["xyxy"][3]) - max(y1, o["xyxy"][1])) > 0.15 * a
+                       for o in by_frame[r["f"]] if o["id"] not in own_ids and o["cls"] in ROAD_USERS)
+        # a box that jumps in size while it runs along structure or behind another road user is
+        # being truncated, not moving (v010: a car emerging from behind a pedestrian "braked hard")
         clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
                 or r["xyxy"][1] < 0.005 * height or r["xyxy"][3] > 0.99 * height
                 or ((jumped(i) or jumped(i + 1) if i + 1 < len(rows) else jumped(i))
-                    and on_structure(r, struct, width, height)) for i, r in enumerate(rows)]
+                    and (on_structure(r, struct, width, height) or occluded(r))) for i, r in enumerate(rows)]
         raw = [smooth_speed(ts, cs, hs, i) for i in range(len(rows))]
         for i in range(len(rows)):
             j = i
@@ -509,6 +519,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     shot_start = 0
     history = []                                  # (t, grey frame, occupied mask) every HIST_STEP_S
     pending = []                                  # (t, blob mask, event) waiting for confirmation
+    prev_g, cam_moved_t = None, -1e9              # last time the whole picture shifted (hand-held / pan)
     hist_every = max(1, int(round(HIST_STEP_S * fps_out)))
 
     def sobel(img):
@@ -562,11 +573,20 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             shot_start = f
             history = []
             pending = []
+            cam_moved_t = -1e9                    # a new shot starts a new history
         free = (1 - boxes)
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
         trail = np.where(moving > 0, 0, trail + 1)
         t = f / fps_out
+        # a hand-held or panning camera shifts the whole picture, so every edge "differs from its
+        # history" (v010: zebra stripes and a far traffic-light pole reported as debris). The rule is
+        # for fixed cameras: pause while the picture has moved within the history window.
+        if prev_g is not None and f not in cutset:
+            (dx, dy), _ = cv2.phaseCorrelate(prev_g, g)
+            if np.hypot(dx, dy) > CAM_SHIFT_PX:
+                cam_moved_t = t
+        prev_g = g
         if (f - shot_start) % hist_every == 0:
             history.append((t, np.clip(g, 0, 255).astype(np.uint8), boxes.copy()))
             if t - history[0][0] > HIST_MAX_AGE_S + HIST_STEP_S:
@@ -613,7 +633,10 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 active.append(pev)
         stable = cv2.dilate(stable, np.ones((9, 9), np.uint8))   # merge a field of debris specks into one patch
         night = float(np.median(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))) < 70
-        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night:   # headlights repaint the road at night
+        cam_still = t - cam_moved_t > HIST_MAX_AGE_S
+        if not cam_still:
+            pending.clear()
+        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night and cam_still:   # headlights repaint the road at night
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
