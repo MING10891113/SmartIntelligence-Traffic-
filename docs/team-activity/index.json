@@ -1,5 +1,32 @@
 [
   {
+    "id": "48835378098",
+    "branch": "claude/ablation",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "3f43a9a8ad71b65861f7590f3bded21618c93d6c",
+    "after": "7c5478e576d9ee35fac1100bc2d0ef7e1847a00d",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 01:21:45 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:21:53 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48835378098",
+    "commits": [
+      {
+        "sha": "3d84ec510a7e785ffd58f39f755dae4278080525",
+        "message": "消融實驗結果與 D（停在車道中）的結論寫入進度文件",
+        "author_login": "claude"
+      },
+      {
+        "sha": "7c5478e576d9ee35fac1100bc2d0ef7e1847a00d",
+        "message": "Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48835378098.md"
+  },
+  {
     "id": "48831519874",
     "branch": "claude/ablation",
     "actor": "ccalice07",
