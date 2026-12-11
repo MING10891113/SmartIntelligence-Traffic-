@@ -1,0 +1,16 @@
+video_id,start,end,kind,objects,position,direction,desc,annotator,note
+data2,0:08.0,0:10.0,ACCIDENT,car+tree,左側,從右往左,汽車高速撞上路邊的樹,v3_gt,由 eval/v3_gt.json 轉入
+data2,0:09.5,0:26.0,FOREIGN_OBJECT,tree,左側車道,,撞倒的樹橫在車道上（到鏡頭切換為止）,Claude,依畫面新增：撞樹後樹倒在路上，屬路面障礙
+data2,0:55.0,0:57.5,FOREIGN_OBJECT,truck,中間,,卡車掉落物品,v3_gt,由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）
+data2,1:02.5,1:04.5,MOTO_CRASH,motorcycle,右上,,右上角騎士翻車、人飛出,v3_gt,由 eval/v3_gt.json 轉入
+data2,1:10.5,1:12.5,NO_ALERT,,右側,,#949 是路上裝置，不是卡車,v3_gt,由 eval/v3_gt.json 轉入；系統曾誤判成卡車
+data2,1:21.5,1:23.5,MOTO_CRASH,motorcycle+car,上方,,騎士翻車並躲到白色汽車後方,v3_gt,由 eval/v3_gt.json 轉入
+data2,1:26.0,1:35.0,NO_ALERT,,右上,,右上角是樹枝，沒有車輛,v3_gt,由 eval/v3_gt.json 轉入
+data2,1:52.5,1:54.5,HARD_DECEL,car,上方,朝鏡頭,車輛在道路中急停,v3_gt,由 eval/v3_gt.json 轉入；車朝鏡頭方向減速
+data2,2:20.5,2:22.5,MOTO_CRASH,motorcycle,右側,,騎士翻車（右側騎士，應被標示與警告）,v3_gt,由 eval/v3_gt.json 轉入
+data2,2:22.5,2:24.5,NO_ALERT,,,,機車 #1572 一直停在原地,v3_gt,由 eval/v3_gt.json 轉入
+data7,0:00.0,1:00.0,NO_ALERT,,,,正常車流：公車與貨車轉彎、紅燈時機車停等，整段沒有事件,Claude,整支都不該有警示；12/9 前曾有 5 則掉落物誤報
+v010,0:00.0,0:16.0,ANIMAL_ON_ROAD,deer,左側到中間,從左往右,多隻鹿在斑馬線與車道上走動，公車與汽車在旁通過,Claude,手持鏡頭（大致固定）；14 秒後鏡頭開始移動，但遠處車道上仍有一隻鹿
+v011,0:00.0,0:05.0,ANIMAL_ON_ROAD,dog,正前方到左側,從左往右,黑狗走過前方斑馬線後停在左側車道邊,Claude,車內手機拍攝（dashcam）
+v011,0:07.0,0:12.0,ANIMAL_ON_ROAD,dog,左側,,黑狗在左側斑馬線旁的車道邊緣，車輛從旁通過,Claude,鏡頭晃動大，時間抓寬
+v011,0:14.0,0:20.5,ANIMAL_ON_ROAD,dog+dog,正前方,從左往右,黑狗跟著行人過斑馬線，接著棕狗也走過,Claude,

@@ -1,0 +1,55 @@
+{
+ "_note": "v011 ground truth from events.csv (times = original video timeline, seconds)",
+ "video": {
+  "video_id": "v011",
+  "file_name": "v011_dogs_crosswalk.mp4",
+  "source_url": "",
+  "camera": "dashcam",
+  "duration": "0:20",
+  "weather": "sunny",
+  "light": "day",
+  "north": "",
+  "annotator": "Claude",
+  "status": "done",
+  "cloud": "release:v011.mp4",
+  "size_mb": "2.4",
+  "sha256": "b1e601c5de44c5740f577c7c8f285ee7970e8ab49c88072b438ec3ace77d6dda"
+ },
+ "events": [
+  {
+   "id": "v011_14",
+   "t0": 0.0,
+   "t1": 5.0,
+   "desc": "黑狗走過前方斑馬線後停在左側車道邊",
+   "objects": "dog",
+   "position": "正前方到左側",
+   "direction": "從左往右",
+   "annotator": "Claude",
+   "note": "車內手機拍攝（dashcam）",
+   "kind": "ANIMAL_ON_ROAD"
+  },
+  {
+   "id": "v011_15",
+   "t0": 7.0,
+   "t1": 12.0,
+   "desc": "黑狗在左側斑馬線旁的車道邊緣，車輛從旁通過",
+   "objects": "dog",
+   "position": "左側",
+   "annotator": "Claude",
+   "note": "鏡頭晃動大，時間抓寬",
+   "kind": "ANIMAL_ON_ROAD"
+  },
+  {
+   "id": "v011_16",
+   "t0": 14.0,
+   "t1": 20.5,
+   "desc": "黑狗跟著行人過斑馬線，接著棕狗也走過",
+   "objects": "dog+dog",
+   "position": "正前方",
+   "direction": "從左往右",
+   "annotator": "Claude",
+   "kind": "ANIMAL_ON_ROAD"
+  }
+ ],
+ "must_not_alert": []
+}

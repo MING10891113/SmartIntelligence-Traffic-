@@ -1,0 +1,29 @@
+{
+ "_note": "data7 ground truth from events.csv (times = original video timeline, seconds)",
+ "video": {
+  "video_id": "data7",
+  "file_name": "third_person/Data_7.mp4",
+  "source_url": "",
+  "camera": "fixed",
+  "duration": "1:00",
+  "weather": "cloudy",
+  "light": "day",
+  "north": "",
+  "annotator": "Claude",
+  "status": "done",
+  "cloud": "release:data7.mp4",
+  "size_mb": "18.3",
+  "sha256": "9bd9e4a2a4ac904185e6f7093b53775d6fbd0c44a6ff2cc77543f5a50ef4a51d"
+ },
+ "events": [],
+ "must_not_alert": [
+  {
+   "id": "data7_12",
+   "t0": 0.0,
+   "t1": 60.0,
+   "desc": "正常車流：公車與貨車轉彎、紅燈時機車停等，整段沒有事件",
+   "annotator": "Claude",
+   "note": "整支都不該有警示；12/9 前曾有 5 則掉落物誤報"
+  }
+ ]
+}
