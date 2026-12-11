@@ -32,5 +32,17 @@
     ],
     "animal": "dog",
     "message": "Danger: dog #118 on the left is in the path of car #121. Slow down now!"
+  },
+  {
+    "t": 16.267,
+    "f": 244,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      118,
+      120
+    ],
+    "animal": "dog",
+    "message": "Danger: dog #118 in the middle is in the path of car #120. Slow down now!"
   }
 ]

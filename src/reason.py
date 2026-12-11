@@ -79,6 +79,7 @@ HIST_STEP_S = 0.5       # fallen-object history: one sample every 0.5 s ...
 HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
 HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
+ANIMAL_REPEAT_S = 4.0   # an animal still in view this long after its last alert is reported again
 CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camera itself moved
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
@@ -777,38 +778,46 @@ def loss_of_control_events(tracks, width, height):
 # ---------------------------------------------------------------- animals
 def animal_events(segs, width, height, static_ids=frozenset()):
     """ANIMAL_ON_ROAD: a dog/cat/horse/sheep/cow seen for a moment with decent confidence.
-    L2 when a moving vehicle is close and closing in on it."""
+    L2 when a moving vehicle is close and closing in on it. An animal that is still in view
+    ANIMAL_REPEAT_S after its last alert is reported again (v011: a dog first seen at the kerb
+    later walked across the road right in front and got no second warning)."""
     events = []
     vehicles = [rows for rows in segs.values() if track_class(rows) in VEHICLES and not is_static(rows)]
     for rows in segs.values():
         cls = track_class(rows)
         if cls not in ANIMALS or len(rows) < 3 or np.mean([r["conf"] for r in rows]) < 0.35:
             continue
-        r = rows[min(2, len(rows) - 1)]          # third sighting: past a one-frame flicker
-        ax, ay = (r["xyxy"][0] + r["xyxy"][2]) / 2, (r["xyxy"][1] + r["xyxy"][3]) / 2
-        ah = max(1.0, r["xyxy"][3] - r["xyxy"][1])
-        danger = None
-        for v in vehicles:
-            near = [x for x in v if abs(x["t"] - r["t"]) <= 0.6]
-            if len(near) < 2:
-                continue
-            d = [np.hypot((x["xyxy"][0] + x["xyxy"][2]) / 2 - ax, (x["xyxy"][1] + x["xyxy"][3]) / 2 - ay) for x in near]
-            if min(d) < 3 * max(ah, near[-1]["xyxy"][3] - near[-1]["xyxy"][1]) and d[-1] < d[0]:
-                danger = near[-1]
-                break
-        where = side_of(ax, width)
-        if danger:
-            msg = (f"危險：畫面{where}的{ZH[cls]} #{r['id']} 正位於{cname(danger['cls'])} #{danger['id']} "
-                   f"行進路線附近，請立即減速！" if LANG == "zh" else
-                   f"Danger: {cname(cls)} #{r['id']} {where} is in the path of {cname(danger['cls'])} #{danger['id']}. "
-                   f"Slow down now!")
-            level, ids = 2, sorted({x["id"] for x in rows}) + [danger["id"]]
-        else:
-            msg = (f"注意：畫面{where}有{ZH[cls]}闖入道路，請減速慢行。" if LANG == "zh" else
-                   f"Caution: a {cname(cls)} has entered the road {where}. Slow down.")
-            level, ids = 1, sorted({x["id"] for x in rows})
-        events.append({"t": r["t"], "f": r["f"], "kind": "ANIMAL_ON_ROAD", "level": level, "ids": ids,
-                       "animal": cls, "message": msg, "_xy": (ax, ay, ah)})
+        # third sighting (past a one-frame flicker), then again every ANIMAL_REPEAT_S while it stays
+        picks, last = [], None
+        for k in range(2, len(rows)):
+            if last is None or (ANIMAL_REPEAT_S and rows[k]["t"] - last >= ANIMAL_REPEAT_S):
+                picks.append(rows[k])
+                last = rows[k]["t"]
+        for r in picks:
+            ax, ay = (r["xyxy"][0] + r["xyxy"][2]) / 2, (r["xyxy"][1] + r["xyxy"][3]) / 2
+            ah = max(1.0, r["xyxy"][3] - r["xyxy"][1])
+            danger = None
+            for v in vehicles:
+                near = [x for x in v if abs(x["t"] - r["t"]) <= 0.6]
+                if len(near) < 2:
+                    continue
+                d = [np.hypot((x["xyxy"][0] + x["xyxy"][2]) / 2 - ax, (x["xyxy"][1] + x["xyxy"][3]) / 2 - ay) for x in near]
+                if min(d) < 3 * max(ah, near[-1]["xyxy"][3] - near[-1]["xyxy"][1]) and d[-1] < d[0]:
+                    danger = near[-1]
+                    break
+            where = side_of(ax, width)
+            if danger:
+                msg = (f"危險：畫面{where}的{ZH[cls]} #{r['id']} 正位於{cname(danger['cls'])} #{danger['id']} "
+                       f"行進路線附近，請立即減速！" if LANG == "zh" else
+                       f"Danger: {cname(cls)} #{r['id']} {where} is in the path of {cname(danger['cls'])} #{danger['id']}. "
+                       f"Slow down now!")
+                level, ids = 2, sorted({x["id"] for x in rows}) + [danger["id"]]
+            else:
+                msg = (f"注意：畫面{where}有{ZH[cls]}闖入道路，請減速慢行。" if LANG == "zh" else
+                       f"Caution: a {cname(cls)} has entered the road {where}. Slow down.")
+                level, ids = 1, sorted({x["id"] for x in rows})
+            events.append({"t": r["t"], "f": r["f"], "kind": "ANIMAL_ON_ROAD", "level": level, "ids": ids,
+                           "animal": cls, "message": msg, "_xy": (ax, ay, ah)})
     return events
 
 

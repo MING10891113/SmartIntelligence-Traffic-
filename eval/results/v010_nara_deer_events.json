@@ -59,28 +59,64 @@
     "message": "Danger: dog #272 on the left is in the path of car #7. Slow down now!"
   },
   {
-    "t": 8.267,
-    "f": 124,
+    "t": 8.2,
+    "f": 123,
     "kind": "ANIMAL_ON_ROAD",
     "level": 2,
     "ids": [
-      411,
+      10,
       1
     ],
     "animal": "cow",
-    "message": "Danger: cow #411 on the left is in the path of bus #1. Slow down now!"
+    "message": "Danger: cow #10 in the middle is in the path of bus #1. Slow down now!"
   },
   {
-    "t": 12.267,
-    "f": 184,
+    "t": 8.2,
+    "f": 123,
     "kind": "ANIMAL_ON_ROAD",
     "level": 2,
     "ids": [
-      577,
+      15,
+      1
+    ],
+    "animal": "cow",
+    "message": "Danger: cow #15 on the left is in the path of bus #1. Slow down now!"
+  },
+  {
+    "t": 8.2,
+    "f": 123,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      16,
       1
     ],
     "animal": "dog",
-    "message": "Danger: dog #577 in the middle is in the path of bus #1. Slow down now!"
+    "message": "Danger: dog #16 on the left is in the path of bus #1. Slow down now!"
+  },
+  {
+    "t": 12.2,
+    "f": 183,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      10,
+      1
+    ],
+    "animal": "cow",
+    "message": "Danger: cow #10 in the middle is in the path of bus #1. Slow down now!"
+  },
+  {
+    "t": 12.2,
+    "f": 183,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      15,
+      1
+    ],
+    "animal": "cow",
+    "message": "Danger: cow #15 on the left is in the path of bus #1. Slow down now!"
   },
   {
     "t": 15.0,
