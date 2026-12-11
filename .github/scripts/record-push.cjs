@@ -112,7 +112,7 @@ module.exports = async function recordPush({github, context, core}) {
     readme=readme.replace(/^- 更新帳號：.*$/m,`- 更新帳號：[@${latest.actor}](https://github.com/${latest.actor})（觸發上傳者；整理者 github-actions[bot]）`)
       .replace(/^- 更新時間：.*$/m,`- 更新時間：${latest.workflow_created_at_taipei}（Asia/Taipei；工作流程建立時間）`);
     readme=block(readme,`## 自動組員更新紀錄\n\n最近上傳者：${escape(latest.actor)}；時間：${latest.workflow_created_at_taipei}。\n\n[每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)\n\n`+
-      '| 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |\n|---|---|---|\n'+index.slice(0,30).map(r=>`| ${r.workflow_created_at_taipei} | ${escape(r.actor)} | [${escape(r.commits.map(c=>c.message).join('；'))}](docs/team-activity/${r.detail}) |`).join('\n'));
+      '| 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |\n|---|---|---|\n'+index.slice(0,100).map(r=>`| ${r.workflow_created_at_taipei} | ${escape(r.actor)} | [${escape(r.commits.map(c=>c.message).join('；'))}](docs/team-activity/${r.detail}) |`).join('\n'));
     const baseTree=(await github.rest.git.getCommit({...base,commit_sha:head})).data.tree.sha;
     const contents={[path]:JSON.stringify(index,null,2)+'\n',[file]:detail,
       'docs/team-activity/README.md':table.join('\n')+'\n','README.md':readme};
