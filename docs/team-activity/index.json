@@ -1,5 +1,27 @@
 [
   {
+    "id": "48814486306",
+    "branch": "claude/far-riders",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "14830187f5f5eef01378f354da46d6fc9fd10340",
+    "after": "aa46d9f03c1fb4f7dc748308376fa89c5d156da4",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 23:31:22 +08:00",
+    "recorded_at_taipei": "2026-12-11 23:31:30 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48814486306",
+    "commits": [
+      {
+        "sha": "aa46d9f03c1fb4f7dc748308376fa89c5d156da4",
+        "message": "v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48814486306.md"
+  },
+  {
     "id": "48754024462",
     "branch": "claude/far-riders",
     "actor": "ccalice07",

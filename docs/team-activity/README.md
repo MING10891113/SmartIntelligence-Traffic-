@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-11 23:31:22 +08:00 | ccalice07 | claude/far-riders | v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷 | [查看](pushes/48814486306.md) |
 | 2026-12-11 17:26:00 +08:00 | ccalice07 | claude/far-riders | （驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報 | [查看](pushes/48754024462.md) |
 | 2026-12-11 17:10:09 +08:00 | ccalice07 | main | 事故召回：修正撞樹漏抓；掉落物加 1 秒確認；12/15 進度報告、更新各影片結果與 README 進度、時程；Merge branch 'claude/accident-recall' | [查看](pushes/48751523095.md) |
 | 2026-12-10 14:45:44 +08:00 | ccalice07 | main | 掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照 | [查看](pushes/48489978860.md) |
