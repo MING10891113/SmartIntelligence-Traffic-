@@ -1,5 +1,27 @@
 [
   {
+    "id": "48831519874",
+    "branch": "claude/ablation",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "82fe2118c1e84a34ac9e86fe1065dc28baf7e335",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-12 01:01:16 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:01:23 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48831519874",
+    "commits": [
+      {
+        "sha": "82fe2118c1e84a34ac9e86fe1065dc28baf7e335",
+        "message": "消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48831519874.md"
+  },
+  {
     "id": "48814544762",
     "branch": "main",
     "actor": "ccalice07",
