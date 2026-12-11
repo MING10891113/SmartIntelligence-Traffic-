@@ -287,7 +287,7 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             a = max(1.0, (x2 - x1) * (y2 - y1))
             return any(max(0, min(x2, o["xyxy"][2]) - max(x1, o["xyxy"][0])) *
                        max(0, min(y2, o["xyxy"][3]) - max(y1, o["xyxy"][1])) > 0.15 * a
-                       for o in by_frame[r["f"]] if o["id"] not in own_ids and o["cls"] in ROAD_USERS)
+                       for o in by_frame.get(r["f"], ()) if o["id"] not in own_ids and o["cls"] in ROAD_USERS)
         # a box that jumps in size while it runs along structure or behind another road user is
         # being truncated, not moving (v010: a car emerging from behind a pedestrian "braked hard")
         clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
