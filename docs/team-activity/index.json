@@ -1,5 +1,27 @@
 [
   {
+    "id": "48975830456",
+    "branch": "ming/image-enhance",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "89cf936bcc81d4ed70db79f6f3f1ec1fc3734601",
+    "after": "36dcba93e73a58acc549654bbe79eba398e05fd7",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 20:45:27 +08:00",
+    "recorded_at_taipei": "2026-12-12 20:45:34 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48975830456",
+    "commits": [
+      {
+        "sha": "36dcba93e73a58acc549654bbe79eba398e05fd7",
+        "message": "重跑確認：加入 noise 後，Data_2、Data_7 開 --enhance auto 的警示與不開完全相同",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48975830456.md"
+  },
+  {
     "id": "48964230283",
     "branch": "ming/image-enhance",
     "actor": "MING10891113",
