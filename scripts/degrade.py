@@ -7,6 +7,9 @@ src/enhance.py and the detector (report section 4.3).
     glare  night, plus 2-4 headlight blobs with a soft halo
     jpeg   JPEG quality 8 (heavy 8x8 blocks, like a low-bitrate stream)
     blur   Gaussian blur sigma 2.5 (out-of-focus or dirty lens)
+    noise0002, noise0005, noise0010
+           Gaussian sensor noise with variance 0.002 / 0.005 / 0.010 on a 0-1 scale
+           (MATLAB imnoise(I, 'gaussian', 0, v)): sigma 11 / 18 / 26 grey levels
 
 Frames:  from degrade import degrade; bad = degrade(frame, "rain", seed=idx)
 Videos:  python scripts/degrade.py in.mp4 out.mp4 --kind rain [--max-s 30]
@@ -16,7 +19,8 @@ import argparse
 import cv2
 import numpy as np
 
-KINDS = ("rain", "night", "glare", "jpeg", "blur")
+NOISE_VAR = {"noise0002": 0.002, "noise0005": 0.005, "noise0010": 0.010}
+KINDS = ("rain", "night", "glare", "jpeg", "blur") + tuple(NOISE_VAR)
 
 
 def _night(img, rng):
@@ -56,6 +60,10 @@ def degrade(img, kind, seed=0):
         return cv2.imdecode(buf, cv2.IMREAD_COLOR)
     if kind == "blur":
         return cv2.GaussianBlur(img, (0, 0), 2.5)
+    if kind in NOISE_VAR:
+        sigma = 255.0 * NOISE_VAR[kind] ** 0.5
+        return np.clip(img.astype(np.float32) + rng.normal(0, sigma, img.shape).astype(np.float32),
+                       0, 255).astype(np.uint8)
     raise ValueError(f"unknown kind {kind} (use {', '.join(KINDS)})")
 
 

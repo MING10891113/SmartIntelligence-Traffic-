@@ -1,10 +1,11 @@
 """
-Image clean-up before YOLO: rain, night, headlight glare, compression artefacts, blur.
+Image clean-up before YOLO: rain, night, headlight glare, compression artefacts, sensor noise, blur.
 
 Each step is cheap (OpenCV only, a few ms at 720p) so it can run in real time:
 
     rain   bright thin streaks that a 5x5 median removes are replaced by the median
     jpeg   8x8 block edges are smoothed with an edge-keeping bilateral filter at half size
+    noise  grainy sensor noise: two bilateral passes whose strength follows the measured noise
     night  sensor noise is smoothed, then dark frames are brightened with a gamma chosen from
            the mean brightness, on the lightness channel only so colours do not shift
     glare  the brightest tones (headlights, reflections) are compressed so the car body
@@ -23,7 +24,7 @@ Only the YOLO input changes: flashing-light and debris checks still look at the 
 import cv2
 import numpy as np
 
-STEPS = ("rain", "jpeg", "night", "glare", "blur")
+STEPS = ("rain", "jpeg", "noise", "night", "glare", "blur")
 
 # auto thresholds, measured on clean and degraded frames (scripts/eval_enhance.py)
 DARK_MEDIAN = 60        # median brightness (0-255) below this counts as night
@@ -32,6 +33,7 @@ GLARE_LOW = 40          # ... this and whose median is below ...
 GLARE_MEDIAN = 90       # ... this (bright sky or a white car in daylight is not glare)
 BLUR_VAR = 80.0         # variance of the Laplacian at 640 px wide below this counts as blurred
 BLOCK_RATIO = 1.25      # gradient on 8x8 block borders / elsewhere above this counts as compressed
+NOISE_SIGMA = 5.0       # estimated noise (grey levels) above this counts as noisy; clean video is 0-3
 RAIN_FRAC = 0.02        # share of pixels on thin, bright, near-vertical streaks
 
 
@@ -74,6 +76,14 @@ def _inside_bars(gray, level=12):
     return slice(rows[0], rows[-1] + 1), slice(cols[0], cols[-1] + 1)
 
 
+def noise_sigma(gray):
+    """Immerkaer's fast estimate of Gaussian noise (grey levels). It reads about 2/3 of the true
+    sigma on our footage because of clipping and texture; NOISE_SIGMA is set on this scale."""
+    k = np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], np.float32)
+    r = cv2.filter2D(gray.astype(np.float32), -1, k)[1:-1, 1:-1]
+    return float(np.sqrt(np.pi / 2) * np.abs(r).mean() / 6)
+
+
 def measure(img):
     """Numbers auto mode decides on. Also useful in reports."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -91,7 +101,8 @@ def measure(img):
     block = float(on / max(off, 1e-3))
     streak, _ = _streaks(g)
     rain = float(cv2.morphologyEx(streak, cv2.MORPH_OPEN, np.ones((5, 1), np.uint8)).mean())   # falling, not texture
-    return {"mean": round(mean, 1), "median": float(np.median(g)), "low": float(np.percentile(g, 25)), "saturated": round(sat, 4), "sharpness": round(lap, 1),
+    noise = noise_sigma(gray[rs, cs])
+    return {"mean": round(mean, 1), "noise": round(noise, 2), "median": float(np.median(g)), "low": float(np.percentile(g, 25)), "saturated": round(sat, 4), "sharpness": round(lap, 1),
             "blockiness": round(block, 3), "streaks": round(rain, 4)}
 
 
@@ -102,6 +113,8 @@ def choose(m):
         out.append("rain")
     if m["blockiness"] > BLOCK_RATIO:
         out.append("jpeg")
+    if m["noise"] > NOISE_SIGMA:
+        out.append("noise")
     if m["median"] < DARK_MEDIAN:
         out.append("night")
     if m["saturated"] > GLARE_FRAC and m["low"] < GLARE_LOW and m["median"] < GLARE_MEDIAN:
@@ -134,6 +147,16 @@ def deblock(img):
 
 def denoise(img):
     return cv2.bilateralFilter(img, 5, 30, 5)
+
+
+def denoise_strong(img, est=None):
+    """Two 5x5 bilateral passes; colour range 2x the true noise (about 3x the estimate).
+    Tried at 0.002/0.005/0.010 noise: beat one pass, a Gaussian, a 3x3 median and
+    half-size non-local means (which also took 200 ms)."""
+    if est is None:
+        est = noise_sigma(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    c = float(np.clip(3.0 * est, 10, 90))
+    return cv2.bilateralFilter(cv2.bilateralFilter(img, 5, c, 5), 5, c, 5)
 
 
 def _tone_lut(mean, night, glare):
@@ -171,7 +194,9 @@ def apply(img, steps):
         out = derain(out)
     if "jpeg" in steps:
         out = deblock(out)
-    elif "night" in steps:                    # brightening also brightens sensor noise
+    if "noise" in steps:
+        out = denoise_strong(out)
+    elif "night" in steps and "jpeg" not in steps:   # brightening also brightens sensor noise
         out = denoise(out)
     if "night" in steps or "glare" in steps:
         out = tone(out, "night" in steps, "glare" in steps)

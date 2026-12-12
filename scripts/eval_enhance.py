@@ -32,7 +32,8 @@ from degrade import KINDS, degrade   # noqa: E402
 
 CLASSES = [0, 1, 2, 3, 5, 7, 15, 16, 17, 18, 19]
 GROUP = {0: "person", 1: "two", 3: "two", 2: "veh", 5: "veh", 7: "veh"}   # car/bus/truck are often swapped
-STEP_FOR = {"rain": ("rain",), "night": ("night",), "glare": ("night", "glare"), "jpeg": ("jpeg",), "blur": ("blur",)}
+STEP_FOR = {"rain": ("rain",), "night": ("night",), "glare": ("night", "glare"), "jpeg": ("jpeg",), "blur": ("blur",),
+            "noise0002": ("noise",), "noise0005": ("noise",), "noise0010": ("noise",)}
 DEFAULT = ["data/third_person/Data_7.mp4", "data/third_person/Data_2.mp4", "data/v010_nara_deer.mp4"]
 
 
@@ -120,7 +121,7 @@ def main():
             if row != "clean":
                 t0 = time.perf_counter()
                 variants["right step"] = E.apply(bad, STEP_FOR[row])
-                cost[row].append(time.perf_counter() - t0)
+                cost["+".join(STEP_FOR[row])].append(time.perf_counter() - t0)
             for k, im in variants.items():
                 acc[row, k] += score(ref, detect(model, im, 0.15, a.imgsz))
         if (i + 1) % 8 == 0:
@@ -150,7 +151,7 @@ def main():
     lines.append("| Steps | ms (median) |")
     lines.append("|---|---|")
     for k, v in cost.items():
-        lines.append(f"| {k if k == 'auto' else '+'.join(STEP_FOR[k])} | {1000 * np.median(v):.1f} |")
+        lines.append(f"| {k} | {1000 * np.median(v):.1f} |")
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
