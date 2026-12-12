@@ -4,14 +4,18 @@ Roles and timeline: [plan.md](../plan.md), sections 4 and 5. Final presentation:
 
 Tick a box (edit this file on GitHub, or locally and push) when the task is merged into main, or done for tasks without code.
 
+**Status updated Sat Dec 12.** Notes in *italics* say where each open task stands. New tasks found since Dec 11 are in [Added Dec 12](#added-dec-12) at the end.
+
 ## CP0 · Tue Dec 1 · Plan and setup
 
 **Goal:** Agree on roles and the final date. Everyone can download the videos and run the project.
 
 - [ ] **Everyone**: Download the videos and run the project once
   pip install -r requirements.txt, then python scripts/videos.py pull (Windows: scripts\windows\videos_pull.bat), then python scripts/run_pipeline.py "data/third_person/Data_7.mp4" --max-frames 300. Post any error in the group chat.
+  *Dec 12: MING ran it on Dec 1 on a laptop (CPU only; live alerts need yolo11n or 640 px to reach 8 fps). Others not confirmed.*
 - [ ] **Everyone**: Confirm roles and the final date at the meeting
   plan.md section 7. Final presentation is Tue Dec 22. After the meeting Alice changes the plan status to confirmed.
+  *Dec 12: plan.md still says "draft"; section 7 still has 3 open questions (roles, report format, TTS). The TTS question is answered: the browser voice on /driver.*
 - [x] **Akmal**: Put the weekly checklists on GitHub
   Pull request: docs/checklist.md with tick boxes per checkpoint, and the final date plus a link in plan.md. Commit: `docs/checklist.md, plan.md`
 
@@ -23,6 +27,7 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
   plan.md section 3, point 2. Update .gitignore, README and eval/annotations/videos.csv. The docs/add-project-doc branch is merged and can be deleted. Commit: `.gitignore, README.md, videos.csv`
 - [ ] **Everyone**: Label all 9 videos (2-3 each) and cross-check
   Format: docs/annotation-format.md, templates in eval/annotations/. Done when every row in videos.csv says checked. Commit: `eval/annotations/`
+  *Dec 12: 4 videos in videos.csv. data7, v010, v011 checked by Morris (12/12). **data2 still waits for a teammate check** (status done, labelled by Claude). The other 5 videos (v3 crash compilation and the rest, labels only in eval/v3_gt.json) are not in videos.csv / events.csv yet.*
 - [x] **John**: Run the full pipeline on Data_2 and Data_7 (done 12/9, eval/results/data2_events.json, data7_events.json)
   Done when eval/results/ has events.json for both videos. Commit: `eval/results/`
 - [x] **Akmal**: Alert sound + English voice on the driver screen
@@ -38,14 +43,19 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 
 - [ ] **John**: Bigger detector, then fine-tune YOLO, on Google Colab (T4)
   No one has an NVIDIA GPU: [colab.md](colab.md) sections 2-3. First try yolo11x and --tile-top on Data_2 (baseline recall 3/7; misses at 62.5, 81.5, 140.5 s), then fine-tune if time allows. Before/after recall and Data_7 false alarms in the commit message. Commit: `eval/results/`, README
+  *Dec 12: not started. On CPU, --tile-top 0.5 alone kept the 140.5 s rider for 3.2 s but still missed it (progress doc section 7A). This is the main lever left for recall.*
 - [ ] **Morris**: Tune rules from the labels: accident recall above 2/6
   No more false alarms than before. Put the numbers in the commit message, e.g. 'brake threshold 0.3 to 0.25, recall 2/6 to 3/6'. Commit: `src/reason.py`
+  *Dec 12: partly done on Dec 11 (Claude): Data_2 3/7 with 0 false alarms, v010 type errors 3 to 0, v011 3/3, ablation table done. Still open: the 112.5 s stop (rule D needs stop-line positions, not merged) and the false alarms in the ambulance clips (see Added Dec 12).*
 - [ ] **Akmal**: Measure GPU speed on Google Colab (T4)
   No one has an NVIDIA GPU, so use Colab: [colab.md](colab.md) section 1. Put fps and latency in README, marked "Colab T4". Commit: `README.md`
+  *Dec 12: not started; README has no Colab numbers. For reference, laptop CPU: about 2.3 fps with yolo11s at 960 (too slow for alerts), about 8.6 fps at 640.*
 - [ ] **Alice**: Score table for every video
   Recall and false alarms per video, in README's progress section. Commit: `README.md, eval/results/`
+  *Dec 12: the table exists in progress-2026-12-15.md sections 3 and 7 (data2, data7, v010, v011) but not in README yet. Add the 3 ambulance clips once they are labelled.*
 - [ ] **Everyone**: Merge all pull requests into main by Sun Dec 13 (due Sun Dec 13)
   Then one person runs the pipeline from a fresh clone of main.
+  *Dec 12: no open pull requests. Branches already merged or closed and safe to delete: `docs/add-project-doc`, `morris/python313-ssl-fix`, `akmal/beep-replay-picker`, `akmal/one-click-bats`, `MING10891113-patch-1`, `ming/review-direct-pushes`, `claude/ablation`, `claude/far-riders`, `claude/fallen-object-fp`. `claude/youthful-planck-pcxf48` (old Data_2/Data_7 draft labels) is replaced by events.csv and can go too. Fresh-clone run still to do.*
 
 ## Final · Tue Dec 22 · Enhance, write, present
 
@@ -58,11 +68,37 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 - [ ] **Akmal**: Live demo: camera stream to driver screen with voice (due Sun Dec 20)
   scripts/windows/run_web.bat taipei:<camera> or a webcam; a phone opens /driver. Record a backup video in case Wi-Fi fails. Commit: `docs/ (demo video link)`
 - [ ] **Everyone**: Report chapter drafts in docs/report/ (due Sat Dec 19)
+  *Dec 12: docs/report/ does not exist yet.*
   Alice 1, 3.2, 4.1-4.2, 6. John 3.3, 4.3. Morris 3.4, 4.4. Akmal 3.1, 5. Everyone: 2 (related work for your own module). Commit: `docs/report/`
 - [ ] **Alice**: Final report and final slides
   Merge the chapters, final numbers, demo video. Commit: `docs/report/, docs/presentation/`
 - [ ] **Everyone**: Rehearse Mon Dec 21, present Tue Dec 22
   Everyone speaks; run the demo live once at rehearsal.
+
+## Added Dec 12
+
+Found while testing three new ambulance clips from TestSet (amb06, amb17, amb20; all three are crashes involving an ambulance). Best possible setting: yolo11s at 960, every frame analysed.
+
+| Clip | What happens | System result |
+|---|---|---|
+| amb06 | ~7 s: ambulance enters from the left and hits a white car | Caught as HARD_DECEL (L1) at 7.5 s, should be ACCIDENT (L2). 5 false MOTO_CRASH at 26-51 s: bystanders walking, crouching, running |
+| amb17 | ~10-12 s: ambulance rolls over, far right | Missed. 1 false HARD_DECEL on a parked car at 11 s |
+| amb20 | ~5-6 s: ambulance hit and overturned, far top left | Missed. Ambulance detected as truck, lost once overturned |
+
+No EMERGENCY_VEHICLE alert in any of them (daylight, no visible flashing lights).
+
+- [ ] **Morris**: Pedestrians must not trigger MOTO_CRASH
+  amb06: 5 false L2 alerts from bystanders. Require a motorcycle or bicycle track next to the rider. Check Data_2 recall stays 3/7. Commit: `src/reason.py`
+- [ ] **Morris**: Parked cars must not trigger HARD_DECEL
+  amb17 11 s: box jitter on a car that never moved. Commit: `src/reason.py`
+- [ ] **Akmal**: Clear error for videos OpenCV cannot read
+  amb06 is AV1: the program reads 0 frames and ends with 0 alerts, which looks like "nothing happened". Stop with a message that names the codec and the ffmpeg command to convert it; make the test-set download prefer H.264. Commit: `src/`, TestSet download script
+- [ ] **Alice**: Register and label the ambulance clips
+  Convert amb06 to H.264, push all three with `scripts/videos.py push`, add rows to videos.csv and events.csv (times above are a first guess, please check). Commit: `eval/annotations/`
+- [ ] **Morris**: Compare with the paper's dataset (from progress doc section 6, not started)
+  Ghahremannezhad 2022, GitHub hadi-ghnd/AccidentDetection. Convert to eval_gt format and run our system. Commit: `eval/results/`
+- [ ] **John**: Far and overturned vehicles (with the Colab task)
+  amb17 and amb20 fail for the same reason as Data_2 62.5/81.5/140.5 s: small, far vehicles are not detected. Include these clips in the before/after numbers.
 
 ## How we work in GitHub
 
