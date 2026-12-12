@@ -189,7 +189,7 @@ Rain, night, headlight glare, compression, sensor noise and a blurred lens cost 
 - In real-time mode, night mode adds the `night` step, because lit city streets are too bright for `auto` to call them night.
 - Works with `realtime.py`, `detect_track.py` and `run_pipeline.py`. The HUD shows the active steps, e.g. `enh rain`.
 - Synthetic test (`scripts/eval_enhance.py`, 72 frames from 6 videos, yolo11s at 640; recall of the boxes YOLO finds on the clean frame): rain 54% → **82%**, compression 68% → **79%**, blur 79% → 82%, noise (Gaussian variance 0.002 / 0.005 / 0.010) 91% → **97%**, 84% → **91%**, 77% → **83%**, night 78% → 80%, glare 67% → 67%, clean frames 100% → 100% (unchanged). Full table: `eval/results/enhance.md`. Make test videos with `scripts/degrade.py`.
-- Real footage: Data_2 through the full pipeline with `--enhance auto` keeps recall 3/7 and 0 false alarms, the same as without it, so the clean-up does not break the existing results.
+- Real footage: with `--enhance auto` the full pipeline gives the same alerts as without it on Data_2 (recall 3/7, 0 false alarms) and Data_7 (0 alerts), so the clean-up does not break the existing results.
 - Limits: glare cannot be undone where the picture is saturated white; the night step barely helps, because YOLO already copes with a darker picture, and the bigger night problem is the small, dim objects (see night mode). The numbers are on synthetic degradations, not on real rain or night footage with labels.
 
 #### Taipei City traffic cameras (`taipei:<camera id>`)
@@ -459,7 +459,7 @@ scripts\windows\run_realtime.bat screen:select
 - 即時模式開啟夜間模式時會自動加上 `night`，因為有路燈的市區夜景對 `auto` 來說不夠暗。
 - `realtime.py`、`detect_track.py`、`run_pipeline.py` 都能用。畫面左上角會顯示目前的步驟，例如 `enh rain`。
 - 合成測試（`scripts/eval_enhance.py`，6 支影片共 72 張，yolo11s、640；以 YOLO 在乾淨畫面找到的框為準，算找回幾成）：雨天 54% → **82%**、壓縮 68% → **79%**、模糊 79% → 82%、雜訊（高斯變異數 0.002／0.005／0.010）91% → **97%**、84% → **91%**、77% → **83%**、夜間 78% → 80%、眩光 67% → 67%、乾淨畫面 100% → 100%（不受影響）。完整表格：`eval/results/enhance.md`；測試影片可用 `scripts/degrade.py` 產生。
-- 真實影片：Data_2 用 `--enhance auto` 跑完整流程，召回 3/7、誤報 0，與不開時相同，代表前處理不會破壞現有結果。
+- 真實影片：開 `--enhance auto` 跑完整流程，Data_2（召回 3/7、誤報 0）與 Data_7（0 則警示）的警示和不開時完全相同，代表前處理不會破壞現有結果。
 - 限制：已經過曝成全白的地方，眩光處理救不回來；夜間步驟效果很小，因為 YOLO 本來就能應付變暗的畫面，夜間真正的問題是又小又暗的物體（見夜間模式）。以上是合成的劣化，還不是有標註的真實雨天或夜間影片。
 
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）

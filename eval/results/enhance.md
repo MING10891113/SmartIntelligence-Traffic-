@@ -30,7 +30,13 @@ Time per frame for the clean-up (measure + steps, CPU, 1280×720 and similar):
 
 ## Real footage
 
-Data_2 (rain, day and night) through the full pipeline (`run_pipeline.py`, yolo11m, 1280 px, stride 2) with `--enhance auto`,
-scored with `eval/eval_gt.py --gt eval/gt/data2_gt.json`: recall 3/7, false alarms 0, wrong type 0, unlabelled 0.
-Same as without the clean-up (`eval/results/data2_events.json`). (Run before the noise step was added; auto picks
-`noise` on none of the sampled Data_2 or Data_7 frames, so the result does not change.)
+Full pipeline (`run_pipeline.py`, yolo11m, 1280 px, stride 2) with `--enhance auto`, rerun on 2026-12-12 with the
+noise step included, scored with `eval/eval_gt.py`:
+
+| Video | Without clean-up | `--enhance auto` |
+|---|---|---|
+| Data_2 (rain, day and night) | recall 3/7 · 0 false · 0 wrong type · 0 unlabelled | **same**, identical alert list (8.5 s ACCIDENT, 12.1/54.9/55.1/55.9 s FOREIGN_OBJECT) |
+| Data_7 (1 min normal traffic) | 0 alerts | **0 alerts** |
+
+So the clean-up leaves the existing results unchanged. These two clips are mostly clean daytime footage; real rain/night
+clips with labels are still needed to show a gain (round-3 candidates: rain ×7, night ×1, snow ×1, fog ×1).
