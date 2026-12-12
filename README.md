@@ -548,12 +548,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-12 12:02:50 +08:00。
+最近上傳者：MING10891113；時間：2026-12-12 18:19:30 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-12 18:19:30 +08:00 | MING10891113 | [YOLO 前的影像前處理：雨天、夜間、車燈眩光、壓縮失真、模糊（--enhance）](docs/team-activity/pushes/48962502604.md) |
 | 2026-12-12 12:02:50 +08:00 | xym0116 | [複查 data7、v010、v011 標註](docs/team-activity/pushes/48928511610.md) |
 | 2026-12-12 11:59:54 +08:00 | xym0116 | [複查fix v011：修正狗的數量、位置與行人方向](docs/team-activity/pushes/48928218993.md) |
 | 2026-12-12 01:34:07 +08:00 | ccalice07 | [GPU 工作改在 Google Colab：新增 docs/colab.md，更新計畫、進度文件、checklist](docs/team-activity/pushes/48837701069.md) |
