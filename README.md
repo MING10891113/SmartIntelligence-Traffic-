@@ -512,12 +512,13 @@ GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-12 01:34:07 +08:00。
+最近上傳者：xym0116；時間：2026-12-12 11:59:54 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-12 11:59:54 +08:00 | xym0116 | [複查fix v011：修正狗的數量、位置與行人方向](docs/team-activity/pushes/48928218993.md) |
 | 2026-12-12 01:34:07 +08:00 | ccalice07 | [GPU 工作改在 Google Colab：新增 docs/colab.md，更新計畫、進度文件、checklist](docs/team-activity/pushes/48837701069.md) |
 | 2026-12-12 01:27:39 +08:00 | ccalice07 | [reason.py：遮擋判斷改用 by_frame.get，避免即時模式的 by_frame 對已清除的幀插入空項目](docs/team-activity/pushes/48836485017.md) |
 | 2026-12-12 01:21:39 +08:00 | ccalice07 | [消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）；docs: record team upload 48831519874；消融實驗結果與 D（停在車道中）的結論寫入進度文件；Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation；Merge branch 'claude/ablation'](docs/team-activity/pushes/48835360946.md) |
