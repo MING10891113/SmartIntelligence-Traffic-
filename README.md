@@ -173,6 +173,24 @@ Night cameras raise their gain automatically, so the picture is not darker, but 
 - Measured (night recording at Minquan E. Rd. / Dunhua N. Rd., Taipei, yolo11s): stable tracked objects went from 8 to 11. Resolution and thresholds only help when changed together; changing just one makes almost no difference.
 - Limits: scooters with high beams and distant views are still often missed; the real fix is fine-tuning the model on night intersection images, or a better source picture (enlarge the player, pick the highest quality, connect to the original stream).
 
+#### Image clean-up before YOLO (`--enhance off|auto|<steps>`)
+Rain, night, headlight glare, compression and a blurred lens cost the detector boxes. `src/enhance.py` cleans each frame before it goes to YOLO; flashing-light and debris checks still look at the original frame. OpenCV only, 4–22 ms per 720p frame on CPU.
+
+| Step | What it does |
+|---|---|
+| `rain` | thin, bright, falling streaks are replaced by a 5×5 median |
+| `jpeg` | 8×8 compression blocks are smoothed (bilateral filter at half size) |
+| `night` | noise is smoothed, then the lightness channel is brightened with a gamma chosen from the mean brightness |
+| `glare` | the brightest tones (headlights) are compressed so the car around them keeps its contrast |
+| `blur` | unsharp mask |
+
+- `off` (default): no change. `auto`: measures the frame once a second (brightness, saturated pixels, sharpness, 8×8 blockiness, streaks; letterbox bars are ignored) and turns on only what it needs. A clean daytime frame passes unchanged. You can also give a fixed list: `--enhance night,glare`.
+- In real-time mode, night mode adds the `night` step, because lit city streets are too bright for `auto` to call them night.
+- Works with `realtime.py`, `detect_track.py` and `run_pipeline.py`. The HUD shows the active steps, e.g. `enh rain`.
+- Synthetic test (`scripts/eval_enhance.py`, 72 frames from 6 videos, yolo11s at 640; recall of the boxes YOLO finds on the clean frame): rain 54% → **82%**, compression 68% → **79%**, blur 79% → 82%, night 78% → 80%, glare 67% → 67%, clean frames 100% → 100% (unchanged). Full table: `eval/results/enhance.md`. Make test videos with `scripts/degrade.py`.
+- Real footage: Data_2 through the full pipeline with `--enhance auto` keeps recall 3/7 and 0 false alarms, the same as without it, so the clean-up does not break the existing results.
+- Limits: glare cannot be undone where the picture is saturated white; the night step barely helps, because YOLO already copes with a darker picture, and the bigger night problem is the small, dim objects (see night mode). The numbers are on synthetic degradations, not on real rain or night footage with labels.
+
 #### Taipei City traffic cameras (`taipei:<camera id>`)
 ```
 scripts\windows\run_realtime.bat taipei:138
@@ -423,6 +441,24 @@ scripts\windows\run_realtime.bat screen:select
 - 夜間設定：偵測信心 0.08、解析度至少 960、追蹤門檻 0.10（`configs/botsort_night.yaml`）；同一物體出現 3 次才畫框，避免閃爍的誤框；車頭燈眩光造成的短暫消失不當成撞擊遮蔽。
 - 實測（臺北民權東路／敦化北路口夜間錄影，yolo11s）：穩定追蹤物體由 8 個增加到 11 個。解析度與門檻要一起調整才有效，只調其中一項幾乎沒有差別。
 - 限制：開大燈的機車、遠景鏡頭仍常漏抓；根本改善需要用夜間路口影像微調模型，或提高來源畫質（放大播放器、選最高畫質、直接接原始串流）。
+
+### 影像前處理（`--enhance off|auto|<步驟>`）
+雨天、夜間、車燈眩光、壓縮失真、鏡頭模糊都會讓偵測器漏掉物體。`src/enhance.py` 在每張畫面送進 YOLO 前先處理；閃爍燈與掉落物判斷仍看原始畫面。只用 OpenCV，CPU 上每張 720p 畫面 4–22 毫秒。
+
+| 步驟 | 作用 |
+|---|---|
+| `rain` | 細、亮、往下的雨絲用 5×5 中值取代 |
+| `jpeg` | 平滑 8×8 壓縮方塊（半尺寸雙邊濾波） |
+| `night` | 先平滑雜訊，再依平均亮度選 gamma，只提亮亮度通道（顏色不偏） |
+| `glare` | 壓縮最亮的色階（車燈），讓周圍車身保有對比 |
+| `blur` | 銳化（unsharp mask） |
+
+- `off`（預設）：不處理。`auto`：每秒量一次畫面（亮度、過曝像素、清晰度、8×8 方塊感、雨絲；會略過上下黑邊），只開需要的步驟，白天乾淨的畫面完全不變。也可以指定：`--enhance night,glare`。
+- 即時模式開啟夜間模式時會自動加上 `night`，因為有路燈的市區夜景對 `auto` 來說不夠暗。
+- `realtime.py`、`detect_track.py`、`run_pipeline.py` 都能用。畫面左上角會顯示目前的步驟，例如 `enh rain`。
+- 合成測試（`scripts/eval_enhance.py`，6 支影片共 72 張，yolo11s、640；以 YOLO 在乾淨畫面找到的框為準，算找回幾成）：雨天 54% → **82%**、壓縮 68% → **79%**、模糊 79% → 82%、夜間 78% → 80%、眩光 67% → 67%、乾淨畫面 100% → 100%（不受影響）。完整表格：`eval/results/enhance.md`；測試影片可用 `scripts/degrade.py` 產生。
+- 真實影片：Data_2 用 `--enhance auto` 跑完整流程，召回 3/7、誤報 0，與不開時相同，代表前處理不會破壞現有結果。
+- 限制：已經過曝成全白的地方，眩光處理救不回來；夜間步驟效果很小，因為 YOLO 本來就能應付變暗的畫面，夜間真正的問題是又小又暗的物體（見夜間模式）。以上是合成的劣化，還不是有標註的真實雨天或夜間影片。
 
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）
 ```

@@ -21,6 +21,8 @@ import numpy as np
 import supervision as sv
 from ultralytics import YOLO
 
+from enhance import Enhancer   # same folder (src/)
+
 # COCO class ids relevant to the proposal's "Detect" stage.
 VEHICLE_IDS = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
 CYCLIST_IDS = {1: "bicycle"}
@@ -102,6 +104,9 @@ def main():
                          "frame (e.g. 0.5 = top half) for far-away riders; 0 = off. About 3-4x slower on CPU. "
                          "On Data_2 it kept far riders tracked longer (140 s: 0.2 s -> 3.2 s) but did not "
                          "yet turn the missed crashes into alerts")
+    ap.add_argument("--enhance", default="off",
+                    help="clean up frames before YOLO: off (default), auto, or a list of "
+                         "rain,jpeg,night,glare,blur (see src/enhance.py)")
     ap.add_argument("--tile-cols", type=int, default=3)
     ap.add_argument("--tile-zoom", type=float, default=2.0)
     args = ap.parse_args()
@@ -142,7 +147,23 @@ def main():
                            tiled_detector(args.model, args.imgsz, args.conf, list(ALL_IDS.keys()),
                                           args.tile_top, args.tile_cols, args.tile_zoom))
 
-    stream = model.track(
+    enhancer = Enhancer(args.enhance)
+
+    def enhanced_stream():
+        """Same as model.track(source=...), but each frame is cleaned up first."""
+        cap = cv2.VideoCapture(str(src))
+        i = 0
+        while True:
+            ok, img = cap.read()
+            if not ok:
+                break
+            if i % args.stride == 0:
+                yield model.track(enhancer(img), classes=list(ALL_IDS.keys()), tracker=args.tracker,
+                                  conf=args.conf, imgsz=args.imgsz, persist=True, verbose=False)[0]
+            i += 1
+        cap.release()
+
+    stream = enhanced_stream() if enhancer.on else model.track(
         source=str(src),
         classes=list(ALL_IDS.keys()),
         tracker=args.tracker,
@@ -243,6 +264,7 @@ def main():
         "max_concurrent_by_class": dict(max_concurrent),
         "stationary_vehicle_tracks_flagged": sorted(stopped_alert_ids),
         "model": args.model,
+        "enhance": args.enhance,
         "tracks": {str(k): {"class": class_label(class_votes[k].most_common(1)[0][0]), "first_seen_s": v[0], "last_seen_s": v[1]} for k, v in sorted(first_last_seen.items())},
     }
     with open(summary_path, "w") as f:

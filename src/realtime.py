@@ -50,6 +50,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reason as R                                   # noqa: E402  (rules shared with the offline pipeline)
 from detect_track import ALL_IDS, class_label        # noqa: E402
+from enhance import Enhancer                         # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BUFFER_S = 8.0        # history kept per track (longest rule window + margin)
@@ -749,6 +750,9 @@ def main(hub=None, source=None):
     ap.add_argument("--lang", choices=["en", "zh"], default="en",
                     help="language of alerts, video labels and the web pages (en = English, zh = Traditional Chinese)")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
+    ap.add_argument("--enhance", default="off",
+                    help="clean up frames before YOLO: off (default), auto, or a list of "
+                         "rain,jpeg,night,glare,blur (see src/enhance.py)")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--conf", type=float, default=0.15)
@@ -776,6 +780,7 @@ def main(hub=None, source=None):
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
+    enhancer = Enhancer(args.enhance)     # only the YOLO input changes; lights and debris use the original
     print(f"[start] model ready ({device})", flush=True)
     if str(args.source).startswith("screen"):
         src = ScreenSource(args.source, args.screen_fps, args.duration, trim=args.screen_trim == "on")
@@ -888,8 +893,9 @@ def main(hub=None, source=None):
                 if want != night:
                     night, night_applied = want, False
                     reasoner.night = night
+                    enhancer.extra = ("night",) if night else ()   # lit streets are too bright for auto to call night
                     print(f"[{t:8.2f}s] night mode {'on' if night else 'off'}", flush=True)
-            res = model.track(frame, persist=True, tracker=args.tracker,
+            res = model.track(enhancer(frame), persist=True, tracker=args.tracker,
                               conf=min(args.conf, NIGHT_CONF) if night else args.conf,
                               imgsz=max(args.imgsz, NIGHT_IMGSZ) if night else args.imgsz,
                               classes=list(ALL_IDS), device=device, verbose=False, **fp16)[0]
@@ -952,6 +958,8 @@ def main(hub=None, source=None):
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
                 if night:
                     hud += "  夜間" if R.LANG == "zh" else "  night"
+                if enhancer.label():
+                    hud += f"  {'增強' if R.LANG == 'zh' else 'enh'} {enhancer.label()}"
                 if slow:
                     hud += "  幀率過低" if R.LANG == "zh" else "  TOO SLOW"
                 view = renderer.draw(frame, shown, pred, on_screen, t, hud)
