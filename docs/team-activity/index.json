@@ -1,5 +1,27 @@
 [
   {
+    "id": "49116745084",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "897505f7623a2c7bd8616f6e6a7932416a81dcdc",
+    "after": "3a5078a448317202ba927fa5bfce24fd16612ddd",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-13 21:40:56 +08:00",
+    "recorded_at_taipei": "2026-12-13 21:41:03 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49116745084",
+    "commits": [
+      {
+        "sha": "3a5078a448317202ba927fa5bfce24fd16612ddd",
+        "message": "Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49116745084.md"
+  },
+  {
     "id": "49114840502",
     "branch": "main",
     "actor": "ccalice07",
