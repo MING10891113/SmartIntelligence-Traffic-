@@ -10,8 +10,10 @@
 1. 打開 <https://colab.research.google.com>，新增筆記本。
 2. 上方選單「執行階段 → 變更執行階段類型」，硬體加速器選 **T4 GPU**，儲存。
 3. 這個 repo 是私人的，需要 GitHub token：
-   - GitHub 右上頭像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token；
-     Repository access 只選 `MING10891113/SmartIntelligence-Traffic-`，Permissions → Contents 選 **Read-only**（只下載），產生後複製。
+   - 打開 <https://github.com/settings/tokens> → **Generate new token → Generate new token (classic)**。
+     專案屬於 MING，組員是協作者；Fine-grained token 讀不到別人帳號底下的專案，所以要用 **classic**。
+   - Note 隨便填（例如 colab）、Expiration 選 **7 days**、Scopes 只勾 **repo** → Generate token，
+     複製 `ghp_` 開頭的字串（只會顯示一次）。
    - Colab 左側欄的**鑰匙圖示（Secrets）** → 新增，名稱 `GITHUB_TOKEN`，值貼上 token，打開「筆記本存取權」。
    - **不要把 token 直接寫進程式碼格**，筆記本分享出去 token 就外流了。
 4. 第一格（下載專案、安裝、抓影片）：
