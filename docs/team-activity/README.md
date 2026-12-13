@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-13 23:25:55 +08:00 | ccalice07 | main | Colab 筆記本：結果存雲端硬碟、中斷後從斷掉的那組接著跑、顯示偵測進度 | [查看](pushes/49127630688.md) |
 | 2026-12-13 21:47:40 +08:00 | ccalice07 | main | Colab 筆記本：GITHUB_TOKEN 或 GH_TOKEN 都可；fine-grained token 時提示改用 classic | [查看](pushes/49117415684.md) |
 | 2026-12-13 21:40:56 +08:00 | ccalice07 | main | Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案） | [查看](pushes/49116745084.md) |
 | 2026-12-13 21:22:05 +08:00 | ccalice07 | main | 新增 Colab 筆記本：一鍵跑 GPU 實驗（yolo11m 基準、yolo11x、切塊放大）與速度測試 | [查看](pushes/49114840502.md) |
