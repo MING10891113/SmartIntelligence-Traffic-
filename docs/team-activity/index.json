@@ -1,5 +1,27 @@
 [
   {
+    "id": "49331327912",
+    "branch": "ming/false-alarms",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "8432a84df7badcd115368a671f25f2240bd7e532",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 00:10:50 +08:00",
+    "recorded_at_taipei": "2026-12-15 00:10:58 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49331327912",
+    "commits": [
+      {
+        "sha": "8432a84df7badcd115368a671f25f2240bd7e532",
+        "message": "機車倒地規則：行人要騎在機車／自行車上才算騎士，圍觀行人不再觸發 MOTO_CRASH",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49331327912.md"
+  },
+  {
     "id": "49311125863",
     "branch": "main",
     "actor": "ccalice07",
