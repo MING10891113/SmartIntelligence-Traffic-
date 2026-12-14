@@ -1,0 +1,18 @@
+[
+  {
+    "t": 7.541,
+    "f": 113,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      59
+    ],
+    "speed_from_to_bh_s": [
+      2.26,
+      0.68
+    ],
+    "decel_s": 0.53,
+    "fell": false,
+    "message": "Caution: car #59 braked hard and stopped in the road in the middle; something may be ahead. Slow down."
+  }
+]

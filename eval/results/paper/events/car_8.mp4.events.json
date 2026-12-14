@@ -1,0 +1,34 @@
+[
+  {
+    "t": 3.333,
+    "f": 50,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      24
+    ],
+    "speed_from_to_bh_s": [
+      3.38,
+      0.71
+    ],
+    "decel_s": 0.53,
+    "fell": false,
+    "message": "Caution: car #24 braked hard and stopped in the road on the right; something may be ahead. Slow down."
+  },
+  {
+    "t": 4.467,
+    "f": 67,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      17
+    ],
+    "speed_from_to_bh_s": [
+      3.78,
+      1.06
+    ],
+    "decel_s": 0.6,
+    "fell": false,
+    "message": "Caution: car #17 braked hard and stopped in the road in the middle; something may be ahead. Slow down."
+  }
+]

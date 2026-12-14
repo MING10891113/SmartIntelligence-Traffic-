@@ -1,0 +1,35 @@
+[
+  {
+    "t": 3.17,
+    "f": 38,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      12
+    ],
+    "speed_from_to_bh_s": [
+      1.4,
+      0.34
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Caution: car #12 braked hard and stopped in the road in the middle; something may be ahead. Slow down."
+  },
+  {
+    "t": 3.17,
+    "f": 38,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      31,
+      3
+    ],
+    "speed_from_to_bh_s": [
+      3.77,
+      0.69
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Possible crash: car #31 braked hard in the middle and touched car #3. Control centre notified; traffic behind, slow down and go around."
+  }
+]
