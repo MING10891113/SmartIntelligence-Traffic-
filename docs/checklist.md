@@ -47,10 +47,9 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 - [ ] **Morris**: Tune rules from the labels: accident recall above 2/6
   No more false alarms than before. Put the numbers in the commit message, e.g. 'brake threshold 0.3 to 0.25, recall 2/6 to 3/6'. Commit: `src/reason.py`
   *Dec 12: partly done on Dec 11 (Claude): Data_2 3/7 with 0 false alarms, v010 type errors 3 to 0, v011 3/3, ablation table done. Still open: the 112.5 s stop (rule D needs stop-line positions, not merged) and the false alarms in the ambulance clips (see Added Dec 12).*
-
 - [x] **Akmal**: Measure GPU speed on Google Colab (T4) (done 12/13: eval/results/colab_t4/)
   No one has an NVIDIA GPU, so use Colab: [colab.md](colab.md) section 1. Put fps and latency in README, marked "Colab T4". Commit: `README.md`
-  *Dec 12: not started; README has no Colab numbers. For reference, laptop CPU: about 2.3 fps with yolo11s at 960 (too slow for alerts), about 8.6 fps at 640.*
+  *Dec 13: done on Colab T4: yolo11m at 1280 16.1 fps, yolo11n at 640 21.7 fps (README). Laptop CPU for reference: about 2.3 fps with yolo11s at 960, about 8.6 fps at 640.*
 - [ ] **Alice**: Score table for every video
   Recall and false alarms per video, in README's progress section. Commit: `README.md, eval/results/`
   *Dec 12: the table exists in progress-2026-12-15.md sections 3 and 7 (data2, data7, v010, v011) but not in README yet. Add the 3 ambulance clips once they are labelled.*
