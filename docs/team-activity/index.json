@@ -1,5 +1,92 @@
 [
   {
+    "id": "49199945556",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "6fbe46f90d8362710fdb3e3a2514f8d91f3344a3",
+    "after": "d703b5788d0c6b43ead1dc8473d07ec2c3be6e22",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:39:50 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:40:01 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49199945556",
+    "commits": [
+      {
+        "sha": "06f9a79c64878d86dc57ab2463bf2c20527c15dc",
+        "message": "checklist：更新 12/12 進度，新增救護車測試發現的待辦",
+        "author_login": "claude"
+      },
+      {
+        "sha": "680fb29c93953b9d69b892cff35127c74686ce73",
+        "message": "docs: record team upload 48954505148",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "d553c58bf1c21e22c390685f7efa15aa4a067575",
+        "message": "YOLO 前的影像前處理：雨天、夜間、車燈眩光、壓縮失真、模糊（--enhance）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "85f3cdda6324f81b389be0a612d0908e0fea26ad",
+        "message": "docs: record team upload 48962502604",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "b7ebe41a6c950c705bf39cb65e36f1716618b37f",
+        "message": "新增雜訊步驟 noise，測試雜訊強度改為高斯變異數 0.002、0.005、0.010",
+        "author_login": "claude"
+      },
+      {
+        "sha": "89cf936bcc81d4ed70db79f6f3f1ec1fc3734601",
+        "message": "docs: record team upload 48964230283",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "36dcba93e73a58acc549654bbe79eba398e05fd7",
+        "message": "重跑確認：加入 noise 後，Data_2、Data_7 開 --enhance auto 的警示與不開完全相同",
+        "author_login": "claude"
+      },
+      {
+        "sha": "3094d466d9976126842e0cac7809aae11dedfcc4",
+        "message": "docs: record team upload 48975830456",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "519901e69d67889b4e25a48b2dfbc38b1c2f68d8",
+        "message": "新增 split_clips.py：把合輯影片依換鏡頭切成一段一段",
+        "author_login": "claude"
+      },
+      {
+        "sha": "c3aa76b2d23722af36115d91e3e4e5547bb05a0e",
+        "message": "docs: record team upload 48984747392",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "236c96d9037a9f01c800f528d4fd2d09689df4dc",
+        "message": "Merge remote-tracking branch 'origin/ming/checklist-dec12'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "8406ec3539ba130921227438ef0c9bc18e4aafc9",
+        "message": "Merge remote-tracking branch 'origin/ming/split-clips'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "bbf4b6f45b8f17b74058ea5b6d51edc262cb09d2",
+        "message": "Merge remote-tracking branch 'origin/ming/image-enhance'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d703b5788d0c6b43ead1dc8473d07ec2c3be6e22",
+        "message": "checklist：更新 GPU 實測項目說明（合併 MING 分支後）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49199945556.md"
+  },
+  {
     "id": "49198912822",
     "branch": "main",
     "actor": "ccalice07",
