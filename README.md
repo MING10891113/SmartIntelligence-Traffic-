@@ -521,12 +521,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-13 23:25:55 +08:00。
+最近上傳者：ccalice07；時間：2026-12-14 10:30:41 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-14 10:30:41 +08:00 | ccalice07 | [Colab T4 GPU 實驗結果：大模型與切塊放大都沒有提升召回；即時速度](docs/team-activity/pushes/49198912822.md) |
 | 2026-12-13 23:25:55 +08:00 | ccalice07 | [Colab 筆記本：結果存雲端硬碟、中斷後從斷掉的那組接著跑、顯示偵測進度](docs/team-activity/pushes/49127630688.md) |
 | 2026-12-13 21:47:40 +08:00 | ccalice07 | [Colab 筆記本：GITHUB_TOKEN 或 GH_TOKEN 都可；fine-grained token 時提示改用 classic](docs/team-activity/pushes/49117415684.md) |
 | 2026-12-13 21:40:56 +08:00 | ccalice07 | [Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案）](docs/team-activity/pushes/49116745084.md) |
