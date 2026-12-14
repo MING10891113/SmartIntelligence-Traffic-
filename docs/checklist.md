@@ -4,7 +4,7 @@ Roles and timeline: [plan.md](../plan.md), sections 4 and 5. Final presentation:
 
 Tick a box (edit this file on GitHub, or locally and push) when the task is merged into main, or done for tasks without code.
 
-**Status updated Sat Dec 12.** Notes in *italics* say where each open task stands. New tasks found since Dec 11 are in [Added Dec 12](#added-dec-12) at the end.
+**Status updated Mon Dec 14** (Dec 12 notes kept below them). Notes in *italics* say where each open task stands. New tasks are in [Added Dec 12](#added-dec-12) and [Added Dec 14](#added-dec-14) at the end. Open pull requests on Dec 14: #16 unreadable videos, #17 report chapters + score table, #18 pedestrian false alarm, #19 real-weather test + round-3 clips.
 
 ## CP0 · Tue Dec 1 · Plan and setup
 
@@ -27,6 +27,7 @@ Tick a box (edit this file on GitHub, or locally and push) when the task is merg
   plan.md section 3, point 2. Update .gitignore, README and eval/annotations/videos.csv. The docs/add-project-doc branch is merged and can be deleted. Commit: `.gitignore, README.md, videos.csv`
 - [ ] **Everyone**: Label all 9 videos (2-3 each) and cross-check
   Format: docs/annotation-format.md, templates in eval/annotations/. Done when every row in videos.csv says checked. Commit: `eval/annotations/`
+  *Dec 14: PR #19 registers 21 more clips (18 bad-weather, 3 ambulance) as `todo`; upload them once with `scripts\windows\upload_testset3.bat` on MING's laptop (the cloud upload is blocked from Claude's side). None of them is labelled yet. data2 still waits for a teammate check.*
   *Dec 12: 4 videos in videos.csv. data7, v010, v011 checked by Morris (12/12). **data2 still waits for a teammate check** (status done, labelled by Claude). The other 5 videos (v3 crash compilation and the rest, labels only in eval/v3_gt.json) are not in videos.csv / events.csv yet.*
 - [x] **John**: Run the full pipeline on Data_2 and Data_7 (done 12/9, eval/results/data2_events.json, data7_events.json)
   Done when eval/results/ has events.json for both videos. Commit: `eval/results/`
@@ -42,9 +43,10 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 **Goal:** Fine-tuned YOLO, better accident recall, GPU speed and a score table for every video.
 
 - [ ] **John**: Bigger detector, then fine-tune YOLO, on Google Colab (T4)
+  *Dec 14: bigger detector done on Colab T4 (eval/results/colab_t4/): yolo11x and top-half tiling both stay at 3/7 on Data_2, yolo11x adds false alarms. Fine-tuning not started; it is the only lever left for the far scooter crashes, probably too late for Dec 22.*
   No one has an NVIDIA GPU: [colab.md](colab.md) sections 2-3. First try yolo11x and --tile-top on Data_2 (baseline recall 3/7; misses at 62.5, 81.5, 140.5 s), then fine-tune if time allows. Before/after recall and Data_7 false alarms in the commit message. Commit: `eval/results/`, README
   *Dec 12: not started. On CPU, --tile-top 0.5 alone kept the 140.5 s rider for 3.2 s but still missed it (progress doc section 7A). This is the main lever left for recall.*
-- [ ] **Morris**: Tune rules from the labels: accident recall above 2/6
+- [x] **Morris**: Tune rules from the labels: accident recall above 2/6 (target met: Data_2 3/7, 0 false alarms)
   No more false alarms than before. Put the numbers in the commit message, e.g. 'brake threshold 0.3 to 0.25, recall 2/6 to 3/6'. Commit: `src/reason.py`
   *Dec 12: partly done on Dec 11 (Claude): Data_2 3/7 with 0 false alarms, v010 type errors 3 to 0, v011 3/3, ablation table done. Still open: the 112.5 s stop (rule D needs stop-line positions, not merged) and the false alarms in the ambulance clips (see Added Dec 12).*
 - [x] **Akmal**: Measure GPU speed on Google Colab (T4) (done 12/13: eval/results/colab_t4/)
@@ -52,9 +54,11 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
   *Dec 13: done on Colab T4: yolo11m at 1280 16.1 fps, yolo11n at 640 21.7 fps (README). Laptop CPU for reference: about 2.3 fps with yolo11s at 960, about 8.6 fps at 640.*
 - [ ] **Alice**: Score table for every video
   Recall and false alarms per video, in README's progress section. Commit: `README.md, eval/results/`
+  *Dec 14: added to README (English and Chinese) in PR #17: data2 3/7, data7 0 false, v010 1/1, v011 3/3, paper dataset 8/29. Tick after merge; add the round-3 clips once labelled.*
   *Dec 12: the table exists in progress-2026-12-15.md sections 3 and 7 (data2, data7, v010, v011) but not in README yet. Add the 3 ambulance clips once they are labelled.*
 - [ ] **Everyone**: Merge all pull requests into main by Sun Dec 13 (due Sun Dec 13)
   Then one person runs the pipeline from a fresh clone of main.
+  *Dec 14: four new PRs are open (#16-#19). Merged branches that can be deleted: `MING10891113-patch-1`, `akmal/beep-replay-picker`, `akmal/one-click-bats`, `ming/checklist-dec12`, `ming/image-enhance`, `ming/split-clips` (the branch owner or MING deletes them on GitHub).*
   *Dec 12: no open pull requests. Branches already merged or closed and safe to delete: `docs/add-project-doc`, `morris/python313-ssl-fix`, `akmal/beep-replay-picker`, `akmal/one-click-bats`, `MING10891113-patch-1`, `ming/review-direct-pushes`, `claude/ablation`, `claude/far-riders`, `claude/fallen-object-fp`. `claude/youthful-planck-pcxf48` (old Data_2/Data_7 draft labels) is replaced by events.csv and can go too. Fresh-clone run still to do.*
 
 ## Final · Tue Dec 22 · Enhance, write, present
@@ -63,13 +67,15 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 
 - [ ] **John**: Rain/night image enhancement experiment
   With Morris. Night mode in realtime.py already lowers thresholds; this is enhancing the image before YOLO. Before/after detection numbers. Commit: `src/`
+  *Dec 14: done. Synthetic test merged (PR #14). Real clips in PR #19: on 18 real snow/ice/rain/night clips the clean-up changes almost nothing (8.24 → 8.25 boxes per frame, alerts 10 → 9), so the synthetic gains do not carry over. Written into report 4.3. Tick after #19 is merged.*
   *Dec 12: first version on branch `ming/image-enhance` (`--enhance auto`, src/enhance.py). Synthetic test: rain 54% → 82%, compression 68% → 79%, blur 79% → 82%, noise 0.002/0.005/0.010: 91→97%, 84→91%, 77→83%, night 78% → 80%, glare no gain (eval/results/enhance.md). Data_2 and Data_7 give identical alerts with it on. Still to do: real rain/night clips with labels; 10 candidates (rain ×7, night, snow, fog) are in TestSet/candidates3.json on MING's laptop, run `run_collect3.bat` to download.*
 - [ ] **Morris**: Check the enhancement effect on alerts
   With John: recall and false alarms on night/rain videos before and after. Commit: `eval/results/`
+  *Dec 14: alert counts before/after are in PR #19 (same alerts except one HARD_DECEL). Recall needs the round-3 clips labelled first.*
 - [ ] **Akmal**: Live demo: camera stream to driver screen with voice (due Sun Dec 20)
   scripts/windows/run_web.bat taipei:<camera> or a webcam; a phone opens /driver. Record a backup video in case Wi-Fi fails. Commit: `docs/ (demo video link)`
 - [ ] **Everyone**: Report chapter drafts in docs/report/ (due Sat Dec 19)
-  *Dec 12: docs/report/ does not exist yet.*
+  *Dec 14: every chapter has a first draft. 3 and 4 on main; 1, 2, 5, 6 and references.md in PR #17. Each owner now edits their chapter.*
   Alice 1, 3.2, 4.1-4.2, 6. John 3.3, 4.3. Morris 3.4, 4.4. Akmal 3.1, 5. Everyone: 2 (related work for your own module). Commit: `docs/report/`
 - [ ] **Alice**: Final report and final slides
   Merge the chapters, final numbers, demo video. Commit: `docs/report/, docs/presentation/`
@@ -82,24 +88,39 @@ Found while testing three new ambulance clips from TestSet (amb06, amb17, amb20;
 
 | Clip | What happens | System result |
 |---|---|---|
-| amb06 | ~7 s: ambulance enters from the left and hits a white car | Caught as HARD_DECEL (L1) at 7.5 s, should be ACCIDENT (L2). 5 false MOTO_CRASH at 26-51 s: bystanders walking, crouching, running |
-| amb17 | ~10-12 s: ambulance rolls over, far right | Missed. 1 false HARD_DECEL on a parked car at 11 s |
+| amb06 | ~7 s: ambulance enters from the left and hits a white car | Caught as HARD_DECEL (L1) at 7.5 s, should be ACCIDENT (L2). 5 false MOTO_CRASH at 26-51 s: bystanders walking, crouching, running (Dec 14: 1 left on main, 0 with PR #18) |
+| amb17 | ~10-12 s: ambulance rolls over, far right | Missed. HARD_DECEL at 11 s on car #150 (Dec 14: not a false alarm, the car really drove in and stopped) |
 | amb20 | ~5-6 s: ambulance hit and overturned, far top left | Missed. Ambulance detected as truck, lost once overturned |
 
 No EMERGENCY_VEHICLE alert in any of them (daylight, no visible flashing lights).
 
-- [ ] **Morris**: Pedestrians must not trigger MOTO_CRASH
+- [ ] **Morris**: Pedestrians must not trigger MOTO_CRASH (Dec 14: done in PR #18; tick after merge)
   amb06: 5 false L2 alerts from bystanders. Require a motorcycle or bicycle track next to the rider. Check Data_2 recall stays 3/7. Commit: `src/reason.py`
-- [ ] **Morris**: Parked cars must not trigger HARD_DECEL
-  amb17 11 s: box jitter on a car that never moved. Commit: `src/reason.py`
-- [ ] **Akmal**: Clear error for videos OpenCV cannot read
+- [x] **Morris**: Parked cars must not trigger HARD_DECEL (Dec 14: closed, nothing to fix)
+  amb17 11 s: checked the track and the picture: car #150 drove in from the left and stopped while the ambulance crashed further right. A real stop, so the caution alert is fair.
+- [ ] **Akmal**: Clear error for videos OpenCV cannot read (Dec 14: done in PR #16, also keeps the web console running; tick after merge. The round-3 download already came as H.264)
   amb06 is AV1: the program reads 0 frames and ends with 0 alerts, which looks like "nothing happened". Stop with a message that names the codec and the ffmpeg command to convert it; make the test-set download prefer H.264. Commit: `src/`, TestSet download script
-- [ ] **Alice**: Register and label the ambulance clips
+- [ ] **Alice**: Register and label the ambulance clips (Dec 14: registered in PR #19 with amb06 converted to H.264; upload with `upload_testset3.bat`; labels still to do)
   Convert amb06 to H.264, push all three with `scripts/videos.py push`, add rows to videos.csv and events.csv (times above are a first guess, please check). Commit: `eval/annotations/`
-- [ ] **Morris**: Compare with the paper's dataset (from progress doc section 6, not started)
+- [x] **Morris**: Compare with the paper's dataset (done Dec 14: video level 8/29, eval/results/paper/, report 4.5; the paper's own numbers still to copy in)
   Ghahremannezhad 2022, GitHub hadi-ghnd/AccidentDetection. Convert to eval_gt format and run our system. Commit: `eval/results/`
 - [ ] **John**: Far and overturned vehicles (with the Colab task)
   amb17 and amb20 fail for the same reason as Data_2 62.5/81.5/140.5 s: small, far vehicles are not detected. Include these clips in the before/after numbers.
+
+## Added Dec 14
+
+From the real bad-weather test (PR #19) and the pedestrian fix (PR #18).
+
+- [ ] **Everyone**: Review and merge PRs #16-#19
+  Each has the test numbers in its description. #17 is text only; #16 and #18 touch `src/`.
+- [ ] **MING**: Upload the round-3 clips
+  After #19 is merged: `scripts\windows\upload_testset3.bat`, then commit `eval/annotations/videos.csv` on a branch and open a PR.
+- [ ] **Alice**: Label the round-3 clips (18 bad-weather + 3 ambulance)
+  `eval/annotations/events.csv`. Most useful first: w07_01 (5 alerts in normal dusk traffic, probably false), w06_01 (night crash at about 5-6 s, then bystanders), w07_02 (fire engines), amb06/17/20. Then the enhancement test gives recall, not just box counts.
+- [ ] **Morris**: amb06 crash should be ACCIDENT, not HARD_DECEL
+  The two cars touch at the left edge of the picture, where the boxes are cut off, so no contact is seen. Commit: `src/reason.py`
+- [ ] **Morris**: w07_01 false alarms
+  2 ACCIDENT (121.1 s), 1 EMERGENCY_VEHICLE (143.8 s), 2 HARD_DECEL (161.7, 208.7 s) in normal dusk traffic at a Seattle intersection. Check after labelling.
 
 ## How we work in GitHub
 
