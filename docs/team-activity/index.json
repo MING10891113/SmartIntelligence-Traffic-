@@ -1,5 +1,27 @@
 [
   {
+    "id": "49335469703",
+    "branch": "ming/weather-real",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "8c5973e39ed4325e19f1e6f4e577340427484f89",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 00:29:52 +08:00",
+    "recorded_at_taipei": "2026-12-15 00:29:59 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49335469703",
+    "commits": [
+      {
+        "sha": "8c5973e39ed4325e19f1e6f4e577340427484f89",
+        "message": "真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49335469703.md"
+  },
+  {
     "id": "49311125863",
     "branch": "main",
     "actor": "ccalice07",
