@@ -62,6 +62,7 @@ REAL_TRAVEL_BH = 0.8    # before a hard decel the object must actually have trav
                         # in the preceding second (rules out jitter that only *looks* fast)
 V_FAST_RIDER = 1.5      # a person must be moving at rider speed, not walking, to count
 TWO_WHEEL = {"motorcycle", "bicycle"}
+RIDER_ON_BIKE = 0.3  # a "person" crash needs a motorcycle/bicycle under them in this share of the looks before
 SETTLE_S = 0.5        # ignore the first moments of a track/shot while the tracker settles
 MOVING_FOR_S = 0.5    # "was moving" must hold this long, not a single jittery sample
 
@@ -242,6 +243,20 @@ def same_object_split(a, b):
     return xover > 0.7 and gap < 0.15 * max(ay2 - ay1, by2 - by1)
 
 
+def _riding(r, by_frame, own_ids):
+    """Is a motorcycle or bicycle under this person (rider, not pedestrian)?"""
+    x1, y1, x2, y2 = r["xyxy"]
+    w = max(1.0, x2 - x1)
+    for o in by_frame.get(r["f"], ()):
+        if o["id"] in own_ids or o["cls"] not in TWO_WHEEL:
+            continue
+        ox1, oy1, ox2, oy2 = o["xyxy"]
+        xover = max(0, min(x2, ox2) - max(x1, ox1)) / w
+        if xover > 0.4 and oy1 < y2 and oy2 > y1 + 0.3 * (y2 - y1):   # bike overlaps the lower body
+            return True
+    return False
+
+
 def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bounds=None, struct=None):
     """Fixed camera (CCTV) rules.
 
@@ -351,6 +366,12 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
                     lasted = lasted or ts[-1] - s0 >= STAY_SLOW_S * 0.8
             if decel and not fell and (not lasted or np.median(after) > STAY_FRAC * peak):
                 continue
+            # a walking or running pedestrian who stops or crouches is not a rider down
+            # (amb06: five MOTO_CRASH alerts on bystanders after the crash)
+            if cls == "person" and "rider_bike" not in ABLATE:
+                looks = [k for k in range(len(rows)) if ts[i] - 2.0 <= ts[k] <= ts[i]]
+                if sum(_riding(rows[k], by_frame, own_ids) for k in looks) < RIDER_ON_BIKE * max(1, len(looks)):
+                    continue
             r = rows[i]
             tid = r["id"]
             others = [o for o in by_frame[r["f"]] if o["id"] not in own_ids and o["cls"] in ROAD_USERS]
