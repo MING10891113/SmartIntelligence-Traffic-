@@ -173,6 +173,9 @@ Night cameras raise their gain automatically, so the picture is not darker, but 
 - Measured (night recording at Minquan E. Rd. / Dunhua N. Rd., Taipei, yolo11s): stable tracked objects went from 8 to 11. Resolution and thresholds only help when changed together; changing just one makes almost no difference.
 - Limits: scooters with high beams and distant views are still often missed; the real fix is fine-tuning the model on night intersection images, or a better source picture (enlarge the player, pick the highest quality, connect to the original stream).
 
+#### Videos OpenCV cannot read
+If a file is in a codec OpenCV here cannot decode (AV1 from YouTube is the usual one), `realtime.py`, `detect_track.py` and `run_pipeline.py` stop at once with the codec name and the `ffmpeg` command that converts it to H.264, instead of reading 0 frames and reporting 0 alerts. A video picked on the web console that cannot be read shows the message there and the console keeps running.
+
 #### Splitting a compilation (`scripts/split_clips.py`)
 Compilations put many camera clips back to back; the rules need one camera per file. `python scripts/split_clips.py w10.mp4 --prefix w10_` (Windows: drag the video onto `scripts\windows\split_clips.bat`) cuts at every camera change, the same way real-time mode detects a scene cut, drops title cards, black screens and pieces under 3 s, and writes `<name>_clips\w10_01.mp4 …` plus `clips.csv` with each clip's start and end in the original. `--dry-run` only lists the cuts.
 
@@ -445,6 +448,9 @@ scripts\windows\run_realtime.bat screen:select
 - 夜間設定：偵測信心 0.08、解析度至少 960、追蹤門檻 0.10（`configs/botsort_night.yaml`）；同一物體出現 3 次才畫框，避免閃爍的誤框；車頭燈眩光造成的短暫消失不當成撞擊遮蔽。
 - 實測（臺北民權東路／敦化北路口夜間錄影，yolo11s）：穩定追蹤物體由 8 個增加到 11 個。解析度與門檻要一起調整才有效，只調其中一項幾乎沒有差別。
 - 限制：開大燈的機車、遠景鏡頭仍常漏抓；根本改善需要用夜間路口影像微調模型，或提高來源畫質（放大播放器、選最高畫質、直接接原始串流）。
+
+### 讀不到的影片
+如果影片的編碼這裡的 OpenCV 不支援（最常見的是 YouTube 的 AV1），`realtime.py`、`detect_track.py`、`run_pipeline.py` 會立刻停止，顯示編碼名稱和轉成 H.264 的 `ffmpeg` 指令，不會再讀到 0 張畫面卻顯示「0 則警示」。在網頁控制台選到讀不了的影片時，訊息會顯示在控制台上，控制台繼續運作。
 
 ### 拆開合輯影片（`scripts/split_clips.py`）
 合輯影片把很多段監視器畫面接在一起，但判斷規則需要一個檔案只有一支鏡頭。`python scripts/split_clips.py w10.mp4 --prefix w10_`（Windows：把影片拖到 `scripts\windows\split_clips.bat` 上）會在每次換鏡頭時切開（和即時模式偵測換場景的方法相同），去掉片頭字卡、黑畫面和短於 3 秒的片段，輸出 `<檔名>_clips\w10_01.mp4 …` 以及 `clips.csv`（每段在原片中的起訖時間）。`--dry-run` 只列出切點。
