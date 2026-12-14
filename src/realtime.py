@@ -53,6 +53,10 @@ from detect_track import ALL_IDS, class_label        # noqa: E402
 from enhance import Enhancer                         # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+STRUCT_SAMPLE_S = 1.0     # structure learning: one frame a second ...
+STRUCT_SAMPLES = 30       # ... the last 30 of them ...
+STRUCT_MIN_SAMPLES = 8    # ... starting once 8 are in ...
+STRUCT_REBUILD_S = 5.0    # ... rebuilt every 5 s
 BUFFER_S = 8.0        # history kept per track (longest rule window + margin)
 EVAL_EVERY_S = 0.5    # how often the rules are re-run
 ACTIVE_S = 3.0        # a track not seen for this long is no longer evaluated
@@ -62,6 +66,7 @@ PREDICT_S = 1.0       # a vehicle that disappears keeps a predicted (dashed) box
 MAX_DELAY_S = 3.0     # an alert found later than this after the moment is dropped (too late to help)
 FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is moving = stream stalled
 MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
+IDENTICAL_DIFF = 0.02  # ... or practically the same picture (any view)
 STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
 MIN_ALERT_FPS = 8.0   # below this many analysed frames per video second, braking and crashes are missed
@@ -416,6 +421,14 @@ class OnlineReasoner:
         self.n_split = 0
         self.last_eval = -1e9
         self._clf = None
+        # fixed structure (poles, overhead arms, letterbox), learned from the stream itself the way the
+        # offline pipeline learns it per shot: a box cut by a pole is not braking (Data_7: a bus and a
+        # car passing the pole/arm were reported as hard braking before this)
+        self.struct = None                        # (struct mask 640x360, x_lo, x_hi) once learned
+        self.struct_frames = deque(maxlen=STRUCT_SAMPLES)
+        self.struct_occ = deque(maxlen=STRUCT_SAMPLES)
+        self.struct_last_sample = -1e9
+        self.struct_last_build = -1e9
 
     def note_stall(self, t):
         """A frozen stream makes every car 'stop dead' at once - not braking."""
@@ -430,6 +443,9 @@ class OnlineReasoner:
         return any(t0 <= s <= t1 for s in self.stalls)
 
     def reset(self):                              # scene cut: old tracks belong to another view
+        self.struct = None
+        self.struct_frames.clear()
+        self.struct_occ.clear()
         self.rows.clear()
         self.by_frame.clear()
         self.frame_t.clear()
@@ -499,6 +515,8 @@ class OnlineReasoner:
                 self.lights[key].append((t, R.light_score(frame, r["xyxy"])))
         self.by_frame[f] = dets
         self.frame_t.append((f, t))
+        if not self.moving:
+            self._learn_structure(t, frame, dets)
         horizon = t - BUFFER_S
         for store in (self.rows, self.lights):
             for k in list(store):
@@ -516,6 +534,28 @@ class OnlineReasoner:
         self.last_eval = t
         return self._evaluate(t, f, frame)
 
+    def _learn_structure(self, t, frame, dets):
+        """One sample a second; rebuild every STRUCT_REBUILD_S from the last STRUCT_SAMPLES samples
+        (median picture -> persistent edges, minus places road users occupy much of the time)."""
+        W, H = 640, 360
+        if t - self.struct_last_sample >= STRUCT_SAMPLE_S:
+            self.struct_last_sample = t
+            self.struct_frames.append(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))
+            m = np.zeros((H, W), np.uint8)
+            for o in dets:
+                x1, y1, x2, y2 = o["xyxy"]
+                m[int(y1 * H / self.h):int(y2 * H / self.h) + 1, int(x1 * W / self.w):int(x2 * W / self.w) + 1] = 1
+            self.struct_occ.append(m)
+        if len(self.struct_frames) >= STRUCT_MIN_SAMPLES and t - self.struct_last_build >= STRUCT_REBUILD_S:
+            self.struct_last_build = t
+            med = np.median(np.stack(self.struct_frames), axis=0).astype(np.uint8)
+            edges = cv2.Canny(cv2.GaussianBlur(med, (3, 3), 0), 60, 150)
+            struct = cv2.dilate(edges, np.ones((7, 7), np.uint8)) > 0
+            struct &= np.mean(np.stack(self.struct_occ), axis=0) < 0.3
+            cols = np.where(med.mean(axis=0) > 15)[0]
+            xl, xr = (int(cols[0]), int(cols[-1])) if len(cols) else (0, W - 1)
+            self.struct = (struct, xl, xr)
+
     def _evaluate(self, now, f_now, frame):
         tracks = {tid: list(dq) for tid, dq in self.rows.items() if now - dq[-1]["t"] <= ACTIVE_S}
         if not tracks:
@@ -524,7 +564,9 @@ class OnlineReasoner:
             events = R.dashcam_events(tracks, self.w, self.h) + R.loss_of_control_events(tracks, self.w, self.h)
         else:
             night = frozenset(self.by_frame) if self.night else frozenset()
-            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night)
+            st = self.struct
+            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night, None,
+                                           (lambda f, st=st: st) if st is not None else None)
         located = R.animal_events(tracks, self.w, self.h) + self._emergency(tracks, now, f_now, frame)
         for e in located:
             e["pos"] = [round(e["_xy"][0]), round(e["_xy"][1])]   # image position, for receivers
@@ -866,7 +908,9 @@ def main(hub=None, source=None):
             if prev_g is not None:
                 dd = float(np.mean(np.abs(g - prev_g)))
                 med = float(np.median(diffs)) if diffs else dd
-                if dd < FREEZE_DIFF and med > MOVING_DIFF:
+                # identical pictures also count on their own: in a mostly static view (Data_7, a wide
+                # intersection) the usual difference is only ~0.1, so "while traffic moves" never held
+                if (dd < FREEZE_DIFF and med > MOVING_DIFF) or dd < IDENTICAL_DIFF:
                     freeze_run.append(t)
                     if freeze_run[-1] - freeze_run[0] >= STALL_MIN_S:   # short repeats are encoder padding
                         for ft in freeze_run:
