@@ -1,5 +1,32 @@
 [
   {
+    "id": "49201391367",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "cc4840bf82c7a1f3a528cefcb64f7d9778d7eceb",
+    "after": "bc0b943f0fa18efa066c6150a2f0c269ee2be97c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:52:35 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:52:44 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49201391367",
+    "commits": [
+      {
+        "sha": "985c471e647ed03930144e5506a48daffa1dcc4c",
+        "message": "即時模式：從串流學固定結構（電線桿、號誌臂）；畫面完全相同也算凍結 → Data_7 急煞誤報 2 → 0",
+        "author_login": "claude"
+      },
+      {
+        "sha": "bc0b943f0fa18efa066c6150a2f0c269ee2be97c",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49201391367.md"
+  },
+  {
     "id": "49199945556",
     "branch": "main",
     "actor": "ccalice07",
