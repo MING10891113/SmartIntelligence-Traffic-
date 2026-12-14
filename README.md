@@ -466,7 +466,16 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 | 動物照片 8 張 | 6 張觸發警示，類別全對 |
 | 網路串流中斷 7 秒 | 自動重連，同一台救護車不重複警示，webhook 正常收到 |
 
-GPU 速度尚未實測（這次的開發環境沒有 GPU），請在有顯示卡的電腦上執行，結束時印出的 `fps`、`latency_ms` 就是實測值。
+### 測試結果（GPU：Google Colab T4，2026-12-13）
+
+| 模型 | 解析度 | 每秒幀數 |
+|---|---|---|
+| yolo11n | 640 | 21.7 |
+| yolo11s | 640 | 19.7 |
+| yolo11m | 960 | 18.1 |
+| yolo11m | 1280 | 16.1 |
+
+雲端 GPU 的數字，不等於現場筆電；各模型差距小，代表瓶頸在讀取影片與 CPU。詳細與離線偵測比較見 [eval/results/colab_t4/](eval/results/colab_t4/README.md)。
 
 ## 成果截圖
 

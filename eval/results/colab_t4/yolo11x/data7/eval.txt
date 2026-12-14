@@ -1,0 +1,6 @@
+GT events
+Must-not-alert windows
+  FP      0.0-60.0   正常車流：公車與貨車轉彎、紅燈時機車停等，整段沒有事件  5.8s FOREIGN_OBJECT [], 42.3s HARD_DECEL [1685]
+Unlabelled alerts
+
+SUMMARY  recall 0/0   false alarms in labelled windows 2   wrong-type alerts 0   unlabelled alerts 0

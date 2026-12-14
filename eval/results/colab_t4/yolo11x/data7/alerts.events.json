@@ -1,0 +1,34 @@
+[
+  {
+    "t": 5.8,
+    "f": 87,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      1120.0,
+      332.0,
+      1150.0,
+      358.0
+    ],
+    "area_px": 712,
+    "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 19.733
+  },
+  {
+    "t": 42.267,
+    "f": 634,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      1685
+    ],
+    "speed_from_to_bh_s": [
+      1.06,
+      0.28
+    ],
+    "decel_s": 0.53,
+    "fell": false,
+    "message": "Caution: bus #1685 braked hard and stopped in the road in the middle; something may be ahead. Slow down."
+  }
+]

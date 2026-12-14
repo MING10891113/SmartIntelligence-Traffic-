@@ -40,7 +40,7 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
   No one has an NVIDIA GPU: [colab.md](colab.md) sections 2-3. First try yolo11x and --tile-top on Data_2 (baseline recall 3/7; misses at 62.5, 81.5, 140.5 s), then fine-tune if time allows. Before/after recall and Data_7 false alarms in the commit message. Commit: `eval/results/`, README
 - [ ] **Morris**: Tune rules from the labels: accident recall above 2/6
   No more false alarms than before. Put the numbers in the commit message, e.g. 'brake threshold 0.3 to 0.25, recall 2/6 to 3/6'. Commit: `src/reason.py`
-- [ ] **Akmal**: Measure GPU speed on Google Colab (T4)
+- [x] **Akmal**: Measure GPU speed on Google Colab (T4) (done 12/13: eval/results/colab_t4/)
   No one has an NVIDIA GPU, so use Colab: [colab.md](colab.md) section 1. Put fps and latency in README, marked "Colab T4". Commit: `README.md`
 - [ ] **Alice**: Score table for every video
   Recall and false alarms per video, in README's progress section. Commit: `README.md, eval/results/`
