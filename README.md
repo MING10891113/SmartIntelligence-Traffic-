@@ -251,6 +251,18 @@ GPU speed has not been measured yet (this development machine has no GPU). Run i
 
 ### Current progress
 
+#### Score table (Dec 14; offline pipeline, `eval/eval_gt.py`)
+
+| Video | Labelled events | Detected (type matches) | False alarms in "no alert" windows | Wrong type | Unlabelled alerts |
+|---|---|---|---|---|---|
+| data2 (crash compilation) | 7 | 3 | 0 | 0 | 0 |
+| data7 (1 min normal traffic) | 0 | — | 0 | 0 | 0 |
+| v010 (deer, handheld) | 1 | 1 | 0 | 0 | 0 |
+| v011 (dog, dashcam) | 3 | 3 | 0 | 0 | 0 |
+| Ghahremannezhad (2022) dataset, 29 videos | video level | 8/29 (28%) | — | — | — |
+
+Missed in data2: 3 scooter crashes far away (the detector hardly sees the riders) and 1 slow stop facing the camera. Details: `docs/report/04_results.md`. Not scored yet: 3 ambulance clips and 18 bad-weather clips (no labels yet).
+
 - **Done**
   - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
   - **Detection & tracking**: YOLO11 with BoT-SORT boxes cars, trucks, buses, scooters, pedestrians and animals and keeps the same ID on each; vehicles hidden behind lamp posts keep a dashed box.
@@ -532,6 +544,18 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 > 緊急車輛畫面為自錄路口影片加上合成閃爍燈的測試片段；動物畫面為 COCO 公開照片。
 
 ## 目前進度
+
+### 評分總表（12/14，離線流程，`eval/eval_gt.py`）
+
+| 影片 | 標註事件 | 抓到（類型相符） | 「不該警示」區間誤報 | 類型錯誤 | 未標註警示 |
+|---|---|---|---|---|---|
+| data2（事故合輯） | 7 | 3 | 0 | 0 | 0 |
+| data7（1 分鐘正常車流） | 0 | — | 0 | 0 | 0 |
+| v010（鹿，手持） | 1 | 1 | 0 | 0 | 0 |
+| v011（狗，行車記錄器） | 3 | 3 | 0 | 0 | 0 |
+| Ghahremannezhad (2022) 資料集，29 支 | 影片層級 | 8/29（28%） | — | — | — |
+
+data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 起朝鏡頭方向的慢速急停。詳細見 `docs/report/04_results.md`。尚未評分：3 支救護車影片、18 段惡劣天候片段（還沒有標註）。
 
 - **已完成**
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
