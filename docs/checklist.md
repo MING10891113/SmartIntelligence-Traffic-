@@ -64,6 +64,7 @@ Updated plan and priorities (Dec 11): [progress-2026-12-15.md](progress-2026-12-
 
 - [ ] **John**: Rain/night image enhancement experiment
   With Morris. Night mode in realtime.py already lowers thresholds; this is enhancing the image before YOLO. Before/after detection numbers. Commit: `src/`
+  *Dec 12: first version on branch `ming/image-enhance` (`--enhance auto`, src/enhance.py). Synthetic test: rain 54% → 82%, compression 68% → 79%, blur 79% → 82%, noise 0.002/0.005/0.010: 91→97%, 84→91%, 77→83%, night 78% → 80%, glare no gain (eval/results/enhance.md). Data_2 and Data_7 give identical alerts with it on. Still to do: real rain/night clips with labels; 10 candidates (rain ×7, night, snow, fog) are in TestSet/candidates3.json on MING's laptop, run `run_collect3.bat` to download.*
 - [ ] **Morris**: Check the enhancement effect on alerts
   With John: recall and false alarms on night/rain videos before and after. Commit: `eval/results/`
 - [ ] **Akmal**: Live demo: camera stream to driver screen with voice (due Sun Dec 20)

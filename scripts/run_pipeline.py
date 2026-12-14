@@ -54,6 +54,8 @@ def main():
                     help="alert on emergency-vehicle appearance alone (more false alarms)")
     ap.add_argument("--lang", choices=["en", "zh"], default="en", help="language of the alert text on the video")
     ap.add_argument("--skip-detect", action="store_true", help="reuse existing tracks; only re-run the rules")
+    ap.add_argument("--enhance", default="off",
+                    help="clean up frames before YOLO: off, auto, or rain,jpeg,night,glare,blur (src/enhance.py)")
     args = ap.parse_args()
 
     video = Path(args.video).resolve()
@@ -75,6 +77,8 @@ def main():
             cmd += ["--max-frames", args.max_frames]
         if p["moving"]:
             cmd.append("--moving-camera")
+        if args.enhance != "off":
+            cmd += ["--enhance", args.enhance]
         run(cmd)
     elif not tracks.exists():
         sys.exit(f"--skip-detect given but no tracks file: {tracks}")

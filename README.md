@@ -176,6 +176,25 @@ Night cameras raise their gain automatically, so the picture is not darker, but 
 #### Splitting a compilation (`scripts/split_clips.py`)
 Compilations put many camera clips back to back; the rules need one camera per file. `python scripts/split_clips.py w10.mp4 --prefix w10_` (Windows: drag the video onto `scripts\windows\split_clips.bat`) cuts at every camera change, the same way real-time mode detects a scene cut, drops title cards, black screens and pieces under 3 s, and writes `<name>_clips\w10_01.mp4 …` plus `clips.csv` with each clip's start and end in the original. `--dry-run` only lists the cuts.
 
+#### Image clean-up before YOLO (`--enhance off|auto|<steps>`)
+Rain, night, headlight glare, compression, sensor noise and a blurred lens cost the detector boxes. `src/enhance.py` cleans each frame before it goes to YOLO; flashing-light and debris checks still look at the original frame. OpenCV only, 4–22 ms per 720p frame on CPU.
+
+| Step | What it does |
+|---|---|
+| `rain` | thin, bright, falling streaks are replaced by a 5×5 median |
+| `jpeg` | 8×8 compression blocks are smoothed (bilateral filter at half size) |
+| `noise` | grainy sensor noise: two bilateral passes, strength set from the measured noise |
+| `night` | noise is smoothed, then the lightness channel is brightened with a gamma chosen from the mean brightness |
+| `glare` | the brightest tones (headlights) are compressed so the car around them keeps its contrast |
+| `blur` | unsharp mask |
+
+- `off` (default): no change. `auto`: measures the frame once a second (brightness, saturated pixels, sharpness, 8×8 blockiness, noise level, streaks; letterbox bars are ignored) and turns on only what it needs. A clean daytime frame passes unchanged. You can also give a fixed list: `--enhance night,glare`.
+- In real-time mode, night mode adds the `night` step, because lit city streets are too bright for `auto` to call them night.
+- Works with `realtime.py`, `detect_track.py` and `run_pipeline.py`. The HUD shows the active steps, e.g. `enh rain`.
+- Synthetic test (`scripts/eval_enhance.py`, 72 frames from 6 videos, yolo11s at 640; recall of the boxes YOLO finds on the clean frame): rain 54% → **82%**, compression 68% → **79%**, blur 79% → 82%, noise (Gaussian variance 0.002 / 0.005 / 0.010) 91% → **97%**, 84% → **91%**, 77% → **83%**, night 78% → 80%, glare 67% → 67%, clean frames 100% → 100% (unchanged). Full table: `eval/results/enhance.md`. Make test videos with `scripts/degrade.py`.
+- Real footage: with `--enhance auto` the full pipeline gives the same alerts as without it on Data_2 (recall 3/7, 0 false alarms) and Data_7 (0 alerts), so the clean-up does not break the existing results.
+- Limits: glare cannot be undone where the picture is saturated white; the night step barely helps, because YOLO already copes with a darker picture, and the bigger night problem is the small, dim objects (see night mode). The numbers are on synthetic degradations, not on real rain or night footage with labels.
+
 #### Taipei City traffic cameras (`taipei:<camera id>`)
 ```
 scripts\windows\run_realtime.bat taipei:138
@@ -429,6 +448,25 @@ scripts\windows\run_realtime.bat screen:select
 
 ### 拆開合輯影片（`scripts/split_clips.py`）
 合輯影片把很多段監視器畫面接在一起，但判斷規則需要一個檔案只有一支鏡頭。`python scripts/split_clips.py w10.mp4 --prefix w10_`（Windows：把影片拖到 `scripts\windows\split_clips.bat` 上）會在每次換鏡頭時切開（和即時模式偵測換場景的方法相同），去掉片頭字卡、黑畫面和短於 3 秒的片段，輸出 `<檔名>_clips\w10_01.mp4 …` 以及 `clips.csv`（每段在原片中的起訖時間）。`--dry-run` 只列出切點。
+
+### 影像前處理（`--enhance off|auto|<步驟>`）
+雨天、夜間、車燈眩光、壓縮失真、感光雜訊、鏡頭模糊都會讓偵測器漏掉物體。`src/enhance.py` 在每張畫面送進 YOLO 前先處理；閃爍燈與掉落物判斷仍看原始畫面。只用 OpenCV，CPU 上每張 720p 畫面 4–22 毫秒。
+
+| 步驟 | 作用 |
+|---|---|
+| `rain` | 細、亮、往下的雨絲用 5×5 中值取代 |
+| `jpeg` | 平滑 8×8 壓縮方塊（半尺寸雙邊濾波） |
+| `noise` | 顆粒狀感光雜訊：兩次雙邊濾波，強度依量到的雜訊大小調整 |
+| `night` | 先平滑雜訊，再依平均亮度選 gamma，只提亮亮度通道（顏色不偏） |
+| `glare` | 壓縮最亮的色階（車燈），讓周圍車身保有對比 |
+| `blur` | 銳化（unsharp mask） |
+
+- `off`（預設）：不處理。`auto`：每秒量一次畫面（亮度、過曝像素、清晰度、8×8 方塊感、雜訊大小、雨絲；會略過上下黑邊），只開需要的步驟，白天乾淨的畫面完全不變。也可以指定：`--enhance night,glare`。
+- 即時模式開啟夜間模式時會自動加上 `night`，因為有路燈的市區夜景對 `auto` 來說不夠暗。
+- `realtime.py`、`detect_track.py`、`run_pipeline.py` 都能用。畫面左上角會顯示目前的步驟，例如 `enh rain`。
+- 合成測試（`scripts/eval_enhance.py`，6 支影片共 72 張，yolo11s、640；以 YOLO 在乾淨畫面找到的框為準，算找回幾成）：雨天 54% → **82%**、壓縮 68% → **79%**、模糊 79% → 82%、雜訊（高斯變異數 0.002／0.005／0.010）91% → **97%**、84% → **91%**、77% → **83%**、夜間 78% → 80%、眩光 67% → 67%、乾淨畫面 100% → 100%（不受影響）。完整表格：`eval/results/enhance.md`；測試影片可用 `scripts/degrade.py` 產生。
+- 真實影片：開 `--enhance auto` 跑完整流程，Data_2（召回 3/7、誤報 0）與 Data_7（0 則警示）的警示和不開時完全相同，代表前處理不會破壞現有結果。
+- 限制：已經過曝成全白的地方，眩光處理救不回來；夜間步驟效果很小，因為 YOLO 本來就能應付變暗的畫面，夜間真正的問題是又小又暗的物體（見夜間模式）。以上是合成的劣化，還不是有標註的真實雨天或夜間影片。
 
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）
 ```
