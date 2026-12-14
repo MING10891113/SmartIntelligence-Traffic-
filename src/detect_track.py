@@ -22,6 +22,7 @@ import supervision as sv
 from ultralytics import YOLO
 
 from enhance import Enhancer   # same folder (src/)
+from videocheck import require_readable
 
 # COCO class ids relevant to the proposal's "Detect" stage.
 VEHICLE_IDS = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
@@ -112,6 +113,7 @@ def main():
     args = ap.parse_args()
 
     src = Path(args.source)
+    require_readable(src)
     out_path = Path(args.out) if args.out else src.with_name(src.stem + "_annotated.mp4")
     summary_path = out_path.with_suffix(".summary.json")
     tracks_path = out_path.with_suffix(".tracks.jsonl")   # per-frame track dump for the reasoning layer

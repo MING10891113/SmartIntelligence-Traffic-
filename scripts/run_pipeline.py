@@ -61,6 +61,9 @@ def main():
     video = Path(args.video).resolve()
     if not video.exists():
         sys.exit(f"video not found: {video}")
+    sys.path.insert(0, str(ROOT / "src"))
+    from videocheck import require_readable
+    require_readable(video)                     # before minutes of work on a file that reads as 0 frames
     p = PRESETS[args.camera]
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "outputs" / video.stem
     out_dir.mkdir(parents=True, exist_ok=True)

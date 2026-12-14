@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reason as R                                   # noqa: E402  (rules shared with the offline pipeline)
 from detect_track import ALL_IDS, class_label        # noqa: E402
 from enhance import Enhancer                         # noqa: E402
+from videocheck import require_readable              # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STRUCT_SAMPLE_S = 1.0     # structure learning: one frame a second ...
@@ -287,6 +288,8 @@ class FrameSource(threading.Thread):
         super().__init__(daemon=True)
         self.src = int(src) if str(src).isdigit() else str(src)
         self.live = isinstance(self.src, int) or "://" in self.src
+        if not self.live:
+            require_readable(self.src)                 # AV1 etc.: stop with a fix instead of "0 alerts"
         self.every_frame = every_frame and not self.live
         self.stride = max(1, stride)
         self.cap = self._open()
@@ -1074,7 +1077,20 @@ def main(hub=None, source=None):
 def run():
     hub = source = None
     while True:
-        hub, source = main(hub, source)
+        try:
+            hub, source = main(hub, source)
+        except SystemExit as e:
+            if hub is None or source is None:          # first video, or no web console: stop as before
+                raise
+            # a video picked on the web console cannot be played: say why there, keep serving
+            print(f"[web] {e}", flush=True)
+            hub.close(str(e).splitlines()[0])
+            try:
+                while not hub.pending():
+                    time.sleep(0.3)
+            except KeyboardInterrupt:
+                break
+            source = hub.take_request()
         if source is None:
             break
         print(f"[web] now playing: {source}", flush=True)
