@@ -63,6 +63,10 @@ REAL_TRAVEL_BH = 0.8    # before a hard decel the object must actually have trav
 V_FAST_RIDER = 1.5      # a person must be moving at rider speed, not walking, to count
 TWO_WHEEL = {"motorcycle", "bicycle"}
 SETTLE_S = 0.5        # ignore the first moments of a track/shot while the tracker settles
+SIZE_JUMP = 0.25      # a box that grows/shrinks this much from one sample to the next (<= 0.25 s) has merged with
+                      # or split from a neighbour; its centre jumps, which is not motion (w07_01 161.7 s)
+SEEN_BEFORE = 0.7     # the track must have been seen without gaps for this long before the speed peak; in a queue
+                      # the tracker hops between cars and picks a track back up mid-"move" (w07_01 208.7 s)
 MOVING_FOR_S = 0.5    # "was moving" must hold this long, not a single jittery sample
 
 # dashcam thresholds
@@ -290,7 +294,10 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
                        for o in by_frame.get(r["f"], ()) if o["id"] not in own_ids and o["cls"] in ROAD_USERS)
         # a box that jumps in size while it runs along structure or behind another road user is
         # being truncated, not moving (v010: a car emerging from behind a pedestrian "braked hard")
-        clip = [r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
+        def merged(i):
+            return (i > 0 and ts[i] - ts[i - 1] <= 0.25 and "size_jump" not in ABLATE
+                    and (abs(ws[i] / max(1.0, ws[i - 1]) - 1) > SIZE_JUMP or abs(hs[i] / max(1.0, hs[i - 1]) - 1) > SIZE_JUMP))
+        clip = [merged(i) or r["xyxy"][0] < bounds(r)[0] + 0.01 * width or r["xyxy"][2] > bounds(r)[1] - 0.01 * width
                 or r["xyxy"][1] < 0.005 * height or r["xyxy"][3] > 0.99 * height
                 or ((jumped(i) or jumped(i + 1) if i + 1 < len(rows) else jumped(i))
                     and (on_structure(r, struct, width, height) or ("occlusion" not in ABLATE and occluded(r))))
@@ -323,6 +330,12 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
                 continue
             # did it really travel in the second before the peak?
             pre = [k for k in range(kp + 1) if ts[kp] - ts[k] <= 1.0]
+            # was it really watched over that second, or did the tracker only just pick it (back) up?
+            if "continuity" not in ABLATE and ts[kp] - ts[0] >= 1.0:
+                step = float(np.median(np.diff(ts)))
+                gaps = np.diff([ts[k] for k in pre]) if len(pre) > 1 else [1.0]
+                if ts[kp] - ts[pre[0]] < SEEN_BEFORE or max(gaps) > max(0.4, 2.5 * step):
+                    continue
             travel = np.hypot(cs[kp][0] - cs[pre[0]][0], cs[kp][1] - cs[pre[0]][1]) / max(1.0, np.median(hs[pre[0]:kp + 1]))
             if travel < REAL_TRAVEL_BH * min(1.0, ts[kp] - ts[pre[0]] + 0.2):
                 continue
