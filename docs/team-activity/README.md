@@ -11,6 +11,7 @@
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | ming/weather-real | testset3: draft labels, realtime scores, w01 re-cut, w03 excluded | [查看](pushes/49483220102.md) |
 | 2026-12-15 12:32:35 +08:00 | MING10891113 | ming/amb06-contact | reason: struck-by needs the other road user to cross this one's path | [查看](pushes/49463866545.md) |
 | 2026-12-15 09:55:20 +08:00 | MING10891113 | ming/checklist-dec14 | checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停） | [查看](pushes/49442375128.md) |
+| 2026-12-15 09:55:01 +08:00 | MING10891113 | ming/simultaneous-stops | 兩台以上互不接觸的車在同一瞬間「急停」不報事故（畫面跳格） | [查看](pushes/49442328658.md) |
 | 2026-12-15 09:47:30 +08:00 | MING10891113 | ming/amb06-contact | 事故判斷：撞擊常發生在停下之前，往前 1 秒找移動中的接觸對象（amb06 急煞 → 事故） | [查看](pushes/49441266300.md) |
 | 2026-12-15 00:31:01 +08:00 | MING10891113 | ming/checklist-dec14 | checklist：更新 12/14 進度（PR #16–#19）與新待辦 | [查看](pushes/49335736065.md) |
 | 2026-12-15 00:29:52 +08:00 | MING10891113 | ming/weather-real | 真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車） | [查看](pushes/49335469703.md) |

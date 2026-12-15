@@ -455,12 +455,20 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             events.append({"t": r["t"], "f": r["f"], "kind": kind, "level": level,
                            "ids": sorted(own_ids) + ([hit["id"]] if contact else []),
                            "speed_from_to_bh_s": [round(peak, 2), round(sp[i], 2)],
-                           "decel_s": round(ts[i] - ts[kp], 2), "fell": bool(fell), "message": msg})
+                           "decel_s": round(ts[i] - ts[kp], 2), "fell": bool(fell), "message": msg,
+                           "_alone": kind in ("ACCIDENT", "HARD_DECEL") and not contact and not rider_like})
             # once a vehicle has crashed it is a wreck: being pushed or towed afterwards is not news
             cooldown = float("inf") if level == 2 else ts[i] + 3.0
     # several vehicles braking at the same moment is a signal turning red, not an incident
     plain = [e for e in events if e["kind"] == "HARD_DECEL"]
     drop = {id(e) for e in plain if sum(abs(o["t"] - e["t"]) <= 1.0 for o in plain) >= 3}
+    # two or more vehicles stopping dead at the very same moment without touching anything or each other:
+    # the picture glitched (the recording skipped ahead, w07_01 120.7 s) or a signal changed; not two crashes
+    if "same_moment" not in ABLATE:
+        alone = [e for e in events if e.get("_alone")]
+        drop |= {id(e) for e in alone if sum(abs(o["t"] - e["t"]) <= 0.3 for o in alone) >= 2}
+    for e in events:
+        e.pop("_alone", None)
     return [e for e in events if id(e) not in drop]
 
 
