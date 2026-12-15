@@ -1,5 +1,27 @@
 [
   {
+    "id": "49441266300",
+    "branch": "ming/amb06-contact",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "ea8cec4d2ca79f7a3389224504bd98320b6d3795",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 09:47:30 +08:00",
+    "recorded_at_taipei": "2026-12-15 09:47:37 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49441266300",
+    "commits": [
+      {
+        "sha": "ea8cec4d2ca79f7a3389224504bd98320b6d3795",
+        "message": "事故判斷：撞擊常發生在停下之前，往前 1 秒找移動中的接觸對象（amb06 急煞 → 事故）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49441266300.md"
+  },
+  {
     "id": "49311125863",
     "branch": "main",
     "actor": "ccalice07",
