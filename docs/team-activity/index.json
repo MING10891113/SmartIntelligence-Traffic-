@@ -1,5 +1,137 @@
 [
   {
+    "id": "49485080996",
+    "branch": "ming/preview-all",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "9575e36a0c77f65b7f08ea8ad7b463205f366a9b",
+    "after": "e6c0bbd72dba953c9c211706377d22a083aebfbf",
+    "created": false,
+    "forced": true,
+    "scope": "強制推送：收錄比較 API 的 ahead 提交與新 head；被移除的提交請查看 before/after，非完整重寫歷史。",
+    "workflow_created_at_taipei": "2026-12-15 15:06:53 +08:00",
+    "recorded_at_taipei": "2026-12-15 15:07:08 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49485080996",
+    "commits": [
+      {
+        "sha": "584418a7360d21d3c9df2202d580444de51899de",
+        "message": "reason: ignore box merges and re-acquired tracks in the deceleration rule",
+        "author_login": "claude"
+      },
+      {
+        "sha": "c7dc7f7cb5ad596eea29d9752b7e98e6cb446013",
+        "message": "reason: fewer fallen-object false alarms (animals, slow camera drift, start of a shot)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "6a7a27d558fd937ce8796ad711e7458f64466f69",
+        "message": "emergency lights: only score whole boxes, not ones cut by the frame edge",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9aab84ed2dd5fa0f5275d643210002db3c7cf5c1",
+        "message": "docs: record team upload 49478330285",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "9ffa9235c265bb376581e3c0e3e176be8675e4ce",
+        "message": "docs: record team upload 49478334018",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "57b3788fdc1098e7479927f426629dcc2c689d4a",
+        "message": "docs: record team upload 49478338509",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "1205ac3d7771dc7ce7b23e83c92a54ab2d41e0d2",
+        "message": "emergency vehicles: no HARD_DECEL for a vehicle arriving with its lights blinking",
+        "author_login": "claude"
+      },
+      {
+        "sha": "3dcc8bacead61ec0be56d2874913b6b39a9d3bc5",
+        "message": "docs: record team upload 49482640513",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "becc49f0343a74836149fa16ca434fe101376a48",
+        "message": "testset3: draft labels, realtime scores, w01 re-cut, w03 excluded",
+        "author_login": "claude"
+      },
+      {
+        "sha": "c0613cc37f09e16e7401edf19ec8966a3bd9cc58",
+        "message": "docs: record team upload 49483220102",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "83d75cd2f650a559fa56355b766bfcddaa37b881",
+        "message": "checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)",
+        "author_login": "claude"
+      },
+      {
+        "sha": "e6446d76a0a3220e51232ac046663fae0588759c",
+        "message": "checklist: laptop speed from the Dec 13 measurement",
+        "author_login": "claude"
+      },
+      {
+        "sha": "bfdb40e8b3f489ebfe649e995839c38c6a262392",
+        "message": "docs: record team upload 49483296827",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "13e9c639e9c01955d645348682a22eef24e781a6",
+        "message": "docs: record team upload 49483315530",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "7c9697251d5ba2cb6e0f3ecf61062a412439daed",
+        "message": "Merge remote-tracking branch 'origin/ming/report-drafts' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "0cea83b506248848691dda6d8b2517f3a4ede655",
+        "message": "Merge remote-tracking branch 'origin/ming/false-alarms' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "f5f5cec53c4e367bd4565e9981f74934eb2f6be6",
+        "message": "Merge remote-tracking branch 'origin/ming/weather-real' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9aa7aa44d7a30180cc7bb9c2f72570507aba875e",
+        "message": "Merge remote-tracking branch 'origin/ming/checklist-dec14' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "e93be257ca6572950028c25b5a65a83d4751ca17",
+        "message": "Merge remote-tracking branch 'origin/ming/amb06-contact' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "69565491bb142a06f62f03c06ae5a25a2dcef1e3",
+        "message": "Merge remote-tracking branch 'origin/ming/simultaneous-stops' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "44cec9cdc0a7f03df094161bfd7082b63f94edc9",
+        "message": "Merge remote-tracking branch 'origin/ming/track-noise' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "7053879614baf7709386b9b55fadcb6f479c9c4a",
+        "message": "Merge remote-tracking branch 'origin/ming/fo-animals' into ming/preview-all",
+        "author_login": "claude"
+      },
+      {
+        "sha": "e6c0bbd72dba953c9c211706377d22a083aebfbf",
+        "message": "Merge remote-tracking branch 'origin/ming/ev-edge' into ming/preview-all",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49485080996.md"
+  },
+  {
     "id": "49483315530",
     "branch": "ming/checklist-dec14",
     "actor": "MING10891113",

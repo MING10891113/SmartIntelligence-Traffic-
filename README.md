@@ -597,12 +597,13 @@ data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 �
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-15 14:55:00 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 15:06:53 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 15:06:53 +08:00 | MING10891113 | [reason: ignore box merges and re-acquired tracks in the deceleration rule；reason: fewer fallen-object false alarms (animals, slow camera drift, start of a shot)；emergency lights: only score whole boxes, not ones cut by the frame edge；docs: record team upload 49478330285；docs: record team upload 49478334018；docs: record team upload 49478338509；emergency vehicles: no HARD_DECEL for a vehicle arriving with its lights blinking；docs: record team upload 49482640513；testset3: draft labels, realtime scores, w01 re-cut, w03 excluded；docs: record team upload 49483220102；checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)；checklist: laptop speed from the Dec 13 measurement；docs: record team upload 49483296827；docs: record team upload 49483315530；Merge remote-tracking branch 'origin/ming/report-drafts' into ming/preview-all；Merge remote-tracking branch 'origin/ming/false-alarms' into ming/preview-all；Merge remote-tracking branch 'origin/ming/weather-real' into ming/preview-all；Merge remote-tracking branch 'origin/ming/checklist-dec14' into ming/preview-all；Merge remote-tracking branch 'origin/ming/amb06-contact' into ming/preview-all；Merge remote-tracking branch 'origin/ming/simultaneous-stops' into ming/preview-all；Merge remote-tracking branch 'origin/ming/track-noise' into ming/preview-all；Merge remote-tracking branch 'origin/ming/fo-animals' into ming/preview-all；Merge remote-tracking branch 'origin/ming/ev-edge' into ming/preview-all](docs/team-activity/pushes/49485080996.md) |
 | 2026-12-15 14:55:00 +08:00 | MING10891113 | [checklist: laptop speed from the Dec 13 measurement](docs/team-activity/pushes/49483315530.md) |
 | 2026-12-15 14:54:52 +08:00 | MING10891113 | [checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)](docs/team-activity/pushes/49483296827.md) |
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
