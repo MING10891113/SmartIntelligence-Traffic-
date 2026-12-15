@@ -890,6 +890,14 @@ def ev_message(looks, tid, hd, moving, level):
             else f"Caution: {what} #{tid} in view.")
 
 
+def light_box_ok(box, width, height, min_h=48):
+    """Roof lights are only scored on a whole, near enough box. A box cut off by the frame edge changes
+    what lies in its "roof" strip as the vehicle enters, and on a brightly painted car that reads as a lamp
+    going on and off (w07_01 143.8 s: a blue car coming in at the bottom edge became EMERGENCY_VEHICLE)."""
+    x1, y1, x2, y2 = box
+    return y2 - y1 >= min_h and x1 > 2 and y1 > 2 and x2 < width - 2 and y2 < height - 2
+
+
 def light_score(frame, box):
     """Share of strongly lit red / blue pixels on and just above a vehicle's roof:
     where an emergency light bar sits."""
@@ -974,7 +982,7 @@ def emergency_events(video, stride, segs, width, height, fps_out, north_deg=None
                 if c.size:
                     crops[k].append(c)
             for k, b in row_at.get(f, []):
-                if b[3] - b[1] >= 48:          # far-away vehicles: a few pixels of red paint look like a lamp
+                if light_box_ok(b, width, height):   # far away: a few red pixels look like a lamp; cut off: see there
                     lights[k].append((f / fps_out, light_score(frame, b)))
         f += 1
     prob = {}

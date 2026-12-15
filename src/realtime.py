@@ -511,7 +511,7 @@ class OnlineReasoner:
                     seen.add(old)
             self.rows[key].append(r)
             x1, y1, x2, y2 = r["xyxy"]
-            if r["cls"] in EV_CLASSES and y2 - y1 >= 48:
+            if r["cls"] in EV_CLASSES and R.light_box_ok(r["xyxy"], self.w, self.h):
                 self.lights[key].append((t, R.light_score(frame, r["xyxy"])))
         self.by_frame[f] = dets
         self.frame_t.append((f, t))
