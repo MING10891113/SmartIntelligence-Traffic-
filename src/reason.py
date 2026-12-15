@@ -1025,6 +1025,15 @@ def emergency_events(video, stride, segs, width, height, fps_out, north_deg=None
     return events, ev_keys
 
 
+def without_ev_stops(events, flashing_ids):
+    """A fire engine or ambulance with its lights on that brakes hard is arriving at a scene, not a hazard
+    (w07_02 4.2 s: the fire engine pulled up at the crash). Only HARD_DECEL is dropped; a collision is
+    still an ACCIDENT."""
+    if "ev_stop" in ABLATE:
+        return events
+    return [e for e in events if not (e["kind"] == "HARD_DECEL" and set(e.get("ids", ())) & flashing_ids)]
+
+
 def dedupe(events, window_s=2.0):
     """One object broken into several tracks raises the same alert several times:
     keep the strongest of same-kind alerts close in time and place."""
@@ -1362,6 +1371,7 @@ def main():
             events += foreign_object_events(args.video, args.stride, cuts, by_frame, fps_out, static_ids)
     ev, ev_keys = emergency_events(args.video, args.stride, segs, w, h, fps_out, args.north_deg, args.moving_camera,
                                    args.ev_appearance_alerts)
+    events = without_ev_stops(events, {i for e in ev if e.get("flashing") for i in e["ids"]})
     events += dedupe(animal_events(segs, w, h, static_ids) + ev)
     EMERGENCY_ROWS.update(id(segs[k]) for k in ev_keys)
     events.sort(key=lambda e: e["t"])

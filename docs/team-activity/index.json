@@ -1,27 +1,5 @@
 [
   {
-    "id": "49478338509",
-    "branch": "ming/ev-edge",
-    "actor": "MING10891113",
-    "sender": "MING10891113",
-    "before": "0000000000000000000000000000000000000000",
-    "after": "6a7a27d558fd937ce8796ad711e7458f64466f69",
-    "created": true,
-    "forced": false,
-    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
-    "workflow_created_at_taipei": "2026-12-15 14:20:00 +08:00",
-    "recorded_at_taipei": "2026-12-15 14:20:09 +08:00",
-    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49478338509",
-    "commits": [
-      {
-        "sha": "6a7a27d558fd937ce8796ad711e7458f64466f69",
-        "message": "emergency lights: only score whole boxes, not ones cut by the frame edge",
-        "author_login": "claude"
-      }
-    ],
-    "detail": "pushes/49478338509.md"
-  },
-  {
     "id": "49311125863",
     "branch": "main",
     "actor": "ccalice07",
