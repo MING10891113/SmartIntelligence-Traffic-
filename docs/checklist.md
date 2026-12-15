@@ -4,7 +4,7 @@ Roles and timeline: [plan.md](../plan.md), sections 4 and 5. Final presentation:
 
 Tick a box (edit this file on GitHub, or locally and push) when the task is merged into main, or done for tasks without code.
 
-**Status updated Mon Dec 14** (Dec 12 notes kept below them). Notes in *italics* say where each open task stands. New tasks are in [Added Dec 12](#added-dec-12) and [Added Dec 14](#added-dec-14) at the end. Open pull requests: #16 unreadable videos, #17 report chapters + score table, #18 pedestrian false alarm, #19 real-weather test + round-3 clips, #20 this checklist, #21 amb06 contact, #22 same-moment stops.
+**Status updated Mon Dec 14** (Dec 12 notes kept below them). Notes in *italics* say where each open task stands. New tasks are in [Added Dec 12](#added-dec-12) and [Added Dec 14](#added-dec-14) at the end. Open pull requests: #16 unreadable videos, #17 report chapters + score table, #18 pedestrian false alarm, #19 real-weather test + round-3 clips (+ draft labels and scores, Dec 15), #20 this checklist, #21 amb06 contact, #22 same-moment stops, #23 tracking-noise stops, #24 fallen-object false alarms, #25 emergency-vehicle lights. All of them together can be tried on branch `ming/preview-all` (do not merge that branch).
 
 ## CP0 · Tue Dec 1 · Plan and setup
 
@@ -111,16 +111,23 @@ No EMERGENCY_VEHICLE alert in any of them (daylight, no visible flashing lights)
 
 From the real bad-weather test (PR #19) and the pedestrian fix (PR #18).
 
-- [ ] **Everyone**: Review and merge PRs #16-#22
+- [ ] **Everyone**: Review and merge PRs #16-#25
   Each has the test numbers in its description. #17 and #20 are text only; #16, #18, #21, #22 touch `src/`. Merging one may make the others show a conflict in `docs/team-activity/` (the upload bot's record); keep both sides.
 - [ ] **MING**: Upload the round-3 clips
   After #19 is merged: `scripts\windows\upload_testset3.bat`, then commit `eval/annotations/videos.csv` on a branch and open a PR.
-- [ ] **Alice**: Label the round-3 clips (18 bad-weather + 3 ambulance)
+- [ ] **Alice**: Check the round-3 labels (Dec 15: draft labels for 19 clips by Claude in PR #19, `eval/gt/w*_gt.json`, `amb*_gt.json`; realtime scores in `eval/results/testset3/`: crash 2/5, emergency vehicle 1/2, 0 false alarms. w03_01/w03_02 excluded as TV edits, w01 re-cut. Check the times by eye, then set `status` to checked)
   `eval/annotations/events.csv`. Most useful first: w07_01 (5 alerts in normal dusk traffic, probably false), w06_01 (night crash at about 5-6 s, then bystanders), w07_02 (fire engines), amb06/17/20. Then the enhancement test gives recall, not just box counts.
 - [ ] **Morris**: amb06 crash should be ACCIDENT, not HARD_DECEL (Dec 15: done in PR #21, the hit is looked for up to 1 s before the stop; tick after merge)
   The two cars touch at the left edge of the picture, where the boxes are cut off, so no contact is seen. Commit: `src/reason.py`
-- [ ] **Morris**: w07_01 false alarms (Dec 15: PR #22 removes the two ACCIDENTs at 121.1 s, a recording skip; the EMERGENCY_VEHICLE at 143.8 s, blue flashes only, and the two HARD_DECEL remain)
+- [ ] **Morris**: w07_01 false alarms (Dec 15: all fixed in PRs: #22 the two ACCIDENTs at 121.1 s, a recording skip; #23 the two HARD_DECEL, a merged box and a tracker hopping between queued cars; #25 the EMERGENCY_VEHICLE, a blue car entering at the frame edge. Tick after merge)
   2 ACCIDENT (121.1 s), 1 EMERGENCY_VEHICLE (143.8 s), 2 HARD_DECEL (161.7, 208.7 s) in normal dusk traffic at a Seattle intersection. Check after labelling.
+
+## Added Dec 15
+
+- [ ] **Everyone**: Known misses to write up, not to fix before Dec 22 (`eval/results/testset3/README.md`)
+  amb20 ambulance flips over and the detector loses it; w06_01 car hidden by dust after 0.7 s; w07_01 crash in the 4th second of the clip. Report section 4.3 and limitations already say this.
+- [ ] **Akmal**: Demo on the desktop with the RTX 3050, not the laptop
+  On the laptop CPU, yolo11s at 640 runs about 6-7 fps, under the 8 fps the system needs before it raises alerts. On the desktop: yolo11s or yolo11m at 960. Good demo clips: amb06 (crash at 7 s), w07_02 (fire engines), v011 (dogs).
 
 ## How we work in GitHub
 
