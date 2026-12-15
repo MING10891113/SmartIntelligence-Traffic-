@@ -6,6 +6,8 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-15 14:54:19 +08:00 | MING10891113 | ming/weather-real | testset3: draft labels, realtime scores, w01 re-cut, w03 excluded | [查看](pushes/49483220102.md) |
+| 2026-12-15 00:29:52 +08:00 | MING10891113 | ming/weather-real | 真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車） | [查看](pushes/49335469703.md) |
 | 2026-12-15 00:10:50 +08:00 | MING10891113 | ming/false-alarms | 機車倒地規則：行人要騎在機車／自行車上才算騎士，圍觀行人不再觸發 MOTO_CRASH | [查看](pushes/49331327912.md) |
 | 2026-12-14 23:44:10 +08:00 | MING10891113 | ming/report-drafts | 報告第 1、2、5、6 章初稿與參考文獻；README 加評分總表 | [查看](pushes/49325528254.md) |
 | 2026-12-14 23:42:07 +08:00 | MING10891113 | ming/unreadable-video | 讀不到的影片（AV1 等）直接報錯並給轉檔指令，不再顯示 0 則警示 | [查看](pushes/49325079845.md) |

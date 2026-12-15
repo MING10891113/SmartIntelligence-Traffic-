@@ -196,6 +196,7 @@ Rain, night, headlight glare, compression, sensor noise and a blurred lens cost 
 - Works with `realtime.py`, `detect_track.py` and `run_pipeline.py`. The HUD shows the active steps, e.g. `enh rain`.
 - Synthetic test (`scripts/eval_enhance.py`, 72 frames from 6 videos, yolo11s at 640; recall of the boxes YOLO finds on the clean frame): rain 54% → **82%**, compression 68% → **79%**, blur 79% → 82%, noise (Gaussian variance 0.002 / 0.005 / 0.010) 91% → **97%**, 84% → **91%**, 77% → **83%**, night 78% → 80%, glare 67% → 67%, clean frames 100% → 100% (unchanged). Full table: `eval/results/enhance.md`. Make test videos with `scripts/degrade.py`.
 - Real footage: with `--enhance auto` the full pipeline gives the same alerts as without it on Data_2 (recall 3/7, 0 false alarms) and Data_7 (0 alerts), so the clean-up does not break the existing results.
+- Real bad-weather clips (18 fixed-camera clips of snow, ice, rain and night; `eval/results/weather_real.md`): boxes per frame 8.24 → 8.25 and alerts 10 → 9. On real footage the clean-up barely changes anything; the synthetic gains do not carry over.
 - Limits: glare cannot be undone where the picture is saturated white; the night step barely helps, because YOLO already copes with a darker picture, and the bigger night problem is the small, dim objects (see night mode). The numbers are on synthetic degradations, not on real rain or night footage with labels.
 
 #### Taipei City traffic cameras (`taipei:<camera id>`)
@@ -484,6 +485,7 @@ scripts\windows\run_realtime.bat screen:select
 - `realtime.py`、`detect_track.py`、`run_pipeline.py` 都能用。畫面左上角會顯示目前的步驟，例如 `enh rain`。
 - 合成測試（`scripts/eval_enhance.py`，6 支影片共 72 張，yolo11s、640；以 YOLO 在乾淨畫面找到的框為準，算找回幾成）：雨天 54% → **82%**、壓縮 68% → **79%**、模糊 79% → 82%、雜訊（高斯變異數 0.002／0.005／0.010）91% → **97%**、84% → **91%**、77% → **83%**、夜間 78% → 80%、眩光 67% → 67%、乾淨畫面 100% → 100%（不受影響）。完整表格：`eval/results/enhance.md`；測試影片可用 `scripts/degrade.py` 產生。
 - 真實影片：開 `--enhance auto` 跑完整流程，Data_2（召回 3/7、誤報 0）與 Data_7（0 則警示）的警示和不開時完全相同，代表前處理不會破壞現有結果。
+- 真實惡劣天候片段（18 段固定監視器的雪、結冰、雨、夜間；`eval/results/weather_real.md`）：每張畫面的物體數 8.24 → 8.25、警示 10 → 9。真實畫面上前處理幾乎沒有影響，合成測試的提升沒有延續到真實影片。
 - 限制：已經過曝成全白的地方，眩光處理救不回來；夜間步驟效果很小，因為 YOLO 本來就能應付變暗的畫面，夜間真正的問題是又小又暗的物體（見夜間模式）。以上是合成的劣化，還不是有標註的真實雨天或夜間影片。
 
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）
@@ -595,12 +597,14 @@ data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 �
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-15 00:10:50 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 14:54:19 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
+| 2026-12-15 00:29:52 +08:00 | MING10891113 | [真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車）](docs/team-activity/pushes/49335469703.md) |
 | 2026-12-15 00:10:50 +08:00 | MING10891113 | [機車倒地規則：行人要騎在機車／自行車上才算騎士，圍觀行人不再觸發 MOTO_CRASH](docs/team-activity/pushes/49331327912.md) |
 | 2026-12-14 23:44:10 +08:00 | MING10891113 | [報告第 1、2、5、6 章初稿與參考文獻；README 加評分總表](docs/team-activity/pushes/49325528254.md) |
 | 2026-12-14 23:42:07 +08:00 | MING10891113 | [讀不到的影片（AV1 等）直接報錯並給轉檔指令，不再顯示 0 則警示](docs/team-activity/pushes/49325079845.md) |

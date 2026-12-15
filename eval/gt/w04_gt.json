@@ -1,0 +1,13 @@
+{
+ "_note": "w04 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w04",
+  "file_name": "w04.mp4",
+  "camera": "fixed",
+  "weather": "dawn, wet",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [],
+ "must_not_alert": []
+}

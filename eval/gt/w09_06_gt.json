@@ -1,0 +1,13 @@
+{
+ "_note": "w09_06 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w09_06",
+  "file_name": "w09_06.mp4",
+  "camera": "fixed",
+  "weather": "rain, glare (windstorm flashes)",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [],
+ "must_not_alert": []
+}

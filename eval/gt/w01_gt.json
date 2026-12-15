@@ -1,0 +1,22 @@
+{
+ "_note": "w01 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w01",
+  "file_name": "w01.mp4",
+  "camera": "fixed",
+  "weather": "night, snow",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [],
+ "must_not_alert": [
+  {
+   "id": "w01_m1",
+   "t0": 12.0,
+   "t1": 21.0,
+   "desc": "雪地轉彎時車尾甩出（打滑但沒有碰撞，也沒停下）",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": ""
+  }
+ ]
+}

@@ -1,5 +1,49 @@
 [
   {
+    "id": "49483220102",
+    "branch": "ming/weather-real",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "8c4b92c31ba61fde2f3cca5ce5dd1c915a9b4eef",
+    "after": "becc49f0343a74836149fa16ca434fe101376a48",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-15 14:54:19 +08:00",
+    "recorded_at_taipei": "2026-12-15 14:54:28 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49483220102",
+    "commits": [
+      {
+        "sha": "becc49f0343a74836149fa16ca434fe101376a48",
+        "message": "testset3: draft labels, realtime scores, w01 re-cut, w03 excluded",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49483220102.md"
+  },
+  {
+    "id": "49335469703",
+    "branch": "ming/weather-real",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "8c5973e39ed4325e19f1e6f4e577340427484f89",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 00:29:52 +08:00",
+    "recorded_at_taipei": "2026-12-15 00:29:59 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49335469703",
+    "commits": [
+      {
+        "sha": "8c5973e39ed4325e19f1e6f4e577340427484f89",
+        "message": "真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49335469703.md"
+  },
+  {
     "id": "49331327912",
     "branch": "ming/false-alarms",
     "actor": "MING10891113",

@@ -1,0 +1,22 @@
+{
+ "_note": "w06_02 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w06_02",
+  "file_name": "w06_02.mp4",
+  "camera": "fixed",
+  "weather": "night",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [],
+ "must_not_alert": [
+  {
+   "id": "w06_02_m1",
+   "t0": 0.0,
+   "t1": 35.0,
+   "desc": "停著的轎車旁有人走動、開關車門（不是事故）",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": ""
+  }
+ ]
+}
