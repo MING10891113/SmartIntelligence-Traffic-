@@ -6,6 +6,10 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-15 14:55:00 +08:00 | MING10891113 | ming/checklist-dec14 | checklist: laptop speed from the Dec 13 measurement | [查看](pushes/49483315530.md) |
+| 2026-12-15 14:54:52 +08:00 | MING10891113 | ming/checklist-dec14 | checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop) | [查看](pushes/49483296827.md) |
+| 2026-12-15 09:55:20 +08:00 | MING10891113 | ming/checklist-dec14 | checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停） | [查看](pushes/49442375128.md) |
+| 2026-12-15 00:31:01 +08:00 | MING10891113 | ming/checklist-dec14 | checklist：更新 12/14 進度（PR #16–#19）與新待辦 | [查看](pushes/49335736065.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | main | 論文資料集對照結果：本系統影片層級 8/29（28%） | [查看](pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | main | 報告第 3、4 章初稿（docs/report/） | [查看](pushes/49204803634.md) |
 | 2026-12-14 10:54:05 +08:00 | ccalice07 | main | 新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照） | [查看](pushes/49201558007.md) |
