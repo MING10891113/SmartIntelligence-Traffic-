@@ -4,7 +4,7 @@ Roles and timeline: [plan.md](../plan.md), sections 4 and 5. Final presentation:
 
 Tick a box (edit this file on GitHub, or locally and push) when the task is merged into main, or done for tasks without code.
 
-**Status updated Mon Dec 14** (Dec 12 notes kept below them). Notes in *italics* say where each open task stands. New tasks are in [Added Dec 12](#added-dec-12) and [Added Dec 14](#added-dec-14) at the end. Open pull requests on Dec 14: #16 unreadable videos, #17 report chapters + score table, #18 pedestrian false alarm, #19 real-weather test + round-3 clips.
+**Status updated Mon Dec 14** (Dec 12 notes kept below them). Notes in *italics* say where each open task stands. New tasks are in [Added Dec 12](#added-dec-12) and [Added Dec 14](#added-dec-14) at the end. Open pull requests: #16 unreadable videos, #17 report chapters + score table, #18 pedestrian false alarm, #19 real-weather test + round-3 clips, #20 this checklist, #21 amb06 contact, #22 same-moment stops.
 
 ## CP0 · Tue Dec 1 · Plan and setup
 
@@ -111,15 +111,15 @@ No EMERGENCY_VEHICLE alert in any of them (daylight, no visible flashing lights)
 
 From the real bad-weather test (PR #19) and the pedestrian fix (PR #18).
 
-- [ ] **Everyone**: Review and merge PRs #16-#19
-  Each has the test numbers in its description. #17 is text only; #16 and #18 touch `src/`.
+- [ ] **Everyone**: Review and merge PRs #16-#22
+  Each has the test numbers in its description. #17 and #20 are text only; #16, #18, #21, #22 touch `src/`. Merging one may make the others show a conflict in `docs/team-activity/` (the upload bot's record); keep both sides.
 - [ ] **MING**: Upload the round-3 clips
   After #19 is merged: `scripts\windows\upload_testset3.bat`, then commit `eval/annotations/videos.csv` on a branch and open a PR.
 - [ ] **Alice**: Label the round-3 clips (18 bad-weather + 3 ambulance)
   `eval/annotations/events.csv`. Most useful first: w07_01 (5 alerts in normal dusk traffic, probably false), w06_01 (night crash at about 5-6 s, then bystanders), w07_02 (fire engines), amb06/17/20. Then the enhancement test gives recall, not just box counts.
-- [ ] **Morris**: amb06 crash should be ACCIDENT, not HARD_DECEL
+- [ ] **Morris**: amb06 crash should be ACCIDENT, not HARD_DECEL (Dec 15: done in PR #21, the hit is looked for up to 1 s before the stop; tick after merge)
   The two cars touch at the left edge of the picture, where the boxes are cut off, so no contact is seen. Commit: `src/reason.py`
-- [ ] **Morris**: w07_01 false alarms
+- [ ] **Morris**: w07_01 false alarms (Dec 15: PR #22 removes the two ACCIDENTs at 121.1 s, a recording skip; the EMERGENCY_VEHICLE at 143.8 s, blue flashes only, and the two HARD_DECEL remain)
   2 ACCIDENT (121.1 s), 1 EMERGENCY_VEHICLE (143.8 s), 2 HARD_DECEL (161.7, 208.7 s) in normal dusk traffic at a Seattle intersection. Check after labelling.
 
 ## How we work in GitHub
