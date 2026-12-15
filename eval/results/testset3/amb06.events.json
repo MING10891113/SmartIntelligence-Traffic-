@@ -1,0 +1,1 @@
+[{"t": 7.4, "f": 111, "kind": "ACCIDENT", "level": 2, "ids": [113, 103], "speed_from_to_bh_s": [1.53, 0.42], "decel_s": 0.53, "fell": false, "message": "Possible crash: car #113 braked hard on the left and touched truck #103. Control centre notified; traffic behind, slow down and go around.", "detected_at": 9.07, "delay_s": 1.67}]

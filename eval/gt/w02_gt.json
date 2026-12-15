@@ -1,0 +1,22 @@
+{
+ "_note": "w02 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w02",
+  "file_name": "w02.mp4",
+  "camera": "fixed",
+  "weather": "day, snow",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [],
+ "must_not_alert": [
+  {
+   "id": "w02_m1",
+   "t0": 4.0,
+   "t1": 31.0,
+   "desc": "雪地橋面車流逐漸回堵停下（排隊，不是急煞）",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "畫面內看不到碰撞"
+  }
+ ]
+}

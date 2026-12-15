@@ -1,5 +1,5 @@
 @echo off
-rem One-time upload of the round-3 test clips (18 bad-weather clips + 3 ambulance clips) to the cloud store.
+rem One-time upload of the round-3 test clips (16 bad-weather clips + 3 ambulance clips; w03_01/w03_02 are excluded: edited footage) to the cloud store.
 rem Usage: upload_testset3.bat [TestSet folder]   (default: %USERPROFILE%\Desktop\yt-dlp\TrafficVideo\TestSet)
 rem Copies them into data\weather and data\ambulance, uploads each with scripts\videos.py push, and fills
 rem cloud / size / sha256 in eval\annotations\videos.csv. Afterwards commit videos.csv on a branch and open a PR.
@@ -22,8 +22,6 @@ copy /y "%TS%\ambulance\amb17.mp4" data\ambulance\ >nul
 copy /y "%TS%\ambulance\amb20.mp4" data\ambulance\ >nul
 "%PY%" scripts\videos.py push data\weather\w01.mp4 --id w01
 "%PY%" scripts\videos.py push data\weather\w02.mp4 --id w02
-"%PY%" scripts\videos.py push data\weather\w03_01.mp4 --id w03_01
-"%PY%" scripts\videos.py push data\weather\w03_02.mp4 --id w03_02
 "%PY%" scripts\videos.py push data\weather\w04.mp4 --id w04
 "%PY%" scripts\videos.py push data\weather\w05.mp4 --id w05
 "%PY%" scripts\videos.py push data\weather\w06_01.mp4 --id w06_01
