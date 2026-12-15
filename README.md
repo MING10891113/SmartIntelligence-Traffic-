@@ -254,6 +254,18 @@ GPU speed has not been measured yet (this development machine has no GPU). Run i
 
 ### Current progress
 
+#### Score table (Dec 14; offline pipeline, `eval/eval_gt.py`)
+
+| Video | Labelled events | Detected (type matches) | False alarms in "no alert" windows | Wrong type | Unlabelled alerts |
+|---|---|---|---|---|---|
+| data2 (crash compilation) | 7 | 3 | 0 | 0 | 0 |
+| data7 (1 min normal traffic) | 0 | — | 0 | 0 | 0 |
+| v010 (deer, handheld) | 1 | 1 | 0 | 0 | 0 |
+| v011 (dog, dashcam) | 3 | 3 | 0 | 0 | 0 |
+| Ghahremannezhad (2022) dataset, 29 videos | video level | 8/29 (28%) | — | — | — |
+
+Missed in data2: 3 scooter crashes far away (the detector hardly sees the riders) and 1 slow stop facing the camera. Details: `docs/report/04_results.md`. Not scored yet: 3 ambulance clips and 18 bad-weather clips (no labels yet).
+
 - **Done**
   - **Input**: 7 videos (6 online crash videos + 1 self-recorded intersection video).
   - **Detection & tracking**: YOLO11 with BoT-SORT boxes cars, trucks, buses, scooters, pedestrians and animals and keeps the same ID on each; vehicles hidden behind lamp posts keep a dashed box.
@@ -539,6 +551,18 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 
 ## 目前進度
 
+### 評分總表（12/14，離線流程，`eval/eval_gt.py`）
+
+| 影片 | 標註事件 | 抓到（類型相符） | 「不該警示」區間誤報 | 類型錯誤 | 未標註警示 |
+|---|---|---|---|---|---|
+| data2（事故合輯） | 7 | 3 | 0 | 0 | 0 |
+| data7（1 分鐘正常車流） | 0 | — | 0 | 0 | 0 |
+| v010（鹿，手持） | 1 | 1 | 0 | 0 | 0 |
+| v011（狗，行車記錄器） | 3 | 3 | 0 | 0 | 0 |
+| Ghahremannezhad (2022) 資料集，29 支 | 影片層級 | 8/29（28%） | — | — | — |
+
+data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 起朝鏡頭方向的慢速急停。詳細見 `docs/report/04_results.md`。尚未評分：3 支救護車影片、18 段惡劣天候片段（還沒有標註）。
+
 - **已完成**
   - **輸入**：7 支影片（6 支網路事故影片＋1 支自錄路口影片）。
   - **偵測與追蹤**：YOLO11 搭配 BoT-SORT，框選汽車、卡車、公車、機車、行人、動物並持續追蹤同一 ID；車輛被燈柱遮擋時以虛線補框。
@@ -571,12 +595,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-14 23:42:07 +08:00。
+最近上傳者：MING10891113；時間：2026-12-14 23:44:10 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-14 23:44:10 +08:00 | MING10891113 | [報告第 1、2、5、6 章初稿與參考文獻；README 加評分總表](docs/team-activity/pushes/49325528254.md) |
 | 2026-12-14 23:42:07 +08:00 | MING10891113 | [讀不到的影片（AV1 等）直接報錯並給轉檔指令，不再顯示 0 則警示](docs/team-activity/pushes/49325079845.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |
