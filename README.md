@@ -597,13 +597,17 @@ data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 �
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-15 14:54:19 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 14:55:00 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 14:55:00 +08:00 | MING10891113 | [checklist: laptop speed from the Dec 13 measurement](docs/team-activity/pushes/49483315530.md) |
+| 2026-12-15 14:54:52 +08:00 | MING10891113 | [checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)](docs/team-activity/pushes/49483296827.md) |
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
+| 2026-12-15 09:55:20 +08:00 | MING10891113 | [checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停）](docs/team-activity/pushes/49442375128.md) |
+| 2026-12-15 00:31:01 +08:00 | MING10891113 | [checklist：更新 12/14 進度（PR #16–#19）與新待辦](docs/team-activity/pushes/49335736065.md) |
 | 2026-12-15 00:29:52 +08:00 | MING10891113 | [真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車）](docs/team-activity/pushes/49335469703.md) |
 | 2026-12-15 00:10:50 +08:00 | MING10891113 | [機車倒地規則：行人要騎在機車／自行車上才算騎士，圍觀行人不再觸發 MOTO_CRASH](docs/team-activity/pushes/49331327912.md) |
 | 2026-12-14 23:44:10 +08:00 | MING10891113 | [報告第 1、2、5、6 章初稿與參考文獻；README 加評分總表](docs/team-activity/pushes/49325528254.md) |
