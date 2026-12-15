@@ -262,12 +262,22 @@ def _struck_by(rows, ts, kp, i, by_frame, own_ids, before_s=1.0, min_speed=0.5):
             if prev is None or ts[k] - ts[j] < 0.4:
                 continue
 
-            def shift(a0, a1, b0, b1):          # both edges moved the same way: the smaller move
-                return 0.0 if (a1 - a0) * (b1 - b0) <= 0 else min(abs(a1 - a0), abs(b1 - b0))
+            def shift(a0, a1, b0, b1):          # both edges moved the same way: the smaller move, signed
+                d0, d1 = a1 - a0, b1 - b0
+                return 0.0 if d0 * d1 <= 0 else (min(d0, d1) if d0 > 0 else max(d0, d1))
             q, c = prev["xyxy"], o["xyxy"]
+            mq, mc = rows[j]["xyxy"], r["xyxy"]
             h = max(1.0, c[3] - c[1])
-            d = np.hypot(shift(q[0], c[0], q[2], c[2]), shift(q[1], c[1], q[3], c[3]))
-            if d / h / (ts[k] - ts[j]) >= min_speed:
+            dt = ts[k] - ts[j]
+            vo = np.array([shift(q[0], c[0], q[2], c[2]), shift(q[1], c[1], q[3], c[3])]) / h / dt
+            vm = np.array([shift(mq[0], mc[0], mq[2], mc[2]), shift(mq[1], mc[1], mq[3], mc[3])]) / h / dt
+            # the other one moves, and not along with this one: a car following close behind overlaps in the
+            # picture too (w07_01 161 s) but heads the same way (9 degrees apart); the ambulance in amb06
+            # crossed the car's path (42 degrees)
+            so, sm = np.hypot(*vo), np.hypot(*vm)
+            if so < min_speed:
+                continue
+            if sm < min_speed or float(vo @ vm) / (so * sm) < np.cos(np.radians(30)):
                 return dict(o, _struck=True)
     return None
 
