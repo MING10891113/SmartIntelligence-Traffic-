@@ -606,6 +606,7 @@ data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 �
 | 2026-12-15 14:55:00 +08:00 | MING10891113 | [checklist: laptop speed from the Dec 13 measurement](docs/team-activity/pushes/49483315530.md) |
 | 2026-12-15 14:54:52 +08:00 | MING10891113 | [checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)](docs/team-activity/pushes/49483296827.md) |
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
+| 2026-12-15 14:19:57 +08:00 | MING10891113 | [reason: ignore box merges and re-acquired tracks in the deceleration rule](docs/team-activity/pushes/49478330285.md) |
 | 2026-12-15 12:32:35 +08:00 | MING10891113 | [reason: struck-by needs the other road user to cross this one's path](docs/team-activity/pushes/49463866545.md) |
 | 2026-12-15 09:55:20 +08:00 | MING10891113 | [checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停）](docs/team-activity/pushes/49442375128.md) |
 | 2026-12-15 09:55:01 +08:00 | MING10891113 | [兩台以上互不接觸的車在同一瞬間「急停」不報事故（畫面跳格）](docs/team-activity/pushes/49442328658.md) |

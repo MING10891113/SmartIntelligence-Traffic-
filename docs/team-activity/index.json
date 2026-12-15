@@ -66,6 +66,28 @@
     "detail": "pushes/49483220102.md"
   },
   {
+    "id": "49478330285",
+    "branch": "ming/track-noise",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "584418a7360d21d3c9df2202d580444de51899de",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 14:19:57 +08:00",
+    "recorded_at_taipei": "2026-12-15 14:20:04 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49478330285",
+    "commits": [
+      {
+        "sha": "584418a7360d21d3c9df2202d580444de51899de",
+        "message": "reason: ignore box merges and re-acquired tracks in the deceleration rule",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49478330285.md"
+  },
+  {
     "id": "49463866545",
     "branch": "ming/amb06-contact",
     "actor": "MING10891113",
