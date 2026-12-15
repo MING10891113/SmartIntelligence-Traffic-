@@ -1,5 +1,27 @@
 [
   {
+    "id": "49483296827",
+    "branch": "ming/checklist-dec14",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "bae7c5ddbbd060d1e0e057972e8430512eca61c1",
+    "after": "83d75cd2f650a559fa56355b766bfcddaa37b881",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-15 14:54:52 +08:00",
+    "recorded_at_taipei": "2026-12-15 14:55:01 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49483296827",
+    "commits": [
+      {
+        "sha": "83d75cd2f650a559fa56355b766bfcddaa37b881",
+        "message": "checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49483296827.md"
+  },
+  {
     "id": "49442375128",
     "branch": "ming/checklist-dec14",
     "actor": "MING10891113",
