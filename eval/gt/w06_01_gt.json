@@ -1,0 +1,34 @@
+{
+ "_note": "w06_01 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w06_01",
+  "file_name": "w06_01.mp4",
+  "camera": "fixed",
+  "weather": "night",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [
+  {
+   "id": "w06_01_1",
+   "t0": 3.6,
+   "t1": 6.0,
+   "desc": "汽車高速從右側衝入，撞擊翻滾並揚起大量塵土",
+   "position": "右上",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "",
+   "kind": "ACCIDENT"
+  },
+  {
+   "id": "w06_01_2",
+   "t0": 5.0,
+   "t1": 20.0,
+   "desc": "撞擊後路面散落碎片",
+   "position": "上方",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "即時模式沒有掉落物偵測",
+   "kind": "FOREIGN_OBJECT"
+  }
+ ],
+ "must_not_alert": []
+}

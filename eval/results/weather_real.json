@@ -1,0 +1,385 @@
+{
+ "w01": {
+  "frames": 16,
+  "auto chose": {
+   "none": 16
+  },
+  "off": {
+   "boxes per frame": 13.56,
+   "mean conf": 0.488
+  },
+  "auto": {
+   "boxes per frame": 13.56,
+   "mean conf": 0.488
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w02": {
+  "frames": 16,
+  "auto chose": {
+   "rain": 16
+  },
+  "off": {
+   "boxes per frame": 19.0,
+   "mean conf": 0.56
+  },
+  "auto": {
+   "boxes per frame": 18.44,
+   "mean conf": 0.576
+  },
+  "alerts off": [
+   [
+    2.8,
+    "HARD_DECEL"
+   ]
+  ],
+  "alerts auto": [
+   [
+    2.8,
+    "HARD_DECEL"
+   ]
+  ]
+ },
+ "w03_01": {
+  "frames": 3,
+  "auto chose": {
+   "none": 3
+  },
+  "off": {
+   "boxes per frame": 4.33,
+   "mean conf": 0.548
+  },
+  "auto": {
+   "boxes per frame": 4.33,
+   "mean conf": 0.548
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w03_02": {
+  "frames": 4,
+  "auto chose": {
+   "none": 3,
+   "rain": 1
+  },
+  "off": {
+   "boxes per frame": 4.75,
+   "mean conf": 0.652
+  },
+  "auto": {
+   "boxes per frame": 4.5,
+   "mean conf": 0.654
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w04": {
+  "frames": 9,
+  "auto chose": {
+   "noise": 9
+  },
+  "off": {
+   "boxes per frame": 7.44,
+   "mean conf": 0.511
+  },
+  "auto": {
+   "boxes per frame": 7.33,
+   "mean conf": 0.511
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w05": {
+  "frames": 14,
+  "auto chose": {
+   "none": 14
+  },
+  "off": {
+   "boxes per frame": 0.64,
+   "mean conf": 0.514
+  },
+  "auto": {
+   "boxes per frame": 0.64,
+   "mean conf": 0.514
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w06_01": {
+  "frames": 37,
+  "auto chose": {
+   "jpeg": 9,
+   "none": 15,
+   "jpeg+blur": 12,
+   "blur": 1
+  },
+  "off": {
+   "boxes per frame": 2.38,
+   "mean conf": 0.575
+  },
+  "auto": {
+   "boxes per frame": 2.46,
+   "mean conf": 0.59
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w06_02": {
+  "frames": 18,
+  "auto chose": {
+   "none": 16,
+   "jpeg": 2
+  },
+  "off": {
+   "boxes per frame": 2.28,
+   "mean conf": 0.624
+  },
+  "auto": {
+   "boxes per frame": 2.33,
+   "mean conf": 0.605
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w07_01": {
+  "frames": 108,
+  "auto chose": {
+   "none": 99,
+   "glare": 9
+  },
+  "off": {
+   "boxes per frame": 10.47,
+   "mean conf": 0.617
+  },
+  "auto": {
+   "boxes per frame": 10.46,
+   "mean conf": 0.617
+  },
+  "alerts off": [
+   [
+    121.1,
+    "ACCIDENT"
+   ],
+   [
+    121.1,
+    "ACCIDENT"
+   ],
+   [
+    143.8,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    161.7,
+    "HARD_DECEL"
+   ],
+   [
+    208.7,
+    "HARD_DECEL"
+   ]
+  ],
+  "alerts auto": [
+   [
+    121.1,
+    "ACCIDENT"
+   ],
+   [
+    121.1,
+    "ACCIDENT"
+   ],
+   [
+    143.8,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    208.7,
+    "HARD_DECEL"
+   ]
+  ]
+ },
+ "w07_02": {
+  "frames": 28,
+  "auto chose": {
+   "glare": 25,
+   "jpeg+glare": 2,
+   "none": 1
+  },
+  "off": {
+   "boxes per frame": 11.71,
+   "mean conf": 0.533
+  },
+  "auto": {
+   "boxes per frame": 12.07,
+   "mean conf": 0.524
+  },
+  "alerts off": [
+   [
+    4.2,
+    "HARD_DECEL"
+   ],
+   [
+    6.7,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    17.0,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    27.6,
+    "EMERGENCY_VEHICLE"
+   ]
+  ],
+  "alerts auto": [
+   [
+    4.2,
+    "HARD_DECEL"
+   ],
+   [
+    6.1,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    16.3,
+    "EMERGENCY_VEHICLE"
+   ],
+   [
+    27.0,
+    "EMERGENCY_VEHICLE"
+   ]
+  ]
+ },
+ "w09_01": {
+  "frames": 9,
+  "auto chose": {
+   "night+glare": 7,
+   "jpeg+night": 1,
+   "night": 1
+  },
+  "off": {
+   "boxes per frame": 0.11,
+   "mean conf": 0.337
+  },
+  "auto": {
+   "boxes per frame": 0.33,
+   "mean conf": 0.326
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_02": {
+  "frames": 5,
+  "auto chose": {
+   "jpeg+night+glare": 1,
+   "night+glare": 4
+  },
+  "off": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "auto": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_03": {
+  "frames": 3,
+  "auto chose": {
+   "night+glare": 3
+  },
+  "off": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "auto": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_04": {
+  "frames": 4,
+  "auto chose": {
+   "night+glare": 4
+  },
+  "off": {
+   "boxes per frame": 7.5,
+   "mean conf": 0.692
+  },
+  "auto": {
+   "boxes per frame": 7.25,
+   "mean conf": 0.699
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_05": {
+  "frames": 4,
+  "auto chose": {
+   "night+glare": 4
+  },
+  "off": {
+   "boxes per frame": 1.25,
+   "mean conf": 0.611
+  },
+  "auto": {
+   "boxes per frame": 1.5,
+   "mean conf": 0.496
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_06": {
+  "frames": 9,
+  "auto chose": {
+   "none": 7,
+   "jpeg+blur": 1,
+   "jpeg": 1
+  },
+  "off": {
+   "boxes per frame": 9.89,
+   "mean conf": 0.646
+  },
+  "auto": {
+   "boxes per frame": 9.67,
+   "mean conf": 0.644
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_07": {
+  "frames": 5,
+  "auto chose": {
+   "none": 5
+  },
+  "off": {
+   "boxes per frame": 4.8,
+   "mean conf": 0.563
+  },
+  "auto": {
+   "boxes per frame": 4.8,
+   "mean conf": 0.563
+  },
+  "alerts off": [],
+  "alerts auto": []
+ },
+ "w09_08": {
+  "frames": 8,
+  "auto chose": {
+   "none": 8
+  },
+  "off": {
+   "boxes per frame": 13.25,
+   "mean conf": 0.536
+  },
+  "auto": {
+   "boxes per frame": 13.25,
+   "mean conf": 0.536
+  },
+  "alerts off": [],
+  "alerts auto": []
+ }
+}

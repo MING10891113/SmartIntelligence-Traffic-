@@ -1,0 +1,33 @@
+{
+ "_note": "amb06 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip; amb06.mp4 in the store is the H.264 copy (the downloaded original is AV1)",
+ "video": {
+  "video_id": "amb06",
+  "file_name": "amb06.mp4",
+  "camera": "fixed",
+  "weather": "day, sunny",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [
+  {
+   "id": "amb06_1",
+   "t0": 5.5,
+   "t1": 8.5,
+   "desc": "救護車撞上左側白色轎車",
+   "position": "左側",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "",
+   "kind": "ACCIDENT"
+  }
+ ],
+ "must_not_alert": [
+  {
+   "id": "amb06_m1",
+   "t0": 15.0,
+   "t1": 66.0,
+   "desc": "事故後行人圍觀走動（不應有機車事故警示）",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": ""
+  }
+ ]
+}

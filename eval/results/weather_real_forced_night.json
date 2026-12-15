@@ -1,0 +1,156 @@
+{
+ "w01": {
+  "frames": 16,
+  "auto chose": {
+   "night": 16
+  },
+  "off": {
+   "boxes per frame": 13.56,
+   "mean conf": 0.488
+  },
+  "auto": {
+   "boxes per frame": 14.12,
+   "mean conf": 0.472
+  }
+ },
+ "w05": {
+  "frames": 14,
+  "auto chose": {
+   "night": 14
+  },
+  "off": {
+   "boxes per frame": 0.64,
+   "mean conf": 0.514
+  },
+  "auto": {
+   "boxes per frame": 0.64,
+   "mean conf": 0.551
+  }
+ },
+ "w06_01": {
+  "frames": 37,
+  "auto chose": {
+   "night": 37
+  },
+  "off": {
+   "boxes per frame": 2.38,
+   "mean conf": 0.575
+  },
+  "auto": {
+   "boxes per frame": 2.38,
+   "mean conf": 0.58
+  }
+ },
+ "w06_02": {
+  "frames": 18,
+  "auto chose": {
+   "night": 18
+  },
+  "off": {
+   "boxes per frame": 2.28,
+   "mean conf": 0.624
+  },
+  "auto": {
+   "boxes per frame": 2.17,
+   "mean conf": 0.647
+  }
+ },
+ "w07_02": {
+  "frames": 28,
+  "auto chose": {
+   "night": 28
+  },
+  "off": {
+   "boxes per frame": 11.71,
+   "mean conf": 0.533
+  },
+  "auto": {
+   "boxes per frame": 11.64,
+   "mean conf": 0.534
+  }
+ },
+ "w09_01": {
+  "frames": 9,
+  "auto chose": {
+   "night": 9
+  },
+  "off": {
+   "boxes per frame": 0.11,
+   "mean conf": 0.337
+  },
+  "auto": {
+   "boxes per frame": 0.33,
+   "mean conf": 0.331
+  }
+ },
+ "w09_02": {
+  "frames": 5,
+  "auto chose": {
+   "night": 5
+  },
+  "off": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "auto": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  }
+ },
+ "w09_03": {
+  "frames": 3,
+  "auto chose": {
+   "night": 3
+  },
+  "off": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  },
+  "auto": {
+   "boxes per frame": 0.0,
+   "mean conf": 0.0
+  }
+ },
+ "w09_04": {
+  "frames": 4,
+  "auto chose": {
+   "night": 4
+  },
+  "off": {
+   "boxes per frame": 7.5,
+   "mean conf": 0.692
+  },
+  "auto": {
+   "boxes per frame": 7.25,
+   "mean conf": 0.712
+  }
+ },
+ "w09_05": {
+  "frames": 4,
+  "auto chose": {
+   "night": 4
+  },
+  "off": {
+   "boxes per frame": 1.25,
+   "mean conf": 0.611
+  },
+  "auto": {
+   "boxes per frame": 1.5,
+   "mean conf": 0.482
+  }
+ },
+ "w09_07": {
+  "frames": 5,
+  "auto chose": {
+   "night": 5
+  },
+  "off": {
+   "boxes per frame": 4.8,
+   "mean conf": 0.563
+  },
+  "auto": {
+   "boxes per frame": 4.6,
+   "mean conf": 0.571
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "_note": "amb20 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "amb20",
+  "file_name": "amb20.mp4",
+  "camera": "fixed",
+  "weather": "day, snow, wet",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [
+  {
+   "id": "amb20_1",
+   "t0": 2.8,
+   "t1": 6.5,
+   "desc": "救護車與貨車碰撞後側翻",
+   "position": "中央偏上",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "",
+   "kind": "ACCIDENT"
+  }
+ ],
+ "must_not_alert": []
+}

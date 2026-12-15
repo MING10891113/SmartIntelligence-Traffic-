@@ -1,0 +1,24 @@
+{
+ "_note": "amb17 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "amb17",
+  "file_name": "amb17.mp4",
+  "camera": "fixed",
+  "weather": "day, overcast",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [
+  {
+   "id": "amb17_1",
+   "t0": 10.0,
+   "t1": 12.5,
+   "desc": "深色轎車在畫面右側急停",
+   "position": "右側",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "看不到明確撞擊",
+   "kind": "HARD_DECEL"
+  }
+ ],
+ "must_not_alert": []
+}

@@ -1,0 +1,33 @@
+{
+ "_note": "w07_01 ground truth (draft by Claude from contact sheets, needs a human check); times in seconds of the clip",
+ "video": {
+  "video_id": "w07_01",
+  "file_name": "w07_01.mp4",
+  "camera": "fixed",
+  "weather": "dusk to night, wet",
+  "annotator": "Claude（草稿，待人工複查）",
+  "status": "draft"
+ },
+ "events": [
+  {
+   "id": "w07_01_1",
+   "t0": 3.7,
+   "t1": 6.5,
+   "desc": "左側來車撞上正在轉彎的深色休旅車，兩車停在原地",
+   "position": "左下",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": "影片開始 4 秒就發生，追蹤仍在暖身",
+   "kind": "ACCIDENT"
+  }
+ ],
+ "must_not_alert": [
+  {
+   "id": "w07_01_m1",
+   "t0": 150.0,
+   "t1": 216.0,
+   "desc": "黃昏車流、排隊等紅燈（不應有事故警示）",
+   "annotator": "Claude（草稿，待人工複查）",
+   "note": ""
+  }
+ ]
+}
