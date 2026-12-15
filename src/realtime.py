@@ -73,6 +73,7 @@ STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
 MIN_ALERT_FPS = 8.0   # below this many analysed frames per video second, braking and crashes are missed
 JITTER_S = 1.5        # live streams (HLS) deliver ~1 s of frames at once: release them at their own pace
 EV_CLASSES = {"car", "truck", "bus"}
+EV_STOP_FLIPS = 3                   # blinking cycles that make a hard stop "an emergency vehicle arriving"
 WINDOW = "Intelligent Traffic Video Analytics"
 # Night: traffic cameras raise their gain, so the picture is not darker - but cars shrink to
 # headlight glare and the detector's confidence drops to 0.08-0.2. With the day thresholds
@@ -514,7 +515,7 @@ class OnlineReasoner:
                     seen.add(old)
             self.rows[key].append(r)
             x1, y1, x2, y2 = r["xyxy"]
-            if r["cls"] in EV_CLASSES and y2 - y1 >= 48:
+            if r["cls"] in EV_CLASSES and R.light_box_ok(r["xyxy"], self.w, self.h):
                 self.lights[key].append((t, R.light_score(frame, r["xyxy"])))
         self.by_frame[f] = dets
         self.frame_t.append((f, t))
@@ -570,6 +571,7 @@ class OnlineReasoner:
             st = self.struct
             events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night, None,
                                            (lambda f, st=st: st) if st is not None else None)
+            events = R.without_ev_stops(events, self._flashing_ids(events))
         located = R.animal_events(tracks, self.w, self.h) + self._emergency(tracks, now, f_now, frame)
         for e in located:
             e["pos"] = [round(e["_xy"][0]), round(e["_xy"][1])]   # image position, for receivers
@@ -618,6 +620,23 @@ class OnlineReasoner:
         if not c.size:
             return 0.0
         return float(self._clf.predict(c, imgsz=224, verbose=False)[0].probs.data[self._em])
+
+    def _flashing_ids(self, events):
+        """Track ids among the HARD_DECEL alerts whose roof lights are blinking right now."""
+        out = set()
+        for e in events:
+            if e["kind"] != "HARD_DECEL":
+                continue
+            for tid in e.get("ids", ()):
+                ser = list(self.lights.get(self.alias.get(tid, tid), []))
+                ts = [t for t, _ in ser]
+                # 3 full on/off cycles (the alert itself needs 4): at the moment it stops, a fire engine that
+                # just drove in has only a couple of seconds of light samples (w07_02: 3 red cycles at 5.6 s).
+                # Steady brake lights give at most one cycle, amber indicators are not red or blue.
+                if (R.flashing(ts, [v[0] for _, v in ser], min_flips=EV_STOP_FLIPS)[0]
+                        or R.flashing(ts, [v[1] for _, v in ser], min_flips=EV_STOP_FLIPS)[0]):
+                    out.add(tid)
+        return out
 
     def _emergency(self, tracks, now, f_now, frame):
         out = []

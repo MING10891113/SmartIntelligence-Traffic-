@@ -1001,6 +1001,14 @@ def ev_message(looks, tid, hd, moving, level):
             else f"Caution: {what} #{tid} in view.")
 
 
+def light_box_ok(box, width, height, min_h=48):
+    """Roof lights are only scored on a whole, near enough box. A box cut off by the frame edge changes
+    what lies in its "roof" strip as the vehicle enters, and on a brightly painted car that reads as a lamp
+    going on and off (w07_01 143.8 s: a blue car coming in at the bottom edge became EMERGENCY_VEHICLE)."""
+    x1, y1, x2, y2 = box
+    return y2 - y1 >= min_h and x1 > 2 and y1 > 2 and x2 < width - 2 and y2 < height - 2
+
+
 def light_score(frame, box):
     """Share of strongly lit red / blue pixels on and just above a vehicle's roof:
     where an emergency light bar sits."""
@@ -1085,7 +1093,7 @@ def emergency_events(video, stride, segs, width, height, fps_out, north_deg=None
                 if c.size:
                     crops[k].append(c)
             for k, b in row_at.get(f, []):
-                if b[3] - b[1] >= 48:          # far-away vehicles: a few pixels of red paint look like a lamp
+                if light_box_ok(b, width, height):   # far away: a few red pixels look like a lamp; cut off: see there
                     lights[k].append((f / fps_out, light_score(frame, b)))
         f += 1
     prob = {}
@@ -1126,6 +1134,15 @@ def emergency_events(video, stride, segs, width, height, fps_out, north_deg=None
                        "message": msg})
         ev_keys.add(k)
     return events, ev_keys
+
+
+def without_ev_stops(events, flashing_ids):
+    """A fire engine or ambulance with its lights on that brakes hard is arriving at a scene, not a hazard
+    (w07_02 4.2 s: the fire engine pulled up at the crash). Only HARD_DECEL is dropped; a collision is
+    still an ACCIDENT."""
+    if "ev_stop" in ABLATE:
+        return events
+    return [e for e in events if not (e["kind"] == "HARD_DECEL" and set(e.get("ids", ())) & flashing_ids)]
 
 
 def dedupe(events, window_s=2.0):
@@ -1465,6 +1482,7 @@ def main():
             events += foreign_object_events(args.video, args.stride, cuts, by_frame, fps_out, static_ids)
     ev, ev_keys = emergency_events(args.video, args.stride, segs, w, h, fps_out, args.north_deg, args.moving_camera,
                                    args.ev_appearance_alerts)
+    events = without_ev_stops(events, {i for e in ev if e.get("flashing") for i in e["ids"]})
     events += dedupe(animal_events(segs, w, h, static_ids) + ev)
     EMERGENCY_ROWS.update(id(segs[k]) for k in ev_keys)
     events.sort(key=lambda e: e["t"])

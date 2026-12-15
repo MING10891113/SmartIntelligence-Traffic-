@@ -606,6 +606,7 @@ data2 漏抓：3 起遠處機車翻車（偵測器幾乎沒看到騎士）、1 �
 | 2026-12-15 14:55:00 +08:00 | MING10891113 | [checklist: laptop speed from the Dec 13 measurement](docs/team-activity/pushes/49483315530.md) |
 | 2026-12-15 14:54:52 +08:00 | MING10891113 | [checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop)](docs/team-activity/pushes/49483296827.md) |
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
+| 2026-12-15 14:50:19 +08:00 | MING10891113 | [emergency vehicles: no HARD_DECEL for a vehicle arriving with its lights blinking](docs/team-activity/pushes/49482640513.md) |
 | 2026-12-15 14:19:58 +08:00 | MING10891113 | [reason: fewer fallen-object false alarms (animals, slow camera drift, start of a shot)](docs/team-activity/pushes/49478334018.md) |
 | 2026-12-15 14:19:57 +08:00 | MING10891113 | [reason: ignore box merges and re-acquired tracks in the deceleration rule](docs/team-activity/pushes/49478330285.md) |
 | 2026-12-15 12:32:35 +08:00 | MING10891113 | [reason: struck-by needs the other road user to cross this one's path](docs/team-activity/pushes/49463866545.md) |
