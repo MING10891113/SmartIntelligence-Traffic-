@@ -565,12 +565,14 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-14 22:37:20 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 12:32:35 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 12:32:35 +08:00 | MING10891113 | [reason: struck-by needs the other road user to cross this one's path](docs/team-activity/pushes/49463866545.md) |
+| 2026-12-15 09:47:30 +08:00 | MING10891113 | [事故判斷：撞擊常發生在停下之前，往前 1 秒找移動中的接觸對象（amb06 急煞 → 事故）](docs/team-activity/pushes/49441266300.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |
 | 2026-12-14 10:54:05 +08:00 | ccalice07 | [新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照）](docs/team-activity/pushes/49201558007.md) |
