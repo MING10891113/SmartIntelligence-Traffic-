@@ -565,12 +565,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-15 00:31:01 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 09:55:20 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 09:55:20 +08:00 | MING10891113 | [checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停）](docs/team-activity/pushes/49442375128.md) |
 | 2026-12-15 00:31:01 +08:00 | MING10891113 | [checklist：更新 12/14 進度（PR #16–#19）與新待辦](docs/team-activity/pushes/49335736065.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |
