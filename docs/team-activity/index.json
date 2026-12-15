@@ -66,6 +66,28 @@
     "detail": "pushes/49483220102.md"
   },
   {
+    "id": "49478334018",
+    "branch": "ming/fo-animals",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "c7dc7f7cb5ad596eea29d9752b7e98e6cb446013",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-15 14:19:58 +08:00",
+    "recorded_at_taipei": "2026-12-15 14:20:05 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49478334018",
+    "commits": [
+      {
+        "sha": "c7dc7f7cb5ad596eea29d9752b7e98e6cb446013",
+        "message": "reason: fewer fallen-object false alarms (animals, slow camera drift, start of a shot)",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49478334018.md"
+  },
+  {
     "id": "49478330285",
     "branch": "ming/track-noise",
     "actor": "MING10891113",

@@ -9,6 +9,7 @@
 | 2026-12-15 14:55:00 +08:00 | MING10891113 | ming/checklist-dec14 | checklist: laptop speed from the Dec 13 measurement | [查看](pushes/49483315530.md) |
 | 2026-12-15 14:54:52 +08:00 | MING10891113 | ming/checklist-dec14 | checklist: Dec 15 status (PRs #23-#25, round-3 draft labels, demo on the desktop) | [查看](pushes/49483296827.md) |
 | 2026-12-15 14:54:19 +08:00 | MING10891113 | ming/weather-real | testset3: draft labels, realtime scores, w01 re-cut, w03 excluded | [查看](pushes/49483220102.md) |
+| 2026-12-15 14:19:58 +08:00 | MING10891113 | ming/fo-animals | reason: fewer fallen-object false alarms (animals, slow camera drift, start of a shot) | [查看](pushes/49478334018.md) |
 | 2026-12-15 14:19:57 +08:00 | MING10891113 | ming/track-noise | reason: ignore box merges and re-acquired tracks in the deceleration rule | [查看](pushes/49478330285.md) |
 | 2026-12-15 12:32:35 +08:00 | MING10891113 | ming/amb06-contact | reason: struck-by needs the other road user to cross this one's path | [查看](pushes/49463866545.md) |
 | 2026-12-15 09:55:20 +08:00 | MING10891113 | ming/checklist-dec14 | checklist：加上 PR #21、#22（amb06 事故、w07_01 同時急停） | [查看](pushes/49442375128.md) |

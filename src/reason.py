@@ -85,6 +85,11 @@ HIST_MIN_AGE_S = 3.0    # ... from 3 s ago (before the object arrived) ...
 HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
 ANIMAL_REPEAT_S = 4.0   # an animal still in view this long after its last alert is reported again
+ANIMAL_NEAR_PX = 8       # (at 640x360) a fallen-object candidate this close to an animal's box ...
+ANIMAL_LEFT_S = 1.5      # ... within this long is part of the animal or the spot it just left
+FO_WARMUP_S = 5.0        # no fallen-object candidates in the first seconds of a shot
+CAM_DRIFT_PX = 2.0       # ... or this much against the picture DRIFT_AGE_S ago (slow drift)
+DRIFT_AGE_S = 3.0
 CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camera itself moved
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
@@ -611,6 +616,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
     fast = slow = None
     persist = np.zeros((H, W), np.float32)
     trail = np.zeros((H, W), np.float32)          # frames since a moving vehicle last covered each pixel
+    beast = np.full((H, W), 1e6, np.float32)      # frames since an animal was next to each pixel
     events, src_i, f = [], -1, 0
     fired = []                                    # (t, cx, cy) for per-location cooldown
     active = []                                   # fired objects still lying there
@@ -657,6 +663,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         boxes = np.zeros((H, W), np.uint8)
         moving = np.zeros((H, W), np.uint8)
         people = np.zeros((H, W), np.uint8)
+        animal = np.zeros((H, W), np.uint8)
         for o in by_frame.get(f, []):
             x1, y1, x2, y2 = o["xyxy"]
             sl = (slice(max(0, int(y1 * sy) - 2), int(y2 * sy) + 3), slice(max(0, int(x1 * sx) - 2), int(x2 * sx) + 3))
@@ -665,6 +672,8 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 moving[sl] = 1
             if o["cls"] in ("person", "bicycle", "motorcycle"):
                 people[sl] = 1
+            if o["cls"] in ANIMALS:
+                animal[sl] = 1
         if fast is None or f in cutset:
             for e in active:                      # a cut ends every object still on screen
                 e["t_end"] = round(max(e["t"] + MIN_SHOW_S, (f - 1) / fps_out), 3)
@@ -672,6 +681,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             fast, slow = g.copy(), g.copy()
             persist[:] = 0
             trail[:] = 1e6
+            beast[:] = 1e6
             shot_start = f
             history = []
             pending = []
@@ -680,6 +690,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
         trail = np.where(moving > 0, 0, trail + 1)
+        beast = np.where(cv2.dilate(animal, np.ones((ANIMAL_NEAR_PX * 2 + 1,) * 2, np.uint8)) > 0, 0, beast + 1)
         t = f / fps_out
         # a hand-held or panning camera shifts the whole picture, so every edge "differs from its
         # history" (v010: zebra stripes and a far traffic-light pole reported as debris). The rule is
@@ -690,6 +701,13 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 cam_moved_t = t
         prev_g = g
         if (f - shot_start) % hist_every == 0:
+            # a slow drift (hand-held, a mast swaying) stays under CAM_SHIFT_PX from frame to frame but
+            # adds up: compare with the picture ~3 s ago (v010: a roof edge 15 px lower became "debris")
+            old = [fr for ht, fr, _ in history if t - ht >= DRIFT_AGE_S]
+            if old and "fo_cam_motion" not in ABLATE:
+                (dx, dy), _ = cv2.phaseCorrelate(old[-1].astype(np.float32), np.clip(g, 0, 255).astype(np.float32))
+                if np.hypot(dx, dy) > CAM_DRIFT_PX:
+                    cam_moved_t = t
             history.append((t, np.clip(g, 0, 255).astype(np.uint8), boxes.copy()))
             if t - history[0][0] > HIST_MAX_AGE_S + HIST_STEP_S:
                 history.pop(0)
@@ -738,7 +756,9 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         cam_still = t - cam_moved_t > HIST_MAX_AGE_S or "fo_cam_motion" in ABLATE
         if not cam_still:
             pending.clear()
-        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night and cam_still:   # headlights repaint the road at night
+        # the first seconds of a shot: the backgrounds are still settling (the paper's short .avi clips gave a
+        # fallen object at 4.0 s - 3 s warm-up + 1 s confirmation - in clip after clip)
+        if (f - shot_start) / fps_out > FO_WARMUP_S and stable.any() and not night and cam_still:   # headlights repaint the road at night
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
@@ -754,6 +774,10 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                     continue
                 if near_moving[blob].any() and "fo_near_vehicle" not in ABLATE:                                  # still touching a moving vehicle: its shadow
                     continue                                                 # or an unboxed part; cargo stays when it leaves
+                # an animal stood here a moment ago: its legs, tail or shadow stick out of the box and
+                # the spot it leaves looks "new" (v010: two FOREIGN_OBJECT on the empty zebra crossing)
+                if beast[blob].min() < ANIMAL_LEFT_S * fps_out and "fo_animal" not in ABLATE:
+                    continue
                 if "fo_history" not in ABLATE and new_vs_history(blob, g, t) is False:                      # looked like this before: background drift
                     continue
                 cx, cy = cent[k]
