@@ -127,7 +127,7 @@ From the real bad-weather test (PR #19) and the pedestrian fix (PR #18).
 - [ ] **Everyone**: Known misses to write up, not to fix before Dec 22 (`eval/results/testset3/README.md`)
   amb20 ambulance flips over and the detector loses it; w06_01 car hidden by dust after 0.7 s; w07_01 crash in the 4th second of the clip. Report section 4.3 and limitations already say this.
 - [ ] **Akmal**: Demo on the desktop with the RTX 3050, not the laptop
-  On the laptop CPU, yolo11s at 640 runs about 6-7 fps, under the 8 fps the system needs before it raises alerts. On the desktop: yolo11s or yolo11m at 960. Good demo clips: amb06 (crash at 7 s), w07_02 (fire engines), v011 (dogs).
+  On MING's laptop CPU, yolo11s runs about 8.6 fps at 640 (just over the 8 fps the system needs before it raises alerts; any slowdown silences alerts) and 2.3 fps at 960. On the desktop: yolo11s or yolo11m at 960. Good demo clips: amb06 (crash at 7 s), w07_02 (fire engines), v011 (dogs).
 
 ## How we work in GitHub
 
