@@ -567,12 +567,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：MING10891113；時間：2026-12-15 00:29:52 +08:00。
+最近上傳者：MING10891113；時間：2026-12-15 14:54:19 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-15 14:54:19 +08:00 | MING10891113 | [testset3: draft labels, realtime scores, w01 re-cut, w03 excluded](docs/team-activity/pushes/49483220102.md) |
 | 2026-12-15 00:29:52 +08:00 | MING10891113 | [真實惡劣天候片段測試＋第 3 輪測資登記（18 段天候、3 支救護車）](docs/team-activity/pushes/49335469703.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |

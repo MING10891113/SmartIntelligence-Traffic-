@@ -1,5 +1,27 @@
 [
   {
+    "id": "49483220102",
+    "branch": "ming/weather-real",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "8c4b92c31ba61fde2f3cca5ce5dd1c915a9b4eef",
+    "after": "becc49f0343a74836149fa16ca434fe101376a48",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-15 14:54:19 +08:00",
+    "recorded_at_taipei": "2026-12-15 14:54:28 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49483220102",
+    "commits": [
+      {
+        "sha": "becc49f0343a74836149fa16ca434fe101376a48",
+        "message": "testset3: draft labels, realtime scores, w01 re-cut, w03 excluded",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49483220102.md"
+  },
+  {
     "id": "49335469703",
     "branch": "ming/weather-real",
     "actor": "MING10891113",
