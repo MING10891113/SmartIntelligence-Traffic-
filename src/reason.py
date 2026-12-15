@@ -257,6 +257,46 @@ def _riding(r, by_frame, own_ids):
     return False
 
 
+def _struck_by(rows, ts, kp, i, by_frame, own_ids, before_s=1.0, min_speed=0.5):
+    """A moving road user whose box overlapped this one between `before_s` before the speed peak and the stop."""
+    for k in range(len(rows)):
+        if not (ts[kp] - before_s <= ts[k] <= ts[i]):
+            continue
+        r = rows[k]
+        for o in by_frame.get(r["f"], ()):
+            if o["id"] in own_ids or o["cls"] not in ROAD_USERS:
+                continue
+            if iou(r["xyxy"], o["xyxy"]) <= 0.05 or same_object_split(r["xyxy"], o["xyxy"]):
+                continue
+            # was the other one really moving? compare with its box about 0.5 s earlier; a box that only
+            # grows or shrinks (a new track settling, a car partly hidden) does not count as moving
+            j = k
+            while j > 0 and ts[k] - ts[j] < 0.5:
+                j -= 1
+            prev = next((p for p in by_frame.get(rows[j]["f"], ()) if p["id"] == o["id"]), None)
+            if prev is None or ts[k] - ts[j] < 0.4:
+                continue
+
+            def shift(a0, a1, b0, b1):          # both edges moved the same way: the smaller move, signed
+                d0, d1 = a1 - a0, b1 - b0
+                return 0.0 if d0 * d1 <= 0 else (min(d0, d1) if d0 > 0 else max(d0, d1))
+            q, c = prev["xyxy"], o["xyxy"]
+            mq, mc = rows[j]["xyxy"], r["xyxy"]
+            h = max(1.0, c[3] - c[1])
+            dt = ts[k] - ts[j]
+            vo = np.array([shift(q[0], c[0], q[2], c[2]), shift(q[1], c[1], q[3], c[3])]) / h / dt
+            vm = np.array([shift(mq[0], mc[0], mq[2], mc[2]), shift(mq[1], mc[1], mq[3], mc[3])]) / h / dt
+            # the other one moves, and not along with this one: a car following close behind overlaps in the
+            # picture too (w07_01 161 s) but heads the same way (9 degrees apart); the ambulance in amb06
+            # crossed the car's path (42 degrees)
+            so, sm = np.hypot(*vo), np.hypot(*vm)
+            if so < min_speed:
+                continue
+            if sm < min_speed or float(vo @ vm) / (so * sm) < np.cos(np.radians(30)):
+                return dict(o, _struck=True)
+    return None
+
+
 def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bounds=None, struct=None):
     """Fixed camera (CCTV) rules.
 
@@ -378,6 +418,11 @@ def fixed_camera_events(tracks, by_frame, width, height, night=frozenset(), x_bo
             hit = max(others, key=lambda o: iou(r["xyxy"], o["xyxy"]), default=None)
             contact = (hit is not None and iou(r["xyxy"], hit["xyxy"]) > 0.05
                        and not same_object_split(r["xyxy"], hit["xyxy"]))
+            if not contact and "contact_window" not in ABLATE:
+                # the hit is often before the stop: a vehicle that struck this one has moved on by the
+                # time it stands still (amb06: the ambulance touches car #115 at 5.6-6.5 s, the car stops at 7.5 s)
+                hit = _struck_by(rows, ts, kp, i, by_frame, own_ids) or hit
+                contact = hit is not None and hit.get("_struck", False)
             hidden = any(ts[kp] - 0.5 <= st <= ts[i] + STAY_SLOW_S for st in stitch_ts) and r_f(rows[i]) not in night
             where = side_of(cs[i][0], width)
             zh = LANG == "zh"
