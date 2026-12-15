@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-15 12:32:35 +08:00 | MING10891113 | ming/amb06-contact | reason: struck-by needs the other road user to cross this one's path | [查看](pushes/49463866545.md) |
 | 2026-12-15 09:47:30 +08:00 | MING10891113 | ming/amb06-contact | 事故判斷：撞擊常發生在停下之前，往前 1 秒找移動中的接觸對象（amb06 急煞 → 事故） | [查看](pushes/49441266300.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | main | 論文資料集對照結果：本系統影片層級 8/29（28%） | [查看](pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | main | 報告第 3、4 章初稿（docs/report/） | [查看](pushes/49204803634.md) |
