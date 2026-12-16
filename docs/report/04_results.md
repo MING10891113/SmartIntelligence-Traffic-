@@ -1,6 +1,6 @@
 # 4. 實驗結果與分析（初稿）
 
-> 初稿（2026-12-14，Claude 依 `eval/results/` 整理）。論文對照（4.5）等 `notebooks/paper_comparison.ipynb` 跑完再補。
+> 初稿（2026-12-14，Claude 依 `eval/results/` 整理）。12/16 補上論文自己的數字（4.5）。英文完整版見 `IN312_final_report.docx`。
 
 ## 4.1 實驗環境與評估指標
 
@@ -90,7 +90,7 @@
 
 | 方法 | 偵測器 | 追蹤 | car | bike | pedestrian | 合計 |
 |---|---|---|---|---|---|---|
-| Ghahremannezhad et al. (2022) | YOLOv4 | Kalman + Hungarian | ［待從原文抄錄］ | ［待填］ | ［待填］ | ［待填］ |
+| Ghahremannezhad et al. (2022) | YOLOv4 | Kalman + Hungarian | – | – | – | 偵測率 93.10%、誤報率 6.89%（以「軌跡衝突」計，論文只報合計） |
 | 本系統（影片層級） | YOLO11m | BoT-SORT + 接回 | 6/24（25%） | 1/2（50%） | 1/3（33%） | 8/29（28%） |
 
 - 本系統在這批美國路口影片上明顯偏弱：car 類 `.mp4` 8 支中抓到 5 支（63%），`.avi` 16 支只抓到 1 支（6%）。
