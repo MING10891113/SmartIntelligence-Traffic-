@@ -1,5 +1,828 @@
 [
   {
+    "id": "49311125863",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "12495a7fbfa95fe3a79459dd009a37416889c1c0",
+    "after": "05e94e0cd334a870bf00c41d412bd024689a75f2",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 22:37:20 +08:00",
+    "recorded_at_taipei": "2026-12-14 22:37:30 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49311125863",
+    "commits": [
+      {
+        "sha": "05e94e0cd334a870bf00c41d412bd024689a75f2",
+        "message": "論文資料集對照結果：本系統影片層級 8/29（28%）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49311125863.md"
+  },
+  {
+    "id": "49204803634",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "20e46ba132e8416123f289385483333437bed4f2",
+    "after": "708b5758c1723506e22f9f999bfdb2790a11d149",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 11:21:49 +08:00",
+    "recorded_at_taipei": "2026-12-14 11:21:57 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49204803634",
+    "commits": [
+      {
+        "sha": "708b5758c1723506e22f9f999bfdb2790a11d149",
+        "message": "報告第 3、4 章初稿（docs/report/）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49204803634.md"
+  },
+  {
+    "id": "49201558007",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "3a85742deed1a437f09504cc4c823886c37de7ff",
+    "after": "58d3f2cafb38d5981c473df0d8a4cab1cc8e646e",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:54:05 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:54:13 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49201558007",
+    "commits": [
+      {
+        "sha": "58d3f2cafb38d5981c473df0d8a4cab1cc8e646e",
+        "message": "新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49201558007.md"
+  },
+  {
+    "id": "49201391367",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "cc4840bf82c7a1f3a528cefcb64f7d9778d7eceb",
+    "after": "bc0b943f0fa18efa066c6150a2f0c269ee2be97c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:52:35 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:52:44 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49201391367",
+    "commits": [
+      {
+        "sha": "985c471e647ed03930144e5506a48daffa1dcc4c",
+        "message": "即時模式：從串流學固定結構（電線桿、號誌臂）；畫面完全相同也算凍結 → Data_7 急煞誤報 2 → 0",
+        "author_login": "claude"
+      },
+      {
+        "sha": "bc0b943f0fa18efa066c6150a2f0c269ee2be97c",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49201391367.md"
+  },
+  {
+    "id": "49199945556",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "6fbe46f90d8362710fdb3e3a2514f8d91f3344a3",
+    "after": "d703b5788d0c6b43ead1dc8473d07ec2c3be6e22",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:39:50 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:40:01 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49199945556",
+    "commits": [
+      {
+        "sha": "06f9a79c64878d86dc57ab2463bf2c20527c15dc",
+        "message": "checklist：更新 12/12 進度，新增救護車測試發現的待辦",
+        "author_login": "claude"
+      },
+      {
+        "sha": "680fb29c93953b9d69b892cff35127c74686ce73",
+        "message": "docs: record team upload 48954505148",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "d553c58bf1c21e22c390685f7efa15aa4a067575",
+        "message": "YOLO 前的影像前處理：雨天、夜間、車燈眩光、壓縮失真、模糊（--enhance）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "85f3cdda6324f81b389be0a612d0908e0fea26ad",
+        "message": "docs: record team upload 48962502604",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "b7ebe41a6c950c705bf39cb65e36f1716618b37f",
+        "message": "新增雜訊步驟 noise，測試雜訊強度改為高斯變異數 0.002、0.005、0.010",
+        "author_login": "claude"
+      },
+      {
+        "sha": "89cf936bcc81d4ed70db79f6f3f1ec1fc3734601",
+        "message": "docs: record team upload 48964230283",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "36dcba93e73a58acc549654bbe79eba398e05fd7",
+        "message": "重跑確認：加入 noise 後，Data_2、Data_7 開 --enhance auto 的警示與不開完全相同",
+        "author_login": "claude"
+      },
+      {
+        "sha": "3094d466d9976126842e0cac7809aae11dedfcc4",
+        "message": "docs: record team upload 48975830456",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "519901e69d67889b4e25a48b2dfbc38b1c2f68d8",
+        "message": "新增 split_clips.py：把合輯影片依換鏡頭切成一段一段",
+        "author_login": "claude"
+      },
+      {
+        "sha": "c3aa76b2d23722af36115d91e3e4e5547bb05a0e",
+        "message": "docs: record team upload 48984747392",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "236c96d9037a9f01c800f528d4fd2d09689df4dc",
+        "message": "Merge remote-tracking branch 'origin/ming/checklist-dec12'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "8406ec3539ba130921227438ef0c9bc18e4aafc9",
+        "message": "Merge remote-tracking branch 'origin/ming/split-clips'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "bbf4b6f45b8f17b74058ea5b6d51edc262cb09d2",
+        "message": "Merge remote-tracking branch 'origin/ming/image-enhance'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d703b5788d0c6b43ead1dc8473d07ec2c3be6e22",
+        "message": "checklist：更新 GPU 實測項目說明（合併 MING 分支後）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49199945556.md"
+  },
+  {
+    "id": "49198912822",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "1d06772c4d6f1b0a6c86b07ae6a91cec3ebc06c6",
+    "after": "586655047185bb9ed05a4fd37c9fceb4a8f2f73c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-14 10:30:41 +08:00",
+    "recorded_at_taipei": "2026-12-14 10:30:50 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49198912822",
+    "commits": [
+      {
+        "sha": "586655047185bb9ed05a4fd37c9fceb4a8f2f73c",
+        "message": "Colab T4 GPU 實驗結果：大模型與切塊放大都沒有提升召回；即時速度",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49198912822.md"
+  },
+  {
+    "id": "49127630688",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "358d4436e17aae63b50405ed66609d89e05054ca",
+    "after": "b3ba513daadf83eade5d01ef6c7f54d8eced8b32",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-13 23:25:55 +08:00",
+    "recorded_at_taipei": "2026-12-13 23:26:06 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49127630688",
+    "commits": [
+      {
+        "sha": "b3ba513daadf83eade5d01ef6c7f54d8eced8b32",
+        "message": "Colab 筆記本：結果存雲端硬碟、中斷後從斷掉的那組接著跑、顯示偵測進度",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49127630688.md"
+  },
+  {
+    "id": "49117415684",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "312afe032d3e4cdb392087059f89dfcbdf8d3d76",
+    "after": "27e9409179cae5ea87be0d4dc3bf8648341c52be",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-13 21:47:40 +08:00",
+    "recorded_at_taipei": "2026-12-13 21:47:46 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49117415684",
+    "commits": [
+      {
+        "sha": "27e9409179cae5ea87be0d4dc3bf8648341c52be",
+        "message": "Colab 筆記本：GITHUB_TOKEN 或 GH_TOKEN 都可；fine-grained token 時提示改用 classic",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49117415684.md"
+  },
+  {
+    "id": "49116745084",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "897505f7623a2c7bd8616f6e6a7932416a81dcdc",
+    "after": "3a5078a448317202ba927fa5bfce24fd16612ddd",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-13 21:40:56 +08:00",
+    "recorded_at_taipei": "2026-12-13 21:41:03 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49116745084",
+    "commits": [
+      {
+        "sha": "3a5078a448317202ba927fa5bfce24fd16612ddd",
+        "message": "Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案）",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49116745084.md"
+  },
+  {
+    "id": "49114840502",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "05dd9d2df54bf9288366a62456500cd770bbfb32",
+    "after": "810c69b3efcd2a26b8465ed5a1096cb792ed9210",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-13 21:22:05 +08:00",
+    "recorded_at_taipei": "2026-12-13 21:22:12 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/49114840502",
+    "commits": [
+      {
+        "sha": "810c69b3efcd2a26b8465ed5a1096cb792ed9210",
+        "message": "新增 Colab 筆記本：一鍵跑 GPU 實驗（yolo11m 基準、yolo11x、切塊放大）與速度測試",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/49114840502.md"
+  },
+  {
+    "id": "48928511610",
+    "branch": "main",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "920d1abe89d0de1bc170833e9286d97df9f8669b",
+    "after": "1c97a6a27813b4d023c9a6cdb64a6e63476a0d7b",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 12:02:50 +08:00",
+    "recorded_at_taipei": "2026-12-12 12:02:56 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48928511610",
+    "commits": [
+      {
+        "sha": "1c97a6a27813b4d023c9a6cdb64a6e63476a0d7b",
+        "message": "複查 data7、v010、v011 標註",
+        "author_login": "xym0116"
+      }
+    ],
+    "detail": "pushes/48928511610.md"
+  },
+  {
+    "id": "48928218993",
+    "branch": "main",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "387859a9acc87a823d408e87103ba302fbfb9d0a",
+    "after": "9f3d21f633c1c2089710c6b835a9395c25bab9aa",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 11:59:54 +08:00",
+    "recorded_at_taipei": "2026-12-12 12:00:02 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48928218993",
+    "commits": [
+      {
+        "sha": "9f3d21f633c1c2089710c6b835a9395c25bab9aa",
+        "message": "複查fix v011：修正狗的數量、位置與行人方向",
+        "author_login": "xym0116"
+      }
+    ],
+    "detail": "pushes/48928218993.md"
+  },
+  {
+    "id": "48837701069",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "c7a3d1c8488bcbf36a1d982a38fb5f1d7042e39f",
+    "after": "fcc8c5fdd041cd6231d80aeaf8448b538e08ba0c",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 01:34:07 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:34:15 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48837701069",
+    "commits": [
+      {
+        "sha": "fcc8c5fdd041cd6231d80aeaf8448b538e08ba0c",
+        "message": "GPU 工作改在 Google Colab：新增 docs/colab.md，更新計畫、進度文件、checklist",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48837701069.md"
+  },
+  {
+    "id": "48836485017",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "49bc3f7bb03c5fcf3d7b258e737e1ae715c9d8c4",
+    "after": "2253d8882f5c91b66a8364a3f0ae5ecde09fc0ea",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 01:27:39 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:27:47 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48836485017",
+    "commits": [
+      {
+        "sha": "2253d8882f5c91b66a8364a3f0ae5ecde09fc0ea",
+        "message": "reason.py：遮擋判斷改用 by_frame.get，避免即時模式的 by_frame 對已清除的幀插入空項目",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48836485017.md"
+  },
+  {
+    "id": "48835360946",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "e49b726398f70533f5e3afc13dd581689b060a4b",
+    "after": "9c0c299aaac1830302c5a7a7c6be4f9a242b8a01",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 01:21:39 +08:00",
+    "recorded_at_taipei": "2026-12-12 01:21:49 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48835360946",
+    "commits": [
+      {
+        "sha": "82fe2118c1e84a34ac9e86fe1065dc28baf7e335",
+        "message": "消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "3f43a9a8ad71b65861f7590f3bded21618c93d6c",
+        "message": "docs: record team upload 48831519874",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "3d84ec510a7e785ffd58f39f755dae4278080525",
+        "message": "消融實驗結果與 D（停在車道中）的結論寫入進度文件",
+        "author_login": "claude"
+      },
+      {
+        "sha": "7c5478e576d9ee35fac1100bc2d0ef7e1847a00d",
+        "message": "Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9c0c299aaac1830302c5a7a7c6be4f9a242b8a01",
+        "message": "Merge branch 'claude/ablation'",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48835360946.md"
+  },
+  {
+    "id": "48831185866",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "8759bca172d32f3b3f7184df376d97a3520ee0d6",
+    "after": "e5a29ee809aa869d911cca7f89a028a7324abb53",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-12 00:59:36 +08:00",
+    "recorded_at_taipei": "2026-12-12 00:59:43 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48831185866",
+    "commits": [
+      {
+        "sha": "e5a29ee809aa869d911cca7f89a028a7324abb53",
+        "message": "動物仍在畫面中時每 4 秒再警示一次：v011 召回 2/3 → 3/3",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48831185866.md"
+  },
+  {
+    "id": "48814544762",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "02cc1afd8e1dcf403dc128c6f82990fb053e6c77",
+    "after": "d566e60fdb7f1ebc4205fa206b9406e9f5f4830f",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 23:31:41 +08:00",
+    "recorded_at_taipei": "2026-12-11 23:31:50 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48814544762",
+    "commits": [
+      {
+        "sha": "d1fc196ff3bb9c63c392d92e079eb5c096a170b1",
+        "message": "（驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報",
+        "author_login": "claude"
+      },
+      {
+        "sha": "14830187f5f5eef01378f354da46d6fc9fd10340",
+        "message": "docs: record team upload 48754024462",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "aa46d9f03c1fb4f7dc748308376fa89c5d156da4",
+        "message": "v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷",
+        "author_login": "claude"
+      },
+      {
+        "sha": "d566e60fdb7f1ebc4205fa206b9406e9f5f4830f",
+        "message": "Merge branch 'claude/far-riders'",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48814544762.md"
+  },
+  {
+    "id": "48761004152",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "c24633a60bd169e72d1b255821603772095c878e",
+    "after": "d2c10d3ce735245c4928685f40fd0c426c794cbd",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 18:09:52 +08:00",
+    "recorded_at_taipei": "2026-12-11 18:10:02 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48761004152",
+    "commits": [
+      {
+        "sha": "ab6485f751bce3012555b0f7f69e56aa73de5b30",
+        "message": "ci: show the latest 100 upload records in README",
+        "author_login": "claude"
+      },
+      {
+        "sha": "f1aedaa6e9d1a4ea14c0a0a217c1156213678832",
+        "message": "docs: record team upload 48760658150",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "d2c10d3ce735245c4928685f40fd0c426c794cbd",
+        "message": "Merge pull request #12 from MING10891113/ci/readme-100-records",
+        "author_login": "ccalice07"
+      }
+    ],
+    "detail": "pushes/48761004152.md"
+  },
+  {
+    "id": "48760658150",
+    "branch": "ci/readme-100-records",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "ab6485f751bce3012555b0f7f69e56aa73de5b30",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-11 18:07:39 +08:00",
+    "recorded_at_taipei": "2026-12-11 18:07:49 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48760658150",
+    "commits": [
+      {
+        "sha": "ab6485f751bce3012555b0f7f69e56aa73de5b30",
+        "message": "ci: show the latest 100 upload records in README",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48760658150.md"
+  },
+  {
+    "id": "48753333153",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "12c80e1f15fdeb1085de3f3e63fef3230ac77ae3",
+    "after": "10c8eb28d06cac81fc55462df7116ac3edcca7f3",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 17:21:37 +08:00",
+    "recorded_at_taipei": "2026-12-11 17:21:47 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48753333153",
+    "commits": [
+      {
+        "sha": "ea1f040ae520bd49c650b30dc15ad64954c1b31f",
+        "message": "修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "026b23a2d273329f4be7141052644324d808b289",
+        "message": "資料夾改名：data/Thrid-Person View → data/third_person",
+        "author_login": "claude"
+      },
+      {
+        "sha": "557a198603ae1c7443eceb98259ed25bda00830d",
+        "message": "補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型",
+        "author_login": "claude"
+      },
+      {
+        "sha": "8007b2278426ce368b48559b23f0e25afd0a6ae1",
+        "message": "進度文件：補上類型相符的評分表、標註與分支合併狀態",
+        "author_login": "claude"
+      },
+      {
+        "sha": "10c8eb28d06cac81fc55462df7116ac3edcca7f3",
+        "message": "Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48753333153.md"
+  },
+  {
+    "id": "48751523095",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "fcd2ed6daa3bd00dfc5fd1fc3e1d254d0f5af1bb",
+    "after": "0281e5ad43d4a15525c2d6d9ea55469510ef445f",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-11 17:10:09 +08:00",
+    "recorded_at_taipei": "2026-12-11 17:10:18 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48751523095",
+    "commits": [
+      {
+        "sha": "065ff36b812d8129cd36e615c0bc4e80d2880f55",
+        "message": "事故召回：修正撞樹漏抓；掉落物加 1 秒確認",
+        "author_login": "claude"
+      },
+      {
+        "sha": "dfd62c3f2f145ccdb37f73113ff019db7dcf717d",
+        "message": "12/15 進度報告、更新各影片結果與 README 進度、時程",
+        "author_login": "claude"
+      },
+      {
+        "sha": "0281e5ad43d4a15525c2d6d9ea55469510ef445f",
+        "message": "Merge branch 'claude/accident-recall'",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48751523095.md"
+  },
+  {
+    "id": "48489978860",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "8162e34b3c2359ac381facfbe5c9c156dba15d91",
+    "after": "9c1c6dc507714f6c148d92402dd69052ff24039e",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-10 14:45:44 +08:00",
+    "recorded_at_taipei": "2026-12-10 14:45:54 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48489978860",
+    "commits": [
+      {
+        "sha": "2ec55b45b9cad2ff184fc06d8a5d5e9494b88040",
+        "message": "掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選",
+        "author_login": "claude"
+      },
+      {
+        "sha": "ba2b4fb8cb092d79382feff134a30b1ba4ad6dee",
+        "message": "Merge branch 'claude/fallen-object-fp'",
+        "author_login": "claude"
+      },
+      {
+        "sha": "9c1c6dc507714f6c148d92402dd69052ff24039e",
+        "message": "Data_2、Data_7 事件輸出；掉落物修正前後對照",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48489978860.md"
+  },
+  {
+    "id": "48212062750",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "367eb27b293283337607f5e1a9fba1fee003e6d7",
+    "after": "2cd45c8316040b4f31d3616aaf3b1789b0e835d1",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-09 10:18:58 +08:00",
+    "recorded_at_taipei": "2026-12-09 10:19:08 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/48212062750",
+    "commits": [
+      {
+        "sha": "2cd45c8316040b4f31d3616aaf3b1789b0e835d1",
+        "message": "videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/48212062750.md"
+  },
+  {
+    "id": "46597296564",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "c99061388f89c8d5da0eda2bffb9d97d7fa14d4b",
+    "after": "549117a1306787529929767ffb8e9a634bbb4a94",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 15:18:36 +08:00",
+    "recorded_at_taipei": "2026-12-01 15:18:45 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46597296564",
+    "commits": [
+      {
+        "sha": "3e7edf11e149ce0f2c0b9692a7cfabc29996bef6",
+        "message": "One-click bat files: setup, demo, update; existing ones use .venv",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "5dfd7c3e09baf5b33bc9d4adfd50aa9ea5208be9",
+        "message": "docs: record team upload 46597218365",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "549117a1306787529929767ffb8e9a634bbb4a94",
+        "message": "Merge pull request #11 from MING10891113/akmal/one-click-bats",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46597296564.md"
+  },
+  {
+    "id": "46597218365",
+    "branch": "akmal/one-click-bats",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "3e7edf11e149ce0f2c0b9692a7cfabc29996bef6",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 15:18:00 +08:00",
+    "recorded_at_taipei": "2026-12-01 15:18:07 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46597218365",
+    "commits": [
+      {
+        "sha": "3e7edf11e149ce0f2c0b9692a7cfabc29996bef6",
+        "message": "One-click bat files: setup, demo, update; existing ones use .venv",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46597218365.md"
+  },
+  {
+    "id": "46595505884",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "b7bedf8a6d4a1b905c3b37ad33c5695253d01009",
+    "after": "9708907d4e169dfd6807f0b579a3e066ea04bb57",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 15:05:09 +08:00",
+    "recorded_at_taipei": "2026-12-01 15:05:18 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46595505884",
+    "commits": [
+      {
+        "sha": "0ddf23f3cb354add931781942edbdeb83aaf2a16",
+        "message": "Driver screen warning beep; replay and video picker on the console",
+        "author_login": "AkmalAgzamov1"
+      },
+      {
+        "sha": "4739959c6f43f298591af3d54263ec7551fc48d3",
+        "message": "docs: record team upload 46595365321",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "9708907d4e169dfd6807f0b579a3e066ea04bb57",
+        "message": "Merge pull request #10 from MING10891113/akmal/beep-replay-picker",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46595505884.md"
+  },
+  {
+    "id": "46595365321",
+    "branch": "akmal/beep-replay-picker",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "0ddf23f3cb354add931781942edbdeb83aaf2a16",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 15:04:05 +08:00",
+    "recorded_at_taipei": "2026-12-01 15:04:13 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46595365321",
+    "commits": [
+      {
+        "sha": "0ddf23f3cb354add931781942edbdeb83aaf2a16",
+        "message": "Driver screen warning beep; replay and video picker on the console",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46595365321.md"
+  },
+  {
+    "id": "46594478803",
+    "branch": "main",
+    "actor": "AkmalAgzamov1",
+    "sender": "AkmalAgzamov1",
+    "before": "67836a3a9fa7fdc3a503e9aa68d61ec9ddeb7ed9",
+    "after": "57e3f70779f223dc37a3e2586270ccd3954f8b53",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-01 14:57:27 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:57:35 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46594478803",
+    "commits": [
+      {
+        "sha": "edaca1896dcc21b98dc931a6873e824ffa8c9898",
+        "message": "Update videodataset link",
+        "author_login": "MING10891113"
+      },
+      {
+        "sha": "7fabd6d5884975bbf8701a6ea2545e9cd6862ee0",
+        "message": "docs: record team upload 46593689775",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "57e3f70779f223dc37a3e2586270ccd3954f8b53",
+        "message": "Merge pull request #8 from MING10891113/MING10891113-patch-1",
+        "author_login": "AkmalAgzamov1"
+      }
+    ],
+    "detail": "pushes/46594478803.md"
+  },
+  {
+    "id": "46593689775",
+    "branch": "MING10891113-patch-1",
+    "actor": "MING10891113",
+    "sender": "MING10891113",
+    "before": "0000000000000000000000000000000000000000",
+    "after": "edaca1896dcc21b98dc931a6873e824ffa8c9898",
+    "created": true,
+    "forced": false,
+    "scope": "建立新分支：收錄 push payload 提供的提交（無 before 可比較）；不補登既有歷史。",
+    "workflow_created_at_taipei": "2026-12-01 14:51:21 +08:00",
+    "recorded_at_taipei": "2026-12-01 14:51:29 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/46593689775",
+    "commits": [
+      {
+        "sha": "edaca1896dcc21b98dc931a6873e824ffa8c9898",
+        "message": "Update videodataset link",
+        "author_login": "MING10891113"
+      }
+    ],
+    "detail": "pushes/46593689775.md"
+  },
+  {
     "id": "46587556308",
     "branch": "main",
     "actor": "AkmalAgzamov1",

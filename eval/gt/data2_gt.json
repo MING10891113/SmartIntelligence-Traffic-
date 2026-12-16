@@ -1,0 +1,127 @@
+{
+ "_note": "data2 ground truth from events.csv (times = original video timeline, seconds)",
+ "video": {
+  "video_id": "data2",
+  "file_name": "third_person/Data_2.mp4",
+  "source_url": "",
+  "camera": "fixed",
+  "duration": "2:23",
+  "weather": "rain+sunny",
+  "light": "day+night",
+  "north": "",
+  "annotator": "Claude",
+  "status": "done",
+  "cloud": "release:data2.mp4",
+  "size_mb": "59.9",
+  "sha256": "eb505b984b8c475f2148b8ba257d8cc1b9ecc6ce56f167f54c72a2b957ad3646"
+ },
+ "events": [
+  {
+   "id": "data2_2",
+   "t0": 8.0,
+   "t1": 10.0,
+   "desc": "汽車高速撞上路邊的樹",
+   "objects": "car+tree",
+   "position": "左側",
+   "direction": "從右往左",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入",
+   "kind": "ACCIDENT"
+  },
+  {
+   "id": "data2_3",
+   "t0": 9.5,
+   "t1": 26.0,
+   "desc": "撞倒的樹橫在車道上（到鏡頭切換為止）",
+   "objects": "tree",
+   "position": "左側車道",
+   "annotator": "Claude",
+   "note": "依畫面新增：撞樹後樹倒在路上，屬路面障礙",
+   "kind": "FOREIGN_OBJECT"
+  },
+  {
+   "id": "data2_4",
+   "t0": 55.0,
+   "t1": 57.5,
+   "desc": "卡車掉落物品",
+   "objects": "truck",
+   "position": "中間",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）",
+   "kind": "FOREIGN_OBJECT"
+  },
+  {
+   "id": "data2_5",
+   "t0": 62.5,
+   "t1": 64.5,
+   "desc": "右上角騎士翻車、人飛出",
+   "objects": "motorcycle",
+   "position": "右上",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入",
+   "kind": "MOTO_CRASH"
+  },
+  {
+   "id": "data2_7",
+   "t0": 81.5,
+   "t1": 83.5,
+   "desc": "騎士翻車並躲到白色汽車後方",
+   "objects": "motorcycle+car",
+   "position": "上方",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入",
+   "kind": "MOTO_CRASH"
+  },
+  {
+   "id": "data2_9",
+   "t0": 112.5,
+   "t1": 114.5,
+   "desc": "車輛在道路中急停",
+   "objects": "car",
+   "position": "上方",
+   "direction": "朝鏡頭",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入；車朝鏡頭方向減速",
+   "kind": "HARD_DECEL"
+  },
+  {
+   "id": "data2_10",
+   "t0": 140.5,
+   "t1": 142.5,
+   "desc": "騎士翻車（右側騎士，應被標示與警告）",
+   "objects": "motorcycle",
+   "position": "右側",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入",
+   "kind": "MOTO_CRASH"
+  }
+ ],
+ "must_not_alert": [
+  {
+   "id": "data2_6",
+   "t0": 70.5,
+   "t1": 72.5,
+   "desc": "#949 是路上裝置，不是卡車",
+   "position": "右側",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入；系統曾誤判成卡車"
+  },
+  {
+   "id": "data2_8",
+   "t0": 86.0,
+   "t1": 95.0,
+   "desc": "右上角是樹枝，沒有車輛",
+   "position": "右上",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入"
+  },
+  {
+   "id": "data2_11",
+   "t0": 142.5,
+   "t1": 144.5,
+   "desc": "機車 #1572 一直停在原地",
+   "annotator": "v3_gt",
+   "note": "由 eval/v3_gt.json 轉入"
+  }
+ ]
+}

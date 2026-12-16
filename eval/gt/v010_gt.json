@@ -1,0 +1,33 @@
+{
+ "_note": "v010 ground truth from events.csv (times = original video timeline, seconds)",
+ "video": {
+  "video_id": "v010",
+  "file_name": "v010_nara_deer.mp4",
+  "source_url": "",
+  "camera": "fixed",
+  "duration": "0:16",
+  "weather": "sunny",
+  "light": "day",
+  "north": "",
+  "annotator": "Claude",
+  "status": "done",
+  "cloud": "release:v010.mp4",
+  "size_mb": "6.8",
+  "sha256": "47f6277732ba4515ce16f350588263e6fcca0ad122d121db63d74f948f7673f9"
+ },
+ "events": [
+  {
+   "id": "v010_13",
+   "t0": 0.0,
+   "t1": 16.0,
+   "desc": "多隻鹿在斑馬線與車道上走動，公車與汽車在旁通過",
+   "objects": "deer",
+   "position": "左側到中間",
+   "direction": "從左往右",
+   "annotator": "Claude",
+   "note": "手持鏡頭（大致固定）；14 秒後鏡頭開始移動，但遠處車道上仍有一隻鹿",
+   "kind": "ANIMAL_ON_ROAD"
+  }
+ ],
+ "must_not_alert": []
+}

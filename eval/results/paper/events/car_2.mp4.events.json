@@ -1,0 +1,19 @@
+[
+  {
+    "t": 3.17,
+    "f": 38,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      17,
+      15
+    ],
+    "speed_from_to_bh_s": [
+      2.33,
+      0.4
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Possible crash: car #17 braked hard in the middle and touched car #15. Control centre notified; traffic behind, slow down and go around."
+  }
+]

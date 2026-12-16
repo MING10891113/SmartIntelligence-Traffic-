@@ -1,0 +1,146 @@
+[
+  {
+    "t": 8.4,
+    "f": 126,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      165
+    ],
+    "speed_from_to_bh_s": [
+      2.6,
+      0.7
+    ],
+    "decel_s": 0.47,
+    "fell": false,
+    "message": "Caution: car #165 braked hard and stopped in the road on the left; something may be ahead. Slow down."
+  },
+  {
+    "t": 11.0,
+    "f": 165,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      258.0,
+      336.0,
+      352.0,
+      366.0
+    ],
+    "area_px": 2052,
+    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 14.0
+  },
+  {
+    "t": 12.133,
+    "f": 182,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      660.0,
+      258.0,
+      736.0,
+      358.0
+    ],
+    "area_px": 5336,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 26.0
+  },
+  {
+    "t": 23.467,
+    "f": 352,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      165
+    ],
+    "speed_from_to_bh_s": [
+      2.57,
+      0.69
+    ],
+    "decel_s": 0.47,
+    "fell": false,
+    "message": "Caution: car #165 braked hard and stopped in the road on the left; something may be ahead. Slow down."
+  },
+  {
+    "t": 54.8,
+    "f": 822,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      670.0,
+      208.0,
+      746.0,
+      250.0
+    ],
+    "area_px": 2252,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 60.867
+  },
+  {
+    "t": 54.8,
+    "f": 822,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      1072.0,
+      334.0,
+      1100.0,
+      370.0
+    ],
+    "area_px": 972,
+    "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 60.867
+  },
+  {
+    "t": 55.067,
+    "f": 826,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      982.0,
+      436.0,
+      1020.0,
+      468.0
+    ],
+    "area_px": 980,
+    "message": "Caution: unknown object on the road on the right (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 58.067
+  },
+  {
+    "t": 59.467,
+    "f": 892,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      536.0,
+      248.0,
+      576.0,
+      288.0
+    ],
+    "area_px": 1404,
+    "message": "Caution: unknown object on the road in the middle (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 62.467
+  },
+  {
+    "t": 131.2,
+    "f": 1968,
+    "kind": "HARD_DECEL",
+    "level": 1,
+    "ids": [
+      4340
+    ],
+    "speed_from_to_bh_s": [
+      1.21,
+      0.34
+    ],
+    "decel_s": 0.6,
+    "fell": false,
+    "message": "Caution: car #4340 braked hard and stopped in the road on the right; something may be ahead. Slow down."
+  }
+]

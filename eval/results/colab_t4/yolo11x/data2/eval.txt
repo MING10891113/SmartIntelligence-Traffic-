@@ -1,0 +1,17 @@
+GT events
+  HIT     8.0-10.0   ACCIDENT     汽車高速撞上路邊的樹  8.4s HARD_DECEL
+  HIT     9.5-26.0   FOREIGN_OBJECT 撞倒的樹橫在車道上（到鏡頭切換為止）  11.0s FOREIGN_OBJECT, 12.1s FOREIGN_OBJECT, 23.5s HARD_DECEL (wrong type)
+  HIT    55.0-57.5   FOREIGN_OBJECT 卡車掉落物品  54.8s FOREIGN_OBJECT, 54.8s FOREIGN_OBJECT, 55.1s FOREIGN_OBJECT
+  MISS   62.5-64.5   MOTO_CRASH   右上角騎士翻車、人飛出  
+  MISS   81.5-83.5   MOTO_CRASH   騎士翻車並躲到白色汽車後方  
+  MISS  112.5-114.5  HARD_DECEL   車輛在道路中急停  
+  MISS  140.5-142.5  MOTO_CRASH   騎士翻車（右側騎士，應被標示與警告）  
+Must-not-alert windows
+  ok     70.5-72.5   #949 是路上裝置，不是卡車  
+  ok     86.0-95.0   右上角是樹枝，沒有車輛  
+  ok    142.5-144.5  機車 #1572 一直停在原地  
+Unlabelled alerts
+    59.5s FOREIGN_OBJECT []
+   131.2s HARD_DECEL     [4340]
+
+SUMMARY  recall 3/7   false alarms in labelled windows 0   wrong-type alerts 1   unlabelled alerts 2

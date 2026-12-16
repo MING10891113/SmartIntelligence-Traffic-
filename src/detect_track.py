@@ -21,6 +21,8 @@ import numpy as np
 import supervision as sv
 from ultralytics import YOLO
 
+from enhance import Enhancer   # same folder (src/)
+
 # COCO class ids relevant to the proposal's "Detect" stage.
 VEHICLE_IDS = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
 CYCLIST_IDS = {1: "bicycle"}
@@ -37,6 +39,52 @@ def class_label(cid: int) -> str:
     return ALL_IDS.get(cid, str(cid))
 
 
+def tiled_detector(model_path, imgsz, conf, classes, top_frac, cols, zoom, iou=0.5):
+    """Extra detections for far-away (small) road users on a fixed camera.
+
+    The top part of the frame is cut into `cols` overlapping tiles, each enlarged
+    `zoom` times and run through the detector again; the boxes are merged with the
+    full-frame ones (class-aware NMS) BEFORE tracking, so the tracker sees one list.
+    Far riders that the full frame finds at 0.1-0.3 confidence come out higher this
+    way (Data_2 140-142 s: the fallen rider 0.47 vs not found). Used through
+    Ultralytics' on_predict_postprocess_end callback, registered before the tracker's."""
+    import torch
+    import torchvision
+    from ultralytics.engine.results import Boxes
+
+    tiler = YOLO(model_path)
+
+    def add_tiles(predictor):
+        for result in predictor.results:
+            img = result.orig_img
+            H, W = img.shape[:2]
+            y1 = int(H * top_frac)
+            tw, pad = W // cols, int(0.05 * W)
+            extra = []
+            for k in range(cols):
+                x0, x1 = max(0, k * tw - pad), min(W, (k + 1) * tw + pad)
+                crop = cv2.resize(img[0:y1, x0:x1], None, fx=zoom, fy=zoom, interpolation=cv2.INTER_CUBIC)
+                r = tiler.predict(crop, imgsz=imgsz, conf=conf, classes=classes, verbose=False)[0]
+                if len(r.boxes):
+                    d = r.boxes.data.clone().cpu()
+                    d[:, [0, 2]] = d[:, [0, 2]] / zoom + x0
+                    d[:, [1, 3]] = d[:, [1, 3]] / zoom
+                    # a box cut by the tile's inner edge is a fragment; the neighbouring tile or the
+                    # full frame has the whole object
+                    inner = ((d[:, 0] <= x0 + 2) & (x0 > 0)) | ((d[:, 2] >= x1 - 2) & (x1 < W)) | (d[:, 3] >= y1 - 2)
+                    extra.append(d[~inner])
+            if not extra:
+                continue
+            full = result.boxes.data.cpu() if len(result.boxes) else torch.zeros((0, 6))
+            alld = torch.cat([full] + extra)
+            if len(alld) == 0:
+                continue
+            keep = torchvision.ops.batched_nms(alld[:, :4], alld[:, 4], alld[:, 5].long(), iou)
+            result.boxes = Boxes(alld[keep], result.orig_shape)
+
+    return add_tiles
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True)
@@ -51,6 +99,16 @@ def main():
                     help="drop boxes covering more than this fraction of the frame (dashcam hood / A-pillar)")
     ap.add_argument("--moving-camera", action="store_true",
                     help="dashcam footage: pixel motion != world motion, so skip the stopped-vehicle heuristic")
+    ap.add_argument("--tile-top", type=float, default=0.0,
+                    help="EXPERIMENTAL, fixed camera: also detect on enlarged tiles of the top part of the "
+                         "frame (e.g. 0.5 = top half) for far-away riders; 0 = off. About 3-4x slower on CPU. "
+                         "On Data_2 it kept far riders tracked longer (140 s: 0.2 s -> 3.2 s) but did not "
+                         "yet turn the missed crashes into alerts")
+    ap.add_argument("--enhance", default="off",
+                    help="clean up frames before YOLO: off (default), auto, or a list of "
+                         "rain,jpeg,night,glare,blur (see src/enhance.py)")
+    ap.add_argument("--tile-cols", type=int, default=3)
+    ap.add_argument("--tile-zoom", type=float, default=2.0)
     args = ap.parse_args()
 
     src = Path(args.source)
@@ -84,7 +142,28 @@ def main():
     frame_idx = 0
     max_concurrent = defaultdict(int)
 
-    stream = model.track(
+    if args.tile_top > 0:      # must be registered before .track() adds the tracker's callback
+        model.add_callback("on_predict_postprocess_end",
+                           tiled_detector(args.model, args.imgsz, args.conf, list(ALL_IDS.keys()),
+                                          args.tile_top, args.tile_cols, args.tile_zoom))
+
+    enhancer = Enhancer(args.enhance)
+
+    def enhanced_stream():
+        """Same as model.track(source=...), but each frame is cleaned up first."""
+        cap = cv2.VideoCapture(str(src))
+        i = 0
+        while True:
+            ok, img = cap.read()
+            if not ok:
+                break
+            if i % args.stride == 0:
+                yield model.track(enhancer(img), classes=list(ALL_IDS.keys()), tracker=args.tracker,
+                                  conf=args.conf, imgsz=args.imgsz, persist=True, verbose=False)[0]
+            i += 1
+        cap.release()
+
+    stream = enhanced_stream() if enhancer.on else model.track(
         source=str(src),
         classes=list(ALL_IDS.keys()),
         tracker=args.tracker,
@@ -185,6 +264,7 @@ def main():
         "max_concurrent_by_class": dict(max_concurrent),
         "stationary_vehicle_tracks_flagged": sorted(stopped_alert_ids),
         "model": args.model,
+        "enhance": args.enhance,
         "tracks": {str(k): {"class": class_label(class_votes[k].most_common(1)[0][0]), "first_seen_s": v[0], "last_seen_s": v[1]} for k, v in sorted(first_last_seen.items())},
     }
     with open(summary_path, "w") as f:

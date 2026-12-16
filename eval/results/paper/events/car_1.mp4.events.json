@@ -1,0 +1,36 @@
+[
+  {
+    "t": 2.92,
+    "f": 35,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      32,
+      22
+    ],
+    "speed_from_to_bh_s": [
+      3.27,
+      0.71
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Possible crash: car #32 braked hard on the left and touched car #22. Control centre notified; traffic behind, slow down and go around."
+  },
+  {
+    "t": 3.17,
+    "f": 38,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      22,
+      32
+    ],
+    "speed_from_to_bh_s": [
+      1.58,
+      0.31
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Possible crash: car #22 braked hard in the middle and touched car #32. Control centre notified; traffic behind, slow down and go around."
+  }
+]

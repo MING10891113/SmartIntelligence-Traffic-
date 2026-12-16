@@ -6,6 +6,35 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-14 22:37:20 +08:00 | ccalice07 | main | 論文資料集對照結果：本系統影片層級 8/29（28%） | [查看](pushes/49311125863.md) |
+| 2026-12-14 11:21:49 +08:00 | ccalice07 | main | 報告第 3、4 章初稿（docs/report/） | [查看](pushes/49204803634.md) |
+| 2026-12-14 10:54:05 +08:00 | ccalice07 | main | 新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照） | [查看](pushes/49201558007.md) |
+| 2026-12-14 10:52:35 +08:00 | ccalice07 | main | 即時模式：從串流學固定結構（電線桿、號誌臂）；畫面完全相同也算凍結 → Data_7 急煞誤報 2 → 0；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/49201391367.md) |
+| 2026-12-14 10:39:50 +08:00 | ccalice07 | main | checklist：更新 12/12 進度，新增救護車測試發現的待辦；docs: record team upload 48954505148；YOLO 前的影像前處理：雨天、夜間、車燈眩光、壓縮失真、模糊（--enhance）；docs: record team upload 48962502604；新增雜訊步驟 noise，測試雜訊強度改為高斯變異數 0.002、0.005、0.010；docs: record team upload 48964230283；重跑確認：加入 noise 後，Data_2、Data_7 開 --enhance auto 的警示與不開完全相同；docs: record team upload 48975830456；新增 split_clips.py：把合輯影片依換鏡頭切成一段一段；docs: record team upload 48984747392；Merge remote-tracking branch 'origin/ming/checklist-dec12'；Merge remote-tracking branch 'origin/ming/split-clips'；Merge remote-tracking branch 'origin/ming/image-enhance'；checklist：更新 GPU 實測項目說明（合併 MING 分支後） | [查看](pushes/49199945556.md) |
+| 2026-12-14 10:30:41 +08:00 | ccalice07 | main | Colab T4 GPU 實驗結果：大模型與切塊放大都沒有提升召回；即時速度 | [查看](pushes/49198912822.md) |
+| 2026-12-13 23:25:55 +08:00 | ccalice07 | main | Colab 筆記本：結果存雲端硬碟、中斷後從斷掉的那組接著跑、顯示偵測進度 | [查看](pushes/49127630688.md) |
+| 2026-12-13 21:47:40 +08:00 | ccalice07 | main | Colab 筆記本：GITHUB_TOKEN 或 GH_TOKEN 都可；fine-grained token 時提示改用 classic | [查看](pushes/49117415684.md) |
+| 2026-12-13 21:40:56 +08:00 | ccalice07 | main | Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案） | [查看](pushes/49116745084.md) |
+| 2026-12-13 21:22:05 +08:00 | ccalice07 | main | 新增 Colab 筆記本：一鍵跑 GPU 實驗（yolo11m 基準、yolo11x、切塊放大）與速度測試 | [查看](pushes/49114840502.md) |
+| 2026-12-12 12:02:50 +08:00 | xym0116 | main | 複查 data7、v010、v011 標註 | [查看](pushes/48928511610.md) |
+| 2026-12-12 11:59:54 +08:00 | xym0116 | main | 複查fix v011：修正狗的數量、位置與行人方向 | [查看](pushes/48928218993.md) |
+| 2026-12-12 01:34:07 +08:00 | ccalice07 | main | GPU 工作改在 Google Colab：新增 docs/colab.md，更新計畫、進度文件、checklist | [查看](pushes/48837701069.md) |
+| 2026-12-12 01:27:39 +08:00 | ccalice07 | main | reason.py：遮擋判斷改用 by_frame.get，避免即時模式的 by_frame 對已清除的幀插入空項目 | [查看](pushes/48836485017.md) |
+| 2026-12-12 01:21:39 +08:00 | ccalice07 | main | 消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）；docs: record team upload 48831519874；消融實驗結果與 D（停在車道中）的結論寫入進度文件；Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation；Merge branch 'claude/ablation' | [查看](pushes/48835360946.md) |
+| 2026-12-12 00:59:36 +08:00 | ccalice07 | main | 動物仍在畫面中時每 4 秒再警示一次：v011 召回 2/3 → 3/3 | [查看](pushes/48831185866.md) |
+| 2026-12-11 23:31:41 +08:00 | ccalice07 | main | （驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報；docs: record team upload 48754024462；v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷；Merge branch 'claude/far-riders' | [查看](pushes/48814544762.md) |
+| 2026-12-11 18:09:52 +08:00 | ccalice07 | main | ci: show the latest 100 upload records in README；docs: record team upload 48760658150；Merge pull request #12 from MING10891113/ci/readme-100-records | [查看](pushes/48761004152.md) |
+| 2026-12-11 18:07:39 +08:00 | ccalice07 | ci/readme-100-records | ci: show the latest 100 upload records in README | [查看](pushes/48760658150.md) |
+| 2026-12-11 17:21:37 +08:00 | ccalice07 | main | 修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）；資料夾改名：data/Thrid-Person View → data/third_person；補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型；進度文件：補上類型相符的評分表、標註與分支合併狀態；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic- | [查看](pushes/48753333153.md) |
+| 2026-12-11 17:10:09 +08:00 | ccalice07 | main | 事故召回：修正撞樹漏抓；掉落物加 1 秒確認；12/15 進度報告、更新各影片結果與 README 進度、時程；Merge branch 'claude/accident-recall' | [查看](pushes/48751523095.md) |
+| 2026-12-10 14:45:44 +08:00 | ccalice07 | main | 掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照 | [查看](pushes/48489978860.md) |
+| 2026-12-09 10:18:58 +08:00 | ccalice07 | main | videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線 | [查看](pushes/48212062750.md) |
+| 2026-12-01 15:18:36 +08:00 | AkmalAgzamov1 | main | One-click bat files: setup, demo, update; existing ones use .venv；docs: record team upload 46597218365；Merge pull request #11 from MING10891113/akmal/one-click-bats | [查看](pushes/46597296564.md) |
+| 2026-12-01 15:18:00 +08:00 | AkmalAgzamov1 | akmal/one-click-bats | One-click bat files: setup, demo, update; existing ones use .venv | [查看](pushes/46597218365.md) |
+| 2026-12-01 15:05:09 +08:00 | AkmalAgzamov1 | main | Driver screen warning beep; replay and video picker on the console；docs: record team upload 46595365321；Merge pull request #10 from MING10891113/akmal/beep-replay-picker | [查看](pushes/46595505884.md) |
+| 2026-12-01 15:04:05 +08:00 | AkmalAgzamov1 | akmal/beep-replay-picker | Driver screen warning beep; replay and video picker on the console | [查看](pushes/46595365321.md) |
+| 2026-12-01 14:57:27 +08:00 | AkmalAgzamov1 | main | Update videodataset link；docs: record team upload 46593689775；Merge pull request #8 from MING10891113/MING10891113-patch-1 | [查看](pushes/46594478803.md) |
+| 2026-12-01 14:51:21 +08:00 | MING10891113 | MING10891113-patch-1 | Update videodataset link | [查看](pushes/46593689775.md) |
 | 2026-12-01 14:03:46 +08:00 | AkmalAgzamov1 | main | 幀率太低時警告：急煞與事故規則需要每秒 8 張以上；docs: record team upload 46583878577；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留；docs: record team upload 46587482987；Merge pull request #7 from MING10891113/ming/low-fps-warning | [查看](pushes/46587556308.md) |
 | 2026-12-01 14:03:09 +08:00 | AkmalAgzamov1 | ming/low-fps-warning | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox；docs: record team upload 46585305953；合併 main 到 ming/low-fps-warning：上傳紀錄衝突兩邊都保留 | [查看](pushes/46587482987.md) |
 | 2026-12-01 13:45:35 +08:00 | AkmalAgzamov1 | main | 螢幕擷取自動裁掉影片周圍的黑邊與視窗邊框；docs: record team upload 46581394059；Merge pull request #6 from MING10891113/ming/screen-trim-letterbox | [查看](pushes/46585305953.md) |

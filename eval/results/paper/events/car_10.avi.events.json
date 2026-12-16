@@ -1,0 +1,13 @@
+[
+  {
+    "t": 0.5,
+    "f": 6,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 1,
+    "ids": [
+      1
+    ],
+    "animal": "cat",
+    "message": "Caution: a cat has entered the road in the middle. Slow down."
+  }
+]

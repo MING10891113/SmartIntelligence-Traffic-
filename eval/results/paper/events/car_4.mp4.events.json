@@ -1,0 +1,35 @@
+[
+  {
+    "t": 4.254,
+    "f": 51,
+    "kind": "FOREIGN_OBJECT",
+    "level": 1,
+    "ids": [],
+    "box": [
+      94.0,
+      458.0,
+      122.0,
+      482.0
+    ],
+    "area_px": 612,
+    "message": "Caution: unknown object on the road on the left (fallen cargo or a fallen rider). Slow down and steer clear.",
+    "t_end": 7.254
+  },
+  {
+    "t": 4.671,
+    "f": 56,
+    "kind": "ACCIDENT",
+    "level": 2,
+    "ids": [
+      62,
+      9
+    ],
+    "speed_from_to_bh_s": [
+      1.21,
+      0.31
+    ],
+    "decel_s": 0.58,
+    "fell": false,
+    "message": "Possible crash: car #62 braked hard in the middle and touched car #9. Control centre notified; traffic behind, slow down and go around."
+  }
+]

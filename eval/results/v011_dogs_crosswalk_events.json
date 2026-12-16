@@ -8,7 +8,7 @@
       48
     ],
     "animal": "dog",
-    "message": "注意：畫面左側有狗闖入道路，請減速慢行。"
+    "message": "Caution: a dog has entered the road on the left. Slow down."
   },
   {
     "t": 7.4,
@@ -19,7 +19,7 @@
       95
     ],
     "animal": "dog",
-    "message": "注意：畫面左側有狗闖入道路，請減速慢行。"
+    "message": "Caution: a dog has entered the road on the left. Slow down."
   },
   {
     "t": 12.267,
@@ -31,6 +31,18 @@
       121
     ],
     "animal": "dog",
-    "message": "危險：畫面左側的狗 #118 正位於汽車 #121 行進路線附近，請立即減速！"
+    "message": "Danger: dog #118 on the left is in the path of car #121. Slow down now!"
+  },
+  {
+    "t": 16.267,
+    "f": 244,
+    "kind": "ANIMAL_ON_ROAD",
+    "level": 2,
+    "ids": [
+      118,
+      120
+    ],
+    "animal": "dog",
+    "message": "Danger: dog #118 in the middle is in the path of car #120. Slow down now!"
   }
 ]

@@ -50,8 +50,13 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reason as R                                   # noqa: E402  (rules shared with the offline pipeline)
 from detect_track import ALL_IDS, class_label        # noqa: E402
+from enhance import Enhancer                         # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+STRUCT_SAMPLE_S = 1.0     # structure learning: one frame a second ...
+STRUCT_SAMPLES = 30       # ... the last 30 of them ...
+STRUCT_MIN_SAMPLES = 8    # ... starting once 8 are in ...
+STRUCT_REBUILD_S = 5.0    # ... rebuilt every 5 s
 BUFFER_S = 8.0        # history kept per track (longest rule window + margin)
 EVAL_EVERY_S = 0.5    # how often the rules are re-run
 ACTIVE_S = 3.0        # a track not seen for this long is no longer evaluated
@@ -61,6 +66,7 @@ PREDICT_S = 1.0       # a vehicle that disappears keeps a predicted (dashed) box
 MAX_DELAY_S = 3.0     # an alert found later than this after the moment is dropped (too late to help)
 FREEZE_DIFF = 0.5     # a frame this similar to the last one while traffic is moving = stream stalled
 MOVING_DIFF = 1.5     # ... "traffic moving": typical frame-to-frame difference above this
+IDENTICAL_DIFF = 0.02  # ... or practically the same picture (any view)
 STALL_MIN_S = 0.25    # ... for at least this long (short repeats are encoder frame padding)
 STOP_KINDS = {"HARD_DECEL", "ACCIDENT", "MOTO_CRASH"}
 MIN_ALERT_FPS = 8.0   # below this many analysed frames per video second, braking and crashes are missed
@@ -415,6 +421,14 @@ class OnlineReasoner:
         self.n_split = 0
         self.last_eval = -1e9
         self._clf = None
+        # fixed structure (poles, overhead arms, letterbox), learned from the stream itself the way the
+        # offline pipeline learns it per shot: a box cut by a pole is not braking (Data_7: a bus and a
+        # car passing the pole/arm were reported as hard braking before this)
+        self.struct = None                        # (struct mask 640x360, x_lo, x_hi) once learned
+        self.struct_frames = deque(maxlen=STRUCT_SAMPLES)
+        self.struct_occ = deque(maxlen=STRUCT_SAMPLES)
+        self.struct_last_sample = -1e9
+        self.struct_last_build = -1e9
 
     def note_stall(self, t):
         """A frozen stream makes every car 'stop dead' at once - not braking."""
@@ -429,6 +443,9 @@ class OnlineReasoner:
         return any(t0 <= s <= t1 for s in self.stalls)
 
     def reset(self):                              # scene cut: old tracks belong to another view
+        self.struct = None
+        self.struct_frames.clear()
+        self.struct_occ.clear()
         self.rows.clear()
         self.by_frame.clear()
         self.frame_t.clear()
@@ -498,6 +515,8 @@ class OnlineReasoner:
                 self.lights[key].append((t, R.light_score(frame, r["xyxy"])))
         self.by_frame[f] = dets
         self.frame_t.append((f, t))
+        if not self.moving:
+            self._learn_structure(t, frame, dets)
         horizon = t - BUFFER_S
         for store in (self.rows, self.lights):
             for k in list(store):
@@ -515,6 +534,28 @@ class OnlineReasoner:
         self.last_eval = t
         return self._evaluate(t, f, frame)
 
+    def _learn_structure(self, t, frame, dets):
+        """One sample a second; rebuild every STRUCT_REBUILD_S from the last STRUCT_SAMPLES samples
+        (median picture -> persistent edges, minus places road users occupy much of the time)."""
+        W, H = 640, 360
+        if t - self.struct_last_sample >= STRUCT_SAMPLE_S:
+            self.struct_last_sample = t
+            self.struct_frames.append(cv2.cvtColor(cv2.resize(frame, (W, H)), cv2.COLOR_BGR2GRAY))
+            m = np.zeros((H, W), np.uint8)
+            for o in dets:
+                x1, y1, x2, y2 = o["xyxy"]
+                m[int(y1 * H / self.h):int(y2 * H / self.h) + 1, int(x1 * W / self.w):int(x2 * W / self.w) + 1] = 1
+            self.struct_occ.append(m)
+        if len(self.struct_frames) >= STRUCT_MIN_SAMPLES and t - self.struct_last_build >= STRUCT_REBUILD_S:
+            self.struct_last_build = t
+            med = np.median(np.stack(self.struct_frames), axis=0).astype(np.uint8)
+            edges = cv2.Canny(cv2.GaussianBlur(med, (3, 3), 0), 60, 150)
+            struct = cv2.dilate(edges, np.ones((7, 7), np.uint8)) > 0
+            struct &= np.mean(np.stack(self.struct_occ), axis=0) < 0.3
+            cols = np.where(med.mean(axis=0) > 15)[0]
+            xl, xr = (int(cols[0]), int(cols[-1])) if len(cols) else (0, W - 1)
+            self.struct = (struct, xl, xr)
+
     def _evaluate(self, now, f_now, frame):
         tracks = {tid: list(dq) for tid, dq in self.rows.items() if now - dq[-1]["t"] <= ACTIVE_S}
         if not tracks:
@@ -523,7 +564,9 @@ class OnlineReasoner:
             events = R.dashcam_events(tracks, self.w, self.h) + R.loss_of_control_events(tracks, self.w, self.h)
         else:
             night = frozenset(self.by_frame) if self.night else frozenset()
-            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night)
+            st = self.struct
+            events = R.fixed_camera_events(tracks, self.by_frame, self.w, self.h, night, None,
+                                           (lambda f, st=st: st) if st is not None else None)
         located = R.animal_events(tracks, self.w, self.h) + self._emergency(tracks, now, f_now, frame)
         for e in located:
             e["pos"] = [round(e["_xy"][0]), round(e["_xy"][1])]   # image position, for receivers
@@ -723,7 +766,9 @@ def pick_device(want):
 
 
 # ---------------------------------------------------------------- main loop
-def main():
+def main(hub=None, source=None):
+    """One analysis run. With --web, `hub` and `source` carry the web server and the video
+    chosen on the console into the next run; returns (hub, next source or None)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help="camera index (0), rtsp:// / http(s):// / .m3u8 URL, a video file, "
                                    "taipei:<id> for a Taipei City traffic camera, or screen / screen:select / "
@@ -747,6 +792,9 @@ def main():
     ap.add_argument("--lang", choices=["en", "zh"], default="en",
                     help="language of alerts, video labels and the web pages (en = English, zh = Traditional Chinese)")
     ap.add_argument("--camera", choices=["cctv", "dashcam"], default="cctv")
+    ap.add_argument("--enhance", default="off",
+                    help="clean up frames before YOLO: off (default), auto, or a list of "
+                         "rain,jpeg,night,glare,blur (see src/enhance.py)")
     ap.add_argument("--model", default="yolo11s.pt", help="yolo11n/s/m .pt, or a TensorRT .engine")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--conf", type=float, default=0.15)
@@ -766,12 +814,15 @@ def main():
     ap.add_argument("--start", type=float, default=0.0, help="files only: start at this second")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds of video")
     args = ap.parse_args()
+    if source is not None:
+        args.source = source
     R.set_lang(args.lang)
 
     print(f"[start] loading model {args.model} ...", flush=True)
     from ultralytics import YOLO
     device, half = pick_device(args.device)
     model = YOLO(args.model)
+    enhancer = Enhancer(args.enhance)     # only the YOLO input changes; lights and debris use the original
     print(f"[start] model ready ({device})", flush=True)
     if str(args.source).startswith("screen"):
         src = ScreenSource(args.source, args.screen_fps, args.duration, trim=args.screen_trim == "on")
@@ -791,14 +842,16 @@ def main():
     reasoner = OnlineReasoner(W, H, args.camera == "dashcam", args.north_deg)
     render = args.show or args.save or args.web
     renderer = Renderer(W, H) if render else None
-    hub = None
-    if args.web:
+    meta = {"source": str(args.source), "model": args.model, "device": device,
+            "width": W, "height": H, "camera": args.camera, "lang": args.lang,
+            "north_deg": args.north_deg, "started": datetime.now().isoformat()}
+    if hub is not None:                                # next video, same web server
+        hub.reset(meta)
+    elif args.web:
         from web_server import WebHub, lan_ip
         host = "0.0.0.0" if args.web_lan else "127.0.0.1"
         try:
-            hub = WebHub(host, args.web_port, {"source": str(args.source), "model": args.model, "device": device,
-                                               "width": W, "height": H, "camera": args.camera, "lang": args.lang,
-                                               "north_deg": args.north_deg, "started": datetime.now().isoformat()})
+            hub = WebHub(host, args.web_port, meta)
         except OSError as e:
             raise SystemExit(f"[web] cannot use port {args.web_port} ({e.strerror}). Another analysis may still be "
                              f"running: close its window, or add --web-port {args.web_port + 1}.")
@@ -836,7 +889,7 @@ def main():
     try:
         while True:
             item = src.read()
-            if item is None:
+            if item is None or (hub and hub.pending()):    # finished, or another video was chosen
                 break
             frame, t, captured, epoch = item
             if epoch != cur_epoch:                     # stream came back after a gap: start tracking afresh
@@ -855,7 +908,9 @@ def main():
             if prev_g is not None:
                 dd = float(np.mean(np.abs(g - prev_g)))
                 med = float(np.median(diffs)) if diffs else dd
-                if dd < FREEZE_DIFF and med > MOVING_DIFF:
+                # identical pictures also count on their own: in a mostly static view (Data_7, a wide
+                # intersection) the usual difference is only ~0.1, so "while traffic moves" never held
+                if (dd < FREEZE_DIFF and med > MOVING_DIFF) or dd < IDENTICAL_DIFF:
                     freeze_run.append(t)
                     if freeze_run[-1] - freeze_run[0] >= STALL_MIN_S:   # short repeats are encoder padding
                         for ft in freeze_run:
@@ -882,8 +937,9 @@ def main():
                 if want != night:
                     night, night_applied = want, False
                     reasoner.night = night
+                    enhancer.extra = ("night",) if night else ()   # lit streets are too bright for auto to call night
                     print(f"[{t:8.2f}s] night mode {'on' if night else 'off'}", flush=True)
-            res = model.track(frame, persist=True, tracker=args.tracker,
+            res = model.track(enhancer(frame), persist=True, tracker=args.tracker,
                               conf=min(args.conf, NIGHT_CONF) if night else args.conf,
                               imgsz=max(args.imgsz, NIGHT_IMGSZ) if night else args.imgsz,
                               classes=list(ALL_IDS), device=device, verbose=False, **fp16)[0]
@@ -946,6 +1002,8 @@ def main():
                              if len(reasoner.rows.get(reasoner.alias.get(d_["id"], d_["id"]), ())) >= NIGHT_MIN_SEEN]
                 if night:
                     hud += "  夜間" if R.LANG == "zh" else "  night"
+                if enhancer.label():
+                    hud += f"  {'增強' if R.LANG == 'zh' else 'enh'} {enhancer.label()}"
                 if slow:
                     hud += "  幀率過低" if R.LANG == "zh" else "  TOO SLOW"
                 view = renderer.draw(frame, shown, pred, on_screen, t, hud)
@@ -998,19 +1056,29 @@ def main():
                "night": bool(night), "alerts": n_events, "events_log": str(ev_path)}
     json.dump(summary, open(ev_path.with_suffix(".summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
-    if hub:
+    if hub and not hub.pending():
         zh = R.LANG == "zh"
         hub.close(("分析已結束" if zh else "Analysis finished") if n else ("沒有收到任何畫面" if zh else "No frames received"))
         if args.web_hold:
-            print("[web] video finished; pages stay up until Ctrl+C", flush=True)
+            print("[web] video finished; replay or pick another on the console, Ctrl+C to quit", flush=True)
             try:
-                while True:
-                    time.sleep(1)
+                while not hub.pending():
+                    time.sleep(0.3)
             except KeyboardInterrupt:
                 pass
     if hook:
         time.sleep(1.0)                                   # let queued webhooks go out
+    return hub, hub.take_request() if hub else None
+
+
+def run():
+    hub = source = None
+    while True:
+        hub, source = main(hub, source)
+        if source is None:
+            break
+        print(f"[web] now playing: {source}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    run()

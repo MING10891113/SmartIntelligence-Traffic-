@@ -1,5 +1,5 @@
 ﻿video_id,file_name,source_url,camera,duration,weather,light,north,annotator,status,cloud,size_mb,sha256
-data2,Thrid-Person View/Data_2.mp4,,fixed,2:23,,,,Morris,doing,release:data2.mp4,59.9,eb505b984b8c475f2148b8ba257d8cc1b9ecc6ce56f167f54c72a2b957ad3646
-data7,Thrid-Person View/Data_7.mp4,,fixed,1:00,,,,Morris,doing,release:data7.mp4,18.3,9bd9e4a2a4ac904185e6f7093b53775d6fbd0c44a6ff2cc77543f5a50ef4a51d
-v010,v010_nara_deer.mp4,,,,,,,,todo,release:v010.mp4,6.8,47f6277732ba4515ce16f350588263e6fcca0ad122d121db63d74f948f7673f9
-v011,v011_dogs_crosswalk.mp4,,,,,,,,todo,release:v011.mp4,2.4,b1e601c5de44c5740f577c7c8f285ee7970e8ab49c88072b438ec3ace77d6dda
+data2,third_person/Data_2.mp4,,fixed,2:23,rain+sunny,day+night,,Claude,done,release:data2.mp4,59.9,eb505b984b8c475f2148b8ba257d8cc1b9ecc6ce56f167f54c72a2b957ad3646
+data7,third_person/Data_7.mp4,,fixed,1:00,cloudy,day,,Claude+Morris,checked,release:data7.mp4,18.3,9bd9e4a2a4ac904185e6f7093b53775d6fbd0c44a6ff2cc77543f5a50ef4a51d
+v010,v010_nara_deer.mp4,,fixed,0:16,sunny,day,,Claude+Morris,checked,release:v010.mp4,6.8,47f6277732ba4515ce16f350588263e6fcca0ad122d121db63d74f948f7673f9
+v011,v011_dogs_crosswalk.mp4,,dashcam,0:20,sunny,day,,Claude+Morris,checked,release:v011.mp4,2.4,b1e601c5de44c5740f577c7c8f285ee7970e8ab49c88072b438ec3ace77d6dda
