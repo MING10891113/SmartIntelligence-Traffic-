@@ -565,12 +565,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-14 22:37:20 +08:00。
+最近上傳者：xym0116；時間：2026-12-16 10:51:25 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-16 10:51:25 +08:00 | xym0116 | [新增期末簡報初稿（20 頁，附中英文講稿）與說明](docs/team-activity/pushes/49705072874.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |
 | 2026-12-14 10:54:05 +08:00 | ccalice07 | [新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照）](docs/team-activity/pushes/49201558007.md) |
