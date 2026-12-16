@@ -565,12 +565,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-16 18:16:53 +08:00。
+最近上傳者：ccalice07；時間：2026-12-17 00:48:09 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-17 00:48:09 +08:00 | ccalice07 | [Review Data_2 labels: add 3 missed scooter crashes, fix cargo-fall and no-alert windows；Fallen-object warm-up and same-camera cut detection; paper notebook v2](docs/team-activity/pushes/49850761003.md) |
 | 2026-12-16 18:16:53 +08:00 | ccalice07 | [期末報告英文完整版（IEEE A4 Word 範本，6 頁、39 篇參考文獻）與產生程式；4.5 節補上論文數字](docs/team-activity/pushes/49773092961.md) |
 | 2026-12-16 11:14:26 +08:00 | xym0116 | [期末簡報第 12 頁：改良後數值為 0 的長條圖改成「前 → 後」數字，拿掉易誤解的連接線](docs/team-activity/pushes/49708305222.md) |
 | 2026-12-16 10:51:25 +08:00 | xym0116 | [新增期末簡報初稿（20 頁，附中英文講稿）與說明](docs/team-activity/pushes/49705072874.md) |
