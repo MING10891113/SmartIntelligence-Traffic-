@@ -9,15 +9,15 @@
   "weather": "sunny",
   "light": "day",
   "north": "",
-  "annotator": "Claude",
-  "status": "done",
+  "annotator": "Claude+Morris",
+  "status": "checked",
   "cloud": "release:v010.mp4",
   "size_mb": "6.8",
   "sha256": "47f6277732ba4515ce16f350588263e6fcca0ad122d121db63d74f948f7673f9"
  },
  "events": [
   {
-   "id": "v010_13",
+   "id": "v010_16",
    "t0": 0.0,
    "t1": 16.0,
    "desc": "多隻鹿在斑馬線與車道上走動，公車與汽車在旁通過",

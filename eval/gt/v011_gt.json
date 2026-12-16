@@ -9,27 +9,27 @@
   "weather": "sunny",
   "light": "day",
   "north": "",
-  "annotator": "Claude",
-  "status": "done",
+  "annotator": "Claude+Morris",
+  "status": "checked",
   "cloud": "release:v011.mp4",
   "size_mb": "2.4",
   "sha256": "b1e601c5de44c5740f577c7c8f285ee7970e8ab49c88072b438ec3ace77d6dda"
  },
  "events": [
   {
-   "id": "v011_14",
+   "id": "v011_17",
    "t0": 0.0,
    "t1": 5.0,
-   "desc": "黑狗走過前方斑馬線後停在左側車道邊",
-   "objects": "dog",
-   "position": "正前方到左側",
+   "desc": "3 隻黑狗往右走過前方斑馬線到右側車道邊；左側另有 1 隻停在左側車道邊",
+   "objects": "dog+dog+dog+dog",
+   "position": "正前方到右側；左側",
    "direction": "從左往右",
-   "annotator": "Claude",
-   "note": "車內手機拍攝（dashcam）",
+   "annotator": "Claude+Morris",
+   "note": "車內手機拍攝（dashcam）；Morris 複查修正狗的數量與位置",
    "kind": "ANIMAL_ON_ROAD"
   },
   {
-   "id": "v011_15",
+   "id": "v011_18",
    "t0": 7.0,
    "t1": 12.0,
    "desc": "黑狗在左側斑馬線旁的車道邊緣，車輛從旁通過",
@@ -40,14 +40,15 @@
    "kind": "ANIMAL_ON_ROAD"
   },
   {
-   "id": "v011_16",
+   "id": "v011_19",
    "t0": 14.0,
    "t1": 20.5,
-   "desc": "黑狗跟著行人過斑馬線，接著棕狗也走過",
+   "desc": "黑狗過斑馬線，行人同時從反方向走過；接著棕狗跟在黑狗後面也走過",
    "objects": "dog+dog",
    "position": "正前方",
    "direction": "從左往右",
-   "annotator": "Claude",
+   "annotator": "Claude+Morris",
+   "note": "Morris 複查修正描述",
    "kind": "ANIMAL_ON_ROAD"
   }
  ],

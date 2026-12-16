@@ -18,6 +18,17 @@
  "events": [
   {
    "id": "data2_2",
+   "t0": 2.0,
+   "t1": 4.0,
+   "desc": "夜間：轉彎的黑色汽車撞上紅色機車，騎士倒地，人車留在車道上到鏡頭切換",
+   "objects": "car+motorcycle",
+   "position": "中間",
+   "annotator": "Claude",
+   "note": "Claude 12/16 逐幀複查新增（原標註漏標）",
+   "kind": "MOTO_CRASH"
+  },
+  {
+   "id": "data2_3",
    "t0": 8.0,
    "t1": 10.0,
    "desc": "汽車高速撞上路邊的樹",
@@ -29,7 +40,7 @@
    "kind": "ACCIDENT"
   },
   {
-   "id": "data2_3",
+   "id": "data2_4",
    "t0": 9.5,
    "t1": 26.0,
    "desc": "撞倒的樹橫在車道上（到鏡頭切換為止）",
@@ -40,18 +51,41 @@
    "kind": "FOREIGN_OBJECT"
   },
   {
-   "id": "data2_4",
-   "t0": 55.0,
-   "t1": 57.5,
-   "desc": "卡車掉落物品",
-   "objects": "truck",
-   "position": "中間",
+   "id": "data2_5",
+   "t0": 32.5,
+   "t1": 34.0,
+   "desc": "雨天：機車在白色汽車旁倒地（疑似擦撞），倒在車道上到鏡頭切換",
+   "objects": "car+motorcycle",
+   "position": "左側到中間",
+   "direction": "朝鏡頭",
+   "annotator": "Claude",
+   "note": "Claude 12/16 逐幀複查新增（原標註漏標）",
+   "kind": "MOTO_CRASH"
+  },
+  {
+   "id": "data2_6",
+   "t0": 39.5,
+   "t1": 41.0,
+   "desc": "遠處綠色機車倒地滑行",
+   "objects": "motorcycle",
+   "position": "上方（靠分隔島車道）",
+   "annotator": "Claude",
+   "note": "Claude 12/16 逐幀複查新增（原標註漏標）",
+   "kind": "MOTO_CRASH"
+  },
+  {
+   "id": "data2_7",
+   "t0": 56.0,
+   "t1": 60.9,
+   "desc": "卡車掉落貨物，碎屑散在車道上（到鏡頭切換為止）",
+   "objects": "truck+cargo",
+   "position": "右側車道",
    "annotator": "v3_gt",
-   "note": "由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）",
+   "note": "由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）；Claude 12/16 逐幀複查：貨物約 56.0 s 才掉下，原 55.0 開始太早，結束延到鏡頭切換",
    "kind": "FOREIGN_OBJECT"
   },
   {
-   "id": "data2_5",
+   "id": "data2_8",
    "t0": 62.5,
    "t1": 64.5,
    "desc": "右上角騎士翻車、人飛出",
@@ -62,7 +96,7 @@
    "kind": "MOTO_CRASH"
   },
   {
-   "id": "data2_7",
+   "id": "data2_10",
    "t0": 81.5,
    "t1": 83.5,
    "desc": "騎士翻車並躲到白色汽車後方",
@@ -73,7 +107,7 @@
    "kind": "MOTO_CRASH"
   },
   {
-   "id": "data2_9",
+   "id": "data2_12",
    "t0": 112.5,
    "t1": 114.5,
    "desc": "車輛在道路中急停",
@@ -85,7 +119,7 @@
    "kind": "HARD_DECEL"
   },
   {
-   "id": "data2_10",
+   "id": "data2_14",
    "t0": 140.5,
    "t1": 142.5,
    "desc": "騎士翻車（右側騎士，應被標示與警告）",
@@ -98,7 +132,7 @@
  ],
  "must_not_alert": [
   {
-   "id": "data2_6",
+   "id": "data2_9",
    "t0": 70.5,
    "t1": 72.5,
    "desc": "#949 是路上裝置，不是卡車",
@@ -107,7 +141,7 @@
    "note": "由 eval/v3_gt.json 轉入；系統曾誤判成卡車"
   },
   {
-   "id": "data2_8",
+   "id": "data2_11",
    "t0": 86.0,
    "t1": 95.0,
    "desc": "右上角是樹枝，沒有車輛",
@@ -116,12 +150,13 @@
    "note": "由 eval/v3_gt.json 轉入"
   },
   {
-   "id": "data2_11",
-   "t0": 142.5,
-   "t1": 144.5,
-   "desc": "機車 #1572 一直停在原地",
+   "id": "data2_13",
+   "t0": 135.2,
+   "t1": 140.0,
+   "desc": "機車 #1572 一直停在原地；事故前這段沒有事件",
+   "position": "左側人行道",
    "annotator": "v3_gt",
-   "note": "由 eval/v3_gt.json 轉入"
+   "note": "由 eval/v3_gt.json 轉入；Claude 12/16 逐幀複查：原 2:22.5–2:24.5 緊接在翻車後、影片只到 2:23.1，會把翻車的正確警報算成誤報，改到同一鏡頭事故前"
   }
  ]
 }
