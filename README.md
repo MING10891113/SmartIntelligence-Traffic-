@@ -243,7 +243,7 @@ GPU speed has not been measured yet (this development machine has no GPU). Run i
 
 | Accident (car hits tree) + debris | Cargo falling off a truck |
 |---|---|
-| ![Accident](docs/images/accident_tree.jpg) | ![Fallen object](docs/images/fallen_cargo.jpg) |
+| ![Accident](docs/images/accident_tree.jpg) | ![Fallen object](docs/images/fallen_tree.jpg) |
 | **Emergency vehicle (flashing lights) + occlusion fill-in (dashed)** | **Animal on road** |
 | ![Emergency vehicle](docs/images/emergency_occlusion.jpg) | ![Animal](docs/images/animal.jpg) |
 
@@ -525,7 +525,7 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 
 | 事故（撞樹）＋碎片 | 卡車掉落物 |
 |---|---|
-| ![事故](docs/images/accident_tree.jpg) | ![掉落物](docs/images/fallen_cargo.jpg) |
+| ![事故](docs/images/accident_tree.jpg) | ![掉落物](docs/images/fallen_tree.jpg) |
 | **緊急車輛（警示燈閃爍）＋遮擋補框（虛線）** | **動物闖入** |
 | ![緊急車輛](docs/images/emergency_occlusion.jpg) | ![動物](docs/images/animal.jpg) |
 

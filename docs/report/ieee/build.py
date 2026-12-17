@@ -18,7 +18,7 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 def make_fig2(out):
-    names = ["accident_tree.jpg", "fallen_cargo.jpg", "animal_nara_deer.jpg", "web_console.jpg"]
+    names = ["accident_tree.jpg", "fallen_tree.jpg", "animal_nara_deer.jpg", "web_console.jpg"]
     pw, ph, gap = 960, 540, 16
     canvas = Image.new("RGB", (2 * pw + gap, 2 * ph + gap), "white")
     font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf", 44)

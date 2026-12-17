@@ -26,8 +26,9 @@ ABSTRACT = (
     "evaluated every change against hand labels that include windows where the system must stay quiet, with "
     "type-aware scoring. On four labelled videos the final system finds 6 of 14 hazard events with no false "
     "alarms, no wrong-type alerts and no unlabelled alerts, against 5 false alarms and 9 unlabelled alerts for "
-    "our first version; most misses are scooter crashes that the pretrained detector does not see; an ablation shows that each of the eight improvements matters on at least "
-    "one video. On the public dataset of a reference paper, however, the system raises a crash-type alert on "
+    "our first version; most misses are scooter crashes that the pretrained detector does not see. An ablation "
+    "shows that seven of the ten improvements change the result on our videos. "
+    "On the public dataset of a reference paper, however, the system raises a crash-type alert on "
     "only 8 of 29 clips, which shows that rules tuned on a few Taiwanese videos do not transfer and points to "
     "detector fine-tuning and trajectory-conflict rules as the next steps."
 )
@@ -191,11 +192,8 @@ BODY = [
  "checks pause for 20 s.",
 ]),
 ("p", "Checks 7 to 10 were added during this project; Section IV-D measures what each one does. Both "
- "backgrounds restart at every shot change. A shot change is a large jump in grey level or, for a compilation "
- "that cuts between two days of the same camera, a moderate jump together with a change of the colour "
- "histogram. After a restart a pixel enters the backgrounds only once no detected road user covers it, and no "
- "candidate is accepted in the first 5 s of a shot. Without this warm-up the vehicles of the first frame stayed in "
- "the slow background and the bare road “appeared” when they left."),
+ "backgrounds restart at every shot change, found by a jump in grey level or in the colour histogram. After a "
+ "restart a pixel enters them only once no road user covers it, and nothing is reported in a shot's first 5 s."),
 ("h2", "Real-Time System"),
 ("p", "The real-time program reads a file, a camera, an RTSP stream, a Taipei city CCTV stream or the screen, and "
  "pushes alerts to three outputs: a web console for a control room (live view, a sign-style ticker, an event "
@@ -230,10 +228,8 @@ BODY = [
  "camera. For the three we measured (62.5, 81.5 and 140.5 s) the detector found the rider for at most 0.2 s "
  "around the event, so no rule had a track to work on. The seventh is cargo that falls from a truck at 56 s: the "
  "debris is a spray of small fragments, and a car stops on top of it 1.5 s later, so the moving-vehicle check "
- "rejects it until the shot ends. An earlier version did report this cargo, but the frame-by-frame review "
- "showed that its alert came 1 s before the cargo fell. It was a ghost of the previous day, left in the "
- "backgrounds by a shot change the old cut detector missed, and it matched the label only by chance. The eighth "
- "miss is a car that stops while driving toward the camera (112.5 s); its peak image speed is "
+ "rejects it. An earlier version did report it, but its alert came 1 s before the cargo fell: a ghost of the "
+ "previous day after a missed shot change, matching the label by chance. The eighth miss is a car that stops while driving toward the camera (112.5 s); its peak image speed is "
  "half our threshold, and from trajectories alone it cannot be told apart from a car stopping for a red light. "
  "We tried using whether nearby vehicles also stop, and it did not separate the cases."),
 ("table", "before"),
@@ -247,11 +243,10 @@ BODY = [
  "deer in v010 and the control-room console."),
 ("figure", "fig2"),
 ("h2", "Ablation Study"),
-("p", "To check that each improvement is needed, we turned them off one at a time on the same tracks. Table V "
- "lists the change on the video where the effect appears. Every improvement makes a measurable difference on at "
- "least one video. Several fallen-object filters overlap: with the history check off, Data_7 stays clean because "
- "the 1 s confirmation and the moving-vehicle check catch the same shadows, so the effect appears on Data_2 "
- "instead."),
+("p", "We turned the improvements off one at a time on the same tracks (Table V). Seven of the ten change "
+ "the result. The 1 s confirmation is a trade-off: without it the cargo on Data_2 is found (57.6 s) but Data_7 "
+ "gets a false alarm; we keep it. The camera-shift pause and the moving-vehicle check removed errors in an "
+ "earlier run that other checks now catch; the warm-up targets the reference clips (Section IV-F)."),
 ("table", "ablation"),
 ("h2", "Robustness and Hardware"),
 ("p", "Pre-processing. We added synthetic degradations to 72 frames and measured the share of the clean-frame "
@@ -261,8 +256,8 @@ BODY = [
  "night video."),
 ("table", "enhance"),
 ("p", "Larger detector and tiling. To recover the far scooter crashes we tried YOLO11x and, separately, YOLO11m "
- "with the upper half of the frame tiled and enlarged, in the spirit of SAHI [@sahi]. Table VII shows that "
- "neither recovered any of the missed events; YOLO11x added a wrong-type alert, two unlabelled alerts and two "
+ "with the upper half of the frame tiled and enlarged, in the spirit of SAHI [@sahi]. Table VII (measured on 14 Dec "
+ "with the earlier labels of 7 events, before the review) shows that neither recovered any missed event; YOLO11x added a wrong-type alert, two unlabelled alerts and two "
  "false alarms, and tiling quadrupled the run time. The missing riders are a training-data problem, not a model-size "
  "problem."),
 ("table", "gpu"),
@@ -281,7 +276,7 @@ BODY = [
  "before the event and 1.5 s of standstill after it, may have too little track to work on. Several AVI clips also "
  "show a fallen-object alert at exactly 4.0 s, the earliest time the rule could then fire, which suggests that "
  "the background was not yet learned. The warm-up described in Section III-H targets exactly this; re-running "
- "the clips with it and checking every alert frame by frame is our next step."),
+ "the clips with it is our next step."),
 
 ("h1", "Discussion"),
 ("p", "The results support three conclusions. First, for a rule-based system the noise between the detector and "
@@ -312,7 +307,7 @@ BODY = [
  "YOLO11 and BoT-SORT, reasons over trajectories with eight rules and sends located alerts to a control-room "
  "console and to drivers' phones, offline or live. Track stitching, a truncation check and a fallen-object filter "
  "chain reduced false alarms on normal traffic from 5 to 0 and unlabelled alerts on our accident video from 9 to "
- "0, while raising recall; an ablation confirmed that each change is needed. The next steps follow from the "
+ "0; an ablation showed which of the changes matter on our videos. The next steps follow from the "
  "remaining errors: fine-tune the detector on Taiwanese footage with scooters, fallen riders, rain and night; add "
  "trajectory-conflict rules for near-misses; mark stop lines per camera; and label more video, including the "
  "reference dataset, so that the numbers carry less uncertainty."),
@@ -357,14 +352,14 @@ TABLES = {
   "review."),
 "ablation": ("Ablation: One Improvement Turned Off at a Time", [2000, 850, 2030],
   [["Improvement turned off", "Video", "Change"]],
-  [["Track stitching with overlap", "Data_2", "Recall 3/7 → 2/7"],
-   ["Truncation needs a size jump", "Data_2", "Recall 3/7 → 2/7"],
+  [["Track stitching with overlap", "Data_2", "Recall 2/10 → 1/10"],
+   ["Truncation needs a size jump", "Data_2", "Recall 2/10 → 1/10"],
    ["Occlusion as truncation", "v010", "Type errors 0 → 1"],
    ["Fallen object: history check", "Data_2", "Type errors 0 → 1"],
-   ["Fallen object: 1 s confirmation", "Data_2", "Unlabelled 0 → 4"],
-   ["Fallen object: camera-shift pause", "v010", "Type errors 0 → 2"],
-   ["Fallen object: moving-vehicle check", "Data_7", "False alarms 0 → 1"],
-   ["Animal: repeat every 4 s", "v011", "Recall 3/3 → 2/3"]]),
+   ["Fallen object: 1 s confirmation", "Data_7", "False alarms 0 → 1 (Data_2 recall 3/10)"],
+   ["Shot change by colour", "Data_2", "Unlabelled 0 → 2"],
+   ["Animal: repeat every 4 s", "v011", "Recall 3/3 → 2/3"],
+   ["Camera-shift pause, moving-vehicle check, warm-up", "–", "No change"]]),
 "enhance": ("Detections Kept under Synthetic Degradation", [1900, 1490, 1490],
   [["Degradation", "No enhancement", "Enhancement"]],
   [["Rain", "54%", "82%"], ["Compression", "68%", "79%"], ["Noise (variance 0.005)", "84%", "91%"],
@@ -374,9 +369,7 @@ TABLES = {
   [["Setting", "Data_2 recall", "Type err. / unlabelled", "Data_7 false al.", "Time (Data_2)"]],
   [["YOLO11m (ours)", "3/7", "0 / 0", "0", "177 s"],
    ["YOLO11x", "3/7", "1 / 2", "2", "408 s"],
-   ["YOLO11m + tiling", "3/7", "0 / 1", "0", "711 s"]],
-  "Measured on 14 Dec with the earlier Data_2 labels (7 events) and rules; all three counted the "
-  "coincidental cargo hit, so none recovers a missed event."),
+   ["YOLO11m + tiling", "3/7", "0 / 1", "0", "711 s"]]),
 "paper": ("Reference Paper Dataset (29 Clips)", [1700, 1880, 1300],
   [["Method", "Measure", "Result"]],
   [["Ghahremannezhad et al. [@ghahrem]", "Detection rate (conflicts)", "93.10%"],
