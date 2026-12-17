@@ -24,9 +24,9 @@ ABSTRACT = (
     "identity switches at the moment of impact, boxes cut by poles, and shadows or camera shake that look like "
     "new objects. We added track stitching, a truncation check and a ten-step fallen-object filter, and we "
     "evaluated every change against hand labels that include windows where the system must stay quiet, with "
-    "type-aware scoring. On four labelled videos the final system finds 7 of 11 hazard events with no false "
-    "alarms, no wrong-type alerts and no unlabelled alerts, against 1 true hit, 5 false alarms and 9 unlabelled "
-    "alerts for our first version; an ablation shows that each of the eight improvements matters on at least "
+    "type-aware scoring. On four labelled videos the final system finds 6 of 14 hazard events with no false "
+    "alarms, no wrong-type alerts and no unlabelled alerts, against 5 false alarms and 9 unlabelled alerts for "
+    "our first version; most misses are scooter crashes that the pretrained detector does not see; an ablation shows that each of the eight improvements matters on at least "
     "one video. On the public dataset of a reference paper, however, the system raises a crash-type alert on "
     "only 8 of 29 clips, which shows that rules tuned on a few Taiwanese videos do not transfer and points to "
     "detector fine-tuning and trajectory-conflict rules as the next steps."
@@ -122,7 +122,8 @@ BODY = [
 ("table", "data"),
 ("p", "Each label is one row with start and end time, event type, the objects involved, position and direction. "
  "We also label NO_ALERT windows in which the system must stay silent; the whole of Data_7 is such a window. One "
- "member labels a video and another checks it. In total there are 11 hazard events and 4 no-alert "
+ "member labels a video and another checks it; a second frame-by-frame pass over Data_2 added three scooter "
+ "crashes the first pass had missed and corrected two windows. In total there are 14 hazard events and 4 no-alert "
  "windows, for example a roadside device that our first version took for a truck. Compilation videos are split at shot changes, where the rules reset "
  "their background and tracks."),
 ("h2", "Optional Pre-Processing"),
@@ -189,7 +190,12 @@ BODY = [
  "the whole frame has not shifted by more than 1 px, measured by phase correlation [@phasecorr]; after a shift, "
  "checks pause for 20 s.",
 ]),
-("p", "Checks 7 to 10 were added during this project; Section IV-D measures what each one does."),
+("p", "Checks 7 to 10 were added during this project; Section IV-D measures what each one does. Both "
+ "backgrounds restart at every shot change. A shot change is a large jump in grey level or, for a compilation "
+ "that cuts between two days of the same camera, a moderate jump together with a change of the colour "
+ "histogram. After a restart a pixel enters the backgrounds only once no detected road user covers it, and no "
+ "candidate is accepted in the first 5 s of a shot. Without this warm-up the vehicles of the first frame stayed in "
+ "the slow background and the bare road “appeared” when they left."),
 ("h2", "Real-Time System"),
 ("p", "The real-time program reads a file, a camera, an RTSP stream, a Taipei city CCTV stream or the screen, and "
  "pushes alerts to three outputs: a web console for a control room (live view, a sign-style ticker, an event "
@@ -216,24 +222,29 @@ BODY = [
  "configuration of Section III-D. All results below come from the same saved tracks, so differences are due to "
  "the rules alone."),
 ("h2", "Results on the Labelled Videos"),
-("p", "Table III shows the final system. All three alerts on Data_2 match labels: the car hitting a tree "
- "(detected at 8.5 s), the fallen tree left on the road and cargo dropped from a truck (54.9 s). Both animal "
- "videos are fully detected, and the minute of normal traffic in Data_7 produces no alert."),
+("p", "Table III shows the final system. Both alerts on Data_2 match labels: the car hitting a tree "
+ "(detected at 8.5 s) and the fallen tree left on the road (12.1 s). Both animal videos are fully detected, and "
+ "the minute of normal traffic in Data_7 produces no alert."),
 ("table", "main"),
-("p", "The four misses on Data_2 have two causes. Three are scooter crashes far from the camera (62.5, 81.5 and "
- "140.5 s), where the detector found the rider for at most 0.2 s around the event, so no rule had a track to "
- "work on. The fourth is a car that stops while driving toward the camera (112.5 s); its peak image speed is "
+("p", "The eight misses on Data_2 have three causes. Six are scooter crashes, at night, in rain or far from the "
+ "camera. For the three we measured (62.5, 81.5 and 140.5 s) the detector found the rider for at most 0.2 s "
+ "around the event, so no rule had a track to work on. The seventh is cargo that falls from a truck at 56 s: the "
+ "debris is a spray of small fragments, and a car stops on top of it 1.5 s later, so the moving-vehicle check "
+ "rejects it until the shot ends. An earlier version did report this cargo, but the frame-by-frame review "
+ "showed that its alert came 1 s before the cargo fell. It was a ghost of the previous day, left in the "
+ "backgrounds by a shot change the old cut detector missed, and it matched the label only by chance. The eighth "
+ "miss is a car that stops while driving toward the camera (112.5 s); its peak image speed is "
  "half our threshold, and from trajectories alone it cannot be told apart from a car stopping for a red light. "
  "We tried using whether nearby vehicles also stop, and it did not separate the cases."),
 ("table", "before"),
 ("p", "Table IV compares the final system with our first version of 1 December. The first version had one true "
- "hit on Data_2 (a second hit was a coincidental false alarm), nine unlabelled alerts, mostly false fallen "
+ "hit on Data_2 (a second hit was a coincidental false alarm; Table IV uses the labels of that time), nine unlabelled alerts, mostly false fallen "
  "objects, and five false alarms on Data_7, such as the shadow of a bus. The real-time mode improved in the same "
  "way: with YOLO11n, false alarms on Data_7 fell from 2 to 0 after the structure learning and freeze checks were "
  "added to it."),
 ("h2", "Examples"),
-("p", "Fig. 2 shows outputs of the final system: the tree crash on Data_2, the fallen cargo, the deer in v010 and "
- "the control-room console."),
+("p", "Fig. 2 shows outputs of the final system: the tree crash on Data_2, the fallen tree left on the road, the "
+ "deer in v010 and the control-room console."),
 ("figure", "fig2"),
 ("h2", "Ablation Study"),
 ("p", "To check that each improvement is needed, we turned them off one at a time on the same tracks. Table V "
@@ -268,17 +279,20 @@ BODY = [
  "car category it depends strongly on the clip format: 5 of the 8 MP4 clips are detected but only 1 of the 16 AVI "
  "clips. The AVI clips took only 8–24 s to process and are short, so our rules, which need a speed history "
  "before the event and 1.5 s of standstill after it, may have too little track to work on. Several AVI clips also "
- "show a fallen-object alert at exactly 4.0 s, the earliest time the rule may fire, which suggests that the "
- "background is not yet learned at that point."),
+ "show a fallen-object alert at exactly 4.0 s, the earliest time the rule could then fire, which suggests that "
+ "the background was not yet learned. The warm-up described in Section III-H targets exactly this; re-running "
+ "the clips with it and checking every alert frame by frame is our next step."),
 
 ("h1", "Discussion"),
 ("p", "The results support three conclusions. First, for a rule-based system the noise between the detector and "
  "the rules matters as much as the rules. Our first version missed the clearest crash because of an identity "
  "switch and a lane line treated as a pole, and most of its false alarms came from shadows and camera shake. "
  "Cleaning the tracks and filtering the fallen-object candidates removed all false and unlabelled alerts on our "
- "videos, while recall rose from 1 of 6 to 3 of 7 events on Data_2 and from 2 of 3 to 3 of 3 on v011."),
+ "videos and raised recall on v011 from 2 of 3 to 3 of 3. Recall on Data_2 stays low, 2 of 10 events after "
+ "the second labelling pass."),
 ("p", "Second, labelled no-alert windows and type-aware scoring changed what we worked on. Counting only hits "
- "had hidden the wrong-type alerts on v010 and rewarded a coincidental hit on Data_2. Saving the tracks once and "
+ "had hidden the wrong-type alerts on v010 and rewarded coincidental hits on Data_2; the second one, the cargo, "
+ "was found only when we checked the alerts frame by frame. Saving the tracks once and "
  "re-running the rules in minutes made it practical to check every change on every video and to run the "
  "ablation."),
 ("p", "Third, the remaining errors are not threshold problems. The far scooter crashes are not detected by a "
@@ -286,7 +300,7 @@ BODY = [
  "where each camera's stop line is. The reference-paper test shows the other side of hand-set rules: thresholds "
  "tuned on a few Taiwanese videos do not transfer to American intersections, and a single-vehicle view of a "
  "crash misses near-misses that a trajectory-conflict analysis such as [@ghahrem] would catch."),
-("p", "The study has clear limits. Four labelled videos with 11 events give wide uncertainty on every number. "
+("p", "The study has clear limits. Four labelled videos with 14 events give wide uncertainty on every number. "
  "The detector is not fine-tuned, so deer are labelled “cow” and fallen riders are often missed. The "
  "enhancement and the flashing-light detector were verified on synthetic footage only. The fallen-object rule "
  "assumes a fixed camera and is paused, not solved, when the camera moves. Finally, CCTV analysis raises privacy "
@@ -331,15 +345,16 @@ TABLES = {
   "*Dashboard-camera mode only."),
 "main": ("Final System on the Labelled Videos", [960, 860, 1020, 1020, 1020],
   [["Video", "Recall", "False alarms", "Type errors", "Unlabelled alerts"]],
-  [["Data_2", "3/7", "0", "0", "0"], ["Data_7", "–", "0", "0", "0"],
+  [["Data_2", "2/10", "0", "0", "0"], ["Data_7", "–", "0", "0", "0"],
    ["v010", "1/1", "0", "0", "0"], ["v011", "3/3", "0", "0", "0"],
-   ["Total", "7/11", "0", "0", "0"]]),
+   ["Total", "6/14", "0", "0", "0"]]),
 "before": ("First Version (1 Dec) and Final System", [2900, 990, 990],
   [["Measure", "First", "Final"]],
-  [["Data_2 recall", "1/6*", "3/7"], ["Data_2 unlabelled alerts", "9", "0"],
+  [["Data_2 recall", "1/6*", "2/10*"], ["Data_2 unlabelled alerts", "9", "0"],
    ["Data_7 false alarms (fallen object)", "5", "0"], ["v010 type errors", "3", "0"],
    ["v011 recall", "2/3", "3/3"], ["Data_7 false alarms, real-time (YOLO11n)", "2", "0"]],
-  "*The fallen tree was labelled later, so Data_2 then had 6 events."),
+  "*Labels differ: Data_2 had 6 events on 1 Dec (the fallen tree was added later) and 10 after the 16 Dec "
+  "review."),
 "ablation": ("Ablation: One Improvement Turned Off at a Time", [2000, 850, 2030],
   [["Improvement turned off", "Video", "Change"]],
   [["Track stitching with overlap", "Data_2", "Recall 3/7 → 2/7"],
@@ -359,7 +374,9 @@ TABLES = {
   [["Setting", "Data_2 recall", "Type err. / unlabelled", "Data_7 false al.", "Time (Data_2)"]],
   [["YOLO11m (ours)", "3/7", "0 / 0", "0", "177 s"],
    ["YOLO11x", "3/7", "1 / 2", "2", "408 s"],
-   ["YOLO11m + tiling", "3/7", "0 / 1", "0", "711 s"]]),
+   ["YOLO11m + tiling", "3/7", "0 / 1", "0", "711 s"]],
+  "Measured on 14 Dec with the earlier Data_2 labels (7 events) and rules; all three counted the "
+  "coincidental cargo hit, so none recovers a missed event."),
 "paper": ("Reference Paper Dataset (29 Clips)", [1700, 1880, 1300],
   [["Method", "Measure", "Result"]],
   [["Ghahremannezhad et al. [@ghahrem]", "Detection rate (conflicts)", "93.10%"],
@@ -375,8 +392,8 @@ TABLES = {
 FIGURES = {
 "fig1": ("fig1.png", 3.3, "Overview of the method. Shaded boxes are the main changes in this work; dashed "
          "boxes are optional or used offline only."),
-"fig2": ("fig2.jpg", 3.4, "Outputs of the final system: (a) car hitting a tree on Data_2, (b) cargo fallen from a "
-         "truck, (c) deer on the road in v010, (d) control-room console with the event ticker and log."),
+"fig2": ("fig2.jpg", 3.4, "Outputs of the final system: (a) car hitting a tree on Data_2, (b) fallen tree left on "
+         "the road, (c) deer on the road in v010, (d) control-room console with the event ticker and log."),
 }
 
 REFS = {
