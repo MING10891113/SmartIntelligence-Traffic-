@@ -1,5 +1,27 @@
 [
   {
+    "id": "50010493917",
+    "branch": "main",
+    "actor": "ccalice07",
+    "sender": "ccalice07",
+    "before": "06db5f75682a2cbabff87a2d24cf2b9f9ce9fb4a",
+    "after": "79026a62b1fbd279bdd91778af12bf1b9334b1c2",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-17 16:29:03 +08:00",
+    "recorded_at_taipei": "2026-12-17 16:29:17 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/50010493917",
+    "commits": [
+      {
+        "sha": "79026a62b1fbd279bdd91778af12bf1b9334b1c2",
+        "message": "Report: rerun ablation with reviewed labels, replace ghost cargo figure",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/50010493917.md"
+  },
+  {
     "id": "50004032805",
     "branch": "main",
     "actor": "ccalice07",

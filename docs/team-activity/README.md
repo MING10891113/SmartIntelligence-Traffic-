@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-17 16:29:03 +08:00 | ccalice07 | main | Report: rerun ablation with reviewed labels, replace ghost cargo figure | [查看](pushes/50010493917.md) |
 | 2026-12-17 15:48:35 +08:00 | ccalice07 | main | Report: update numbers after the Data_2 label review (2/10, total 6/14) | [查看](pushes/50004032805.md) |
 | 2026-12-17 00:48:09 +08:00 | ccalice07 | main | Review Data_2 labels: add 3 missed scooter crashes, fix cargo-fall and no-alert windows；Fallen-object warm-up and same-camera cut detection; paper notebook v2 | [查看](pushes/49850761003.md) |
 | 2026-12-16 18:16:53 +08:00 | ccalice07 | main | 期末報告英文完整版（IEEE A4 Word 範本，6 頁、39 篇參考文獻）與產生程式；4.5 節補上論文數字 | [查看](pushes/49773092961.md) |
