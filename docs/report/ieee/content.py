@@ -270,13 +270,13 @@ BODY = [
  "Table VIII gives the result next to the figures reported in the paper."),
 ("table", "paper"),
 ("p", "The comparison is not like for like: the paper counts detected trajectory conflicts with its own labels, "
- "while we count clips, and we have not yet checked our alerts frame by frame. Still, the gap is large. Within the "
- "car category it depends strongly on the clip format: 5 of the 8 MP4 clips are detected but only 1 of the 16 AVI "
- "clips. The AVI clips took only 8–24 s to process and are short, so our rules, which need a speed history "
- "before the event and 1.5 s of standstill after it, may have too little track to work on. Several AVI clips also "
- "show a fallen-object alert at exactly 4.0 s, the earliest time the rule could then fire, which suggests that "
- "the background was not yet learned. The warm-up described in Section III-H targets exactly this; re-running "
- "the clips with it is our next step."),
+ "while we count clips. Checking each alert frame by frame, 6 of our 8 detected clips show a real crash at the "
+ "alert time (two of them typed as hard braking), one is probable and one is unclear. The gap is still large and "
+ "depends on the clip format: 5 of the 8 car MP4 clips are detected but only 1 of the 16 AVI clips. The AVI clips "
+ "are only 2.7–8.5 s long with the crash in the first seconds, so our rules, which need a speed history before "
+ "the event and 1.5 s of standstill after it, have too little track to work on. The warm-up of Section III-H "
+ "removed the fallen-object alerts that v1 raised at 4.0 s, but on two short clips new ones appear at 6.0 s, "
+ "the first moment after warm-up and confirmation, so on clips this short it only delays the problem."),
 
 ("h1", "Discussion"),
 ("p", "The results support three conclusions. First, for a rule-based system the noise between the detector and "
