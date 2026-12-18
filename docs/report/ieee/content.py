@@ -61,8 +61,8 @@ BODY = [
  "rules in both modes, a web console for a control room and a phone page for drivers with voice alerts.",
  "Post-processing between the tracker and the rules: track stitching across identity switches, a truncation "
  "check for boxes cut by structures, a frame-freeze check, and a ten-step filter chain for fallen objects.",
- "A labelled evaluation with “no-alert” windows and type-aware scoring, and an ablation study showing "
- "that each of our eight improvements has a measurable effect.",
+ "A labelled evaluation with “no-alert” windows and type-aware scoring, and an ablation study of ten "
+ "improvements, seven of which change the result on our videos.",
  "A cross-dataset test on the reference paper's public clips, which exposes the limits of hand-set rules.",
 ]),
 ("p", "Section II reviews related work. Section III describes the method, Section IV reports results, "

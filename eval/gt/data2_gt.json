@@ -9,8 +9,8 @@
   "weather": "rain+sunny",
   "light": "day+night",
   "north": "",
-  "annotator": "Claude",
-  "status": "done",
+  "annotator": "v3_gt+Claude",
+  "status": "checked",
   "cloud": "release:data2.mp4",
   "size_mb": "59.9",
   "sha256": "eb505b984b8c475f2148b8ba257d8cc1b9ecc6ce56f167f54c72a2b957ad3646"
