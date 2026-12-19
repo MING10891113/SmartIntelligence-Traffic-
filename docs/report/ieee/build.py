@@ -177,7 +177,7 @@ def main(tpl, out):
         p = c.paragraphs[0]
         p.style = sty(doc, "Author")
         r = p.add_run()
-        for j, ln in enumerate([name, "Student ID " + sid, C.DEPT, C.ORG, C.CITY]):
+        for j, ln in enumerate([x for x in [name, "Student ID " + sid, C.DEPT, C.ORG, C.CITY] if x]):
             if j: r.add_break()
             r.add_text(ln)
     sect_auth.addprevious(at._tbl)

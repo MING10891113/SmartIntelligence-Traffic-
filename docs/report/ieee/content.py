@@ -9,9 +9,9 @@ AUTHORS = [
     ("Morris", "1133520"),
     ("Akmal", "1133571"),
 ]
-DEPT = "[Department]"
-ORG = "[University]"
-CITY = "[City], Taiwan"
+DEPT = "IBPI"
+ORG = "Yuan Ze University"
+CITY = ""  # left out on purpose
 
 ABSTRACT = (
     "Intersections are covered by traffic cameras, but the footage is watched by people, so a crash, "
