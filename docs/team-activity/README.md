@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-20 00:08:09 +08:00 | ccalice07 | main | Report: fill in affiliation (IBPI, Yuan Ze University), leave out city | [查看](pushes/50509051139.md) |
 | 2026-12-19 00:29:38 +08:00 | ccalice07 | main | Paper dataset v2 rerun: frame-check alerts, record warm-up effect | [查看](pushes/50338547693.md) |
 | 2026-12-18 23:42:35 +08:00 | ccalice07 | main | Recheck after the Data_2 review: fix leftover claims and notes | [查看](pushes/50329548752.md) |
 | 2026-12-17 16:29:03 +08:00 | ccalice07 | main | Report: rerun ablation with reviewed labels, replace ghost cargo figure | [查看](pushes/50010493917.md) |
