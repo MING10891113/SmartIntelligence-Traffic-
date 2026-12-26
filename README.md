@@ -8,7 +8,7 @@ The system watches a fixed traffic camera and warns people when something danger
 | | |
 |---|---|
 | **Report** (IEEE format) | [`docs/report/IN312_final_report.pdf`](docs/report/IN312_final_report.pdf) |
-| **Slides** | [`docs/presentation/AI_Road_Hazard_Final_Presentation.pptx`](docs/presentation/AI_Road_Hazard_Final_Presentation.pptx) |
+| **Slides** | [`docs/presentation/AI_Road_Hazard_Final_Presentation.pdf`](docs/presentation/AI_Road_Hazard_Final_Presentation.pdf) (final version) |
 | **Reference paper** | H. Ghahremannezhad, H. Shi and C. Liu, "Real-time accident detection in traffic surveillance using deep learning," IEEE IST 2022 |
 | **Chinese README** | [`docs/README.zh.md`](docs/README.zh.md) (development notes of the team) |
 
