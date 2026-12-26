@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-26 16:31:22 +08:00 | xym0116 | main | Delete docs/presentation/final_presentation_notes.md | [查看](pushes/51922163074.md) |
 | 2026-12-26 16:30:46 +08:00 | xym0116 | main | Delete docs/presentation/AI_Road_Hazard_Final_Presentation.pptx | [查看](pushes/51922092584.md) |
 | 2026-12-26 16:28:25 +08:00 | xym0116 | main | README: expand the required parts (project goal and contributions, code organization with data flow and file formats, installation check, dataset and labels, step-by-step replication with expected results); drop the acknowledgements section | [查看](pushes/51921845702.md) |
 | 2026-12-26 16:22:42 +08:00 | xym0116 | main | Slides: add the final presentation (PDF, 34 slides); README links to it | [查看](pushes/51921243544.md) |
