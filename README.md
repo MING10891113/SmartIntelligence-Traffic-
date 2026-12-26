@@ -565,12 +565,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：ccalice07；時間：2026-12-20 00:08:09 +08:00。
+最近上傳者：xym0116；時間：2026-12-26 16:09:09 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-26 16:09:09 +08:00 | xym0116 | [期末報告改進：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式與程式一致、摘要 278→249 字、補上樣本內結果的限制、依 Crossref 修正 5 筆參考文獻頁碼、Table I 欄寬](docs/team-activity/pushes/51919793523.md) |
 | 2026-12-20 00:08:09 +08:00 | ccalice07 | [Report: fill in affiliation (IBPI, Yuan Ze University), leave out city](docs/team-activity/pushes/50509051139.md) |
 | 2026-12-19 00:29:38 +08:00 | ccalice07 | [Paper dataset v2 rerun: frame-check alerts, record warm-up effect](docs/team-activity/pushes/50338547693.md) |
 | 2026-12-18 23:42:35 +08:00 | ccalice07 | [Recheck after the Data_2 review: fix leftover claims and notes](docs/team-activity/pushes/50329548752.md) |
