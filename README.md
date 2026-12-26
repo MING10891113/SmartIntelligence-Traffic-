@@ -289,12 +289,13 @@ Next steps: fine-tune YOLO on Taiwanese footage (scooters, fallen riders, rain, 
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-26 16:22:42 +08:00。
+最近上傳者：xym0116；時間：2026-12-26 16:28:40 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-26 16:28:40 +08:00 | xym0116 | [README: rewrite in English for readers outside the team (overview, results, layout, install, data download, reproduction); Chinese notes moved to docs/README.zh.md; eval/results/data2_events.json updated to the current rules (2/10, 0, 0, 0, as in the report)；docs: record team upload 51920688120；Slides: add the final presentation (PDF, 34 slides); README links to it；docs: record team upload 51921243544；README: expand the required parts (project goal and contributions, code organization with data flow and file formats, installation check, dataset and labels, step-by-step replication with expected results); drop the acknowledgements section；Merge remote-tracking branch 'origin/main' into claude/youthful-planck-pcxf48；Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48](docs/team-activity/pushes/51921868520.md) |
 | 2026-12-26 16:22:42 +08:00 | xym0116 | [Slides: add the final presentation (PDF, 34 slides); README links to it](docs/team-activity/pushes/51921243544.md) |
 | 2026-12-26 16:17:31 +08:00 | xym0116 | [README: rewrite in English for readers outside the team (overview, results, layout, install, data download, reproduction); Chinese notes moved to docs/README.zh.md; eval/results/data2_events.json updated to the current rules (2/10, 0, 0, 0, as in the report)](docs/team-activity/pushes/51920688120.md) |
 | 2026-12-26 16:09:09 +08:00 | xym0116 | [期末報告改進：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式與程式一致、摘要 278→249 字、補上樣本內結果的限制、依 Crossref 修正 5 筆參考文獻頁碼、Table I 欄寬](docs/team-activity/pushes/51919793523.md) |

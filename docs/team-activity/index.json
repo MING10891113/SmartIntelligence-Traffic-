@@ -1,5 +1,57 @@
 [
   {
+    "id": "51921868520",
+    "branch": "claude/youthful-planck-pcxf48",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "69334a2712057b452933186d74ff7e74a826e6b2",
+    "after": "955996bc709d39e227f9a8fe3137b56c82b544bf",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-26 16:28:40 +08:00",
+    "recorded_at_taipei": "2026-12-26 16:28:53 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/51921868520",
+    "commits": [
+      {
+        "sha": "0847d6529c4c26fb6f672edb86545791588d7f4d",
+        "message": "README: rewrite in English for readers outside the team (overview, results, layout, install, data download, reproduction); Chinese notes moved to docs/README.zh.md; eval/results/data2_events.json updated to the current rules (2/10, 0, 0, 0, as in the report)",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "58dbab554d6681cd8bee88246cdae7e236df94b8",
+        "message": "docs: record team upload 51920688120",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "84b0d2baef9c68a4c36600f5b4e92bf706125249",
+        "message": "Slides: add the final presentation (PDF, 34 slides); README links to it",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "6097a867bdb6321923bf7a90fc0e67ad3d8f60df",
+        "message": "docs: record team upload 51921243544",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "97163945b551b2a07d9acdf8d0be20e53806baf9",
+        "message": "README: expand the required parts (project goal and contributions, code organization with data flow and file formats, installation check, dataset and labels, step-by-step replication with expected results); drop the acknowledgements section",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "aeff94b79ec48499462e83d68468bb92fab6838c",
+        "message": "Merge remote-tracking branch 'origin/main' into claude/youthful-planck-pcxf48",
+        "author_login": "claude"
+      },
+      {
+        "sha": "955996bc709d39e227f9a8fe3137b56c82b544bf",
+        "message": "Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/51921868520.md"
+  },
+  {
     "id": "51921243544",
     "branch": "main",
     "actor": "xym0116",
