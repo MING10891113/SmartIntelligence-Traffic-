@@ -14,23 +14,21 @@ ORG = "Yuan Ze University"
 CITY = ""  # left out on purpose
 
 ABSTRACT = (
-    "Intersections are covered by traffic cameras, but the footage is watched by people, so a crash, "
-    "a fallen load or an animal on the road is often noticed only after the fact. We present a system "
-    "that turns a fixed third-person CCTV feed into real-time, located warnings for a control centre and "
-    "for drivers' phones. Objects are detected with a COCO-pretrained YOLO11 model and tracked with BoT-SORT; "
-    "eight rules then reason over the last eight seconds of trajectories to report crashes, scooter falls, "
-    "hard braking, fallen objects, animals, emergency vehicles, and, for dashboard cameras, collision risk "
-    "and loss of control. Most of our effort went into the noise that sits between the detector and the rules: "
-    "identity switches at the moment of impact, boxes cut by poles, and shadows or camera shake that look like "
-    "new objects. We added track stitching, a truncation check and a ten-step fallen-object filter, and we "
-    "evaluated every change against hand labels that include windows where the system must stay quiet, with "
-    "type-aware scoring. On four labelled videos the final system finds 6 of 14 hazard events with no false "
-    "alarms, no wrong-type alerts and no unlabelled alerts, against 5 false alarms and 9 unlabelled alerts for "
-    "our first version; most misses are scooter crashes that the pretrained detector does not see. An ablation "
-    "shows that seven of the ten improvements change the result on our videos. "
-    "On the public dataset of a reference paper, however, the system raises a crash-type alert on "
-    "only 8 of 29 clips, which shows that rules tuned on a few Taiwanese videos do not transfer and points to "
-    "detector fine-tuning and trajectory-conflict rules as the next steps."
+    "Intersections are covered by traffic cameras, but the footage is watched by people, so a crash, a fallen "
+    "load or an animal on the road is often noticed late. We present a system that turns a fixed "
+    "CCTV feed into real-time, located warnings for a control centre and for drivers' phones. Road users are "
+    "detected with a COCO-pretrained YOLO11 model and tracked with BoT-SORT; eight rules then reason over the last "
+    "eight seconds of trajectories to report crashes, scooter falls, hard braking, fallen objects, animals and "
+    "emergency vehicles, plus two rules for dashboard cameras. Most of our effort went "
+    "into the noise between the detector and the rules: identity switches at the moment of impact, boxes cut by "
+    "poles, and shadows or camera shake that look like new objects. We added track stitching, a truncation check "
+    "and a ten-step fallen-object filter, and evaluated every change against hand labels that include windows "
+    "where the system must stay quiet, with type-aware scoring. On four labelled videos the final system finds "
+    "6 of 14 hazard events with no false alarms, wrong-type alerts or unlabelled alerts, against 5 false alarms "
+    "and 9 unlabelled alerts for our first version; most misses are scooter crashes that the pretrained detector "
+    "does not see. An ablation shows that seven of the ten improvements change the result. On the public dataset "
+    "of a reference paper, however, only 8 of 29 clips raise a crash-type alert, which shows that rules tuned on "
+    "a few Taiwanese videos do not transfer."
 )
 
 KEYWORDS = ("traffic surveillance, accident detection, object tracking, YOLO, BoT-SORT, "
@@ -88,8 +86,8 @@ BODY = [
 ("h2", "Accident and Anomaly Detection"),
 ("p", "For fixed cameras, Ijjina et al. [@ijjina] combine Mask R-CNN with centroid tracking and check "
  "acceleration, trajectory and overlap anomalies. Ghahremannezhad et al. [@ghahrem] analyse the angle and "
- "distance between pairs of trajectories and report a 93.10% detection rate with a 6.89% false-alarm rate on "
- "29 clips. CADP [@cadp] collects CCTV accident videos from the web, the UCF-Crime dataset [@sultani] includes "
+ "distance between pairs of trajectories and report a 93.10% detection rate with a 6.89% false-alarm rate. "
+ "CADP [@cadp] collects CCTV accident videos from the web, the UCF-Crime dataset [@sultani] includes "
  "road accidents among its anomalies, and the AI City Challenge has run an anomaly track on highway cameras "
  "[@aicity]. For dashboard cameras, accident anticipation [@chan,@bao] and unsupervised detection from predicted "
  "object locations [@yao19,@dota] are active topics; Fang et al. survey both settings [@fang]. Our setting is "
@@ -146,10 +144,11 @@ BODY = [
  "confused brightly wrapped Taiwanese buses with ambulances."),
 ("h2", "Motion Features"),
 ("p", "Image speed depends on distance from the camera, so we measure it in box heights per second. For a "
- "track with box centre c(t) and box height h(t), sampled at interval Δt,"),
-("eq", "v(t) = ‖c(t) − c(t − Δt)‖ / (h(t) · Δt)", 1),
-("p", "and changes in box size are added so that motion toward or away from the camera also counts. A speed of "
- "1.0 means the object moves its own height every second. Boxes smaller than 6% of the frame height are ignored "
+ "track with box centre c(t) and box height h(t), over a trailing window of Δt ≤ 0.5 s,"),
+("eq", "v(t) = √(‖Δc‖² + (2Δh)²) / (h̃ · Δt)", 1),
+("p", "where Δc and Δh are the changes in centre and height over the window and h̃ is the median box height in "
+ "it. The size term lets motion toward or away from the camera count as speed; the result is smoothed with a "
+ "three-sample median. A speed of 1.0 means the object moves its own height every second. Boxes smaller than 6% of the frame height are ignored "
  "for cars, because a few pixels of jitter there become large normalised speeds."),
 ("h2", "Hazard Rules"),
 ("p", "Table II lists the rules. The central one is hard deceleration: a track whose speed falls below 30% of a "
@@ -164,7 +163,11 @@ BODY = [
 ("p", "Track stitching. At the moment of impact the tracker often gives the car a new identity, and the speed "
  "history that would show the deceleration is lost. A new track that starts near the old track's predicted "
  "position is joined to it if the gap is at most 1.5 s. In crashes the old and new identities often overlap in "
- "the same frame, so we also accept an overlap of up to 0.2 s and drop the duplicated rows."),
+ "the same frame, so we also accept an overlap of up to 0.2 s and drop the duplicated rows. Fig. 2 shows why this "
+ "matters for the tree crash in Data_2: the car's speed falls below 30% of its peak within 0.54 s, but at 8.7 s "
+ "the tracker switches it from track #185 to #278 and does not detect it for 0.7 s. The standstill that the "
+ "hard-deceleration rule checks afterwards is only on the new track, so without stitching the crash is missed."),
+("figure", "speed"),
 ("p", "Truncation check. A box cut by the frame edge, a pole, a signal arm or another road user shrinks "
  "suddenly and its centre jumps, which looks like a stop. Fixed structures are learned per camera from the edges "
  "of a median background; in real-time mode the background is sampled once per second and rebuilt every 5 s. "
@@ -239,7 +242,7 @@ BODY = [
  "way: with YOLO11n, false alarms on Data_7 fell from 2 to 0 after the structure learning and freeze checks were "
  "added to it."),
 ("h2", "Examples"),
-("p", "Fig. 2 shows outputs of the final system: the tree crash on Data_2, the fallen tree left on the road, the "
+("p", "Fig. 3 shows outputs of the final system: the tree crash on Data_2, the fallen tree left on the road, the "
  "deer in v010 and the control-room console."),
 ("figure", "fig2"),
 ("h2", "Ablation Study"),
@@ -295,7 +298,9 @@ BODY = [
  "where each camera's stop line is. The reference-paper test shows the other side of hand-set rules: thresholds "
  "tuned on a few Taiwanese videos do not transfer to American intersections, and a single-vehicle view of a "
  "crash misses near-misses that a trajectory-conflict analysis such as [@ghahrem] would catch."),
-("p", "The study has clear limits. Four labelled videos with 14 events give wide uncertainty on every number. "
+("p", "The study has clear limits. Four labelled videos with 14 events give wide uncertainty on every number, and "
+ "the thresholds and filters were tuned on these same videos, so Table III is an in-sample result; the "
+ "reference dataset is our only held-out test, and there the system is much weaker. "
  "The detector is not fine-tuned, so deer are labelled “cow” and fallen riders are often missed. The "
  "enhancement and the flashing-light detector were verified on synthetic footage only. The fallen-object rule "
  "assumes a fixed camera and is paused, not solved, when the camera moves. Finally, CCTV analysis raises privacy "
@@ -320,12 +325,12 @@ ACK = ("We thank the course instructor for the guidance and for pointing us to p
 
 # Tables: caption, column widths (twips), header rows, body rows.
 TABLES = {
-"data": ("Labelled Videos", [800, 1450, 860, 700, 1070],
+"data": ("Labelled Videos", [740, 1380, 1000, 760, 1000],
   [["Video", "Content", "Camera", "Length", "Purpose"]],
-  [["Data_2", "Roadside accident compilation, rain and sun, day and night", "Fixed", "2:23",
-    "Crashes, fallen objects, scooter falls"],
-   ["Data_7", "Normal traffic at a Taipei intersection", "Fixed", "1:00", "False alarms"],
-   ["v010", "Deer on a crossing and in the lane (Nara)", "Hand-held", "0:16", "Animal"],
+  [["Data_2", "Roadside crash compilation; rain, sun, day, night", "Fixed", "2:23",
+    "Crashes, objects, scooter falls"],
+   ["Data_7", "Normal traffic, Taipei intersection", "Fixed", "1:00", "False alarms"],
+   ["v010", "Deer on a crossing (Nara)", "Hand-held", "0:16", "Animal"],
    ["v011", "Dogs crossing, filmed from a car", "Dashboard", "0:20", "Animal, moving camera"]]),
 "rules": ("Hazard Rules", [1350, 3530],
   [["Event", "Condition"]],
@@ -385,18 +390,22 @@ TABLES = {
 FIGURES = {
 "fig1": ("fig1.png", 3.3, "Overview of the method. Shaded boxes are the main changes in this work; dashed "
          "boxes are optional or used offline only."),
-"fig2": ("fig2.jpg", 3.4, "Outputs of the final system: (a) car hitting a tree on Data_2, (b) fallen tree left on "
+"speed": ("fig_speed.png", 3.3, "Speed of the car in the Data_2 tree crash, computed as in (1) from our "
+          "tracks. At the impact the tracker switches the car from track #185 to #278; stitching joins them so "
+          "that the rule sees both the drop below 30% of the peak and the standstill after it. The brief rise "
+          "when the car re-appears is a change of box size, not motion."),
+"fig2": ("fig2.jpg", 3.25, "Outputs of the final system: (a) car hitting a tree on Data_2, (b) fallen tree left on "
          "the road, (c) deer on the road in v010, (d) control-room console with the event ticker and log."),
 }
 
 REFS = {
 "who": 'World Health Organization, "Global status report on road safety 2023," Geneva, Switzerland, 2023.',
 "ghsurvey": 'H. Ghahremannezhad, H. Shi, and C. Liu, "Object detection in traffic videos: A survey," IEEE Trans. Intell. Transp. Syst., vol. 24, no. 7, pp. 6780–6799, Jul. 2023.',
-"fang": 'J. Fang, J. Qiao, J. Xue, and Z. Li, "Vision-based traffic accident detection and anticipation: A survey," IEEE Trans. Circuits Syst. Video Technol., vol. 34, no. 4, Apr. 2024.',
+"fang": 'J. Fang, J. Qiao, J. Xue, and Z. Li, "Vision-based traffic accident detection and anticipation: A survey," IEEE Trans. Circuits Syst. Video Technol., vol. 34, no. 4, pp. 1983–1999, Apr. 2024.',
 "ghahrem": 'H. Ghahremannezhad, H. Shi, and C. Liu, "Real-time accident detection in traffic surveillance using deep learning," in Proc. IEEE Int. Conf. Imaging Syst. Techn. (IST), 2022, pp. 1–6.',
 "fasterrcnn": 'S. Ren, K. He, R. Girshick, and J. Sun, "Faster R-CNN: Towards real-time object detection with region proposal networks," in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2015, pp. 91–99.',
 "ssd": 'W. Liu et al., "SSD: Single shot multibox detector," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2016, pp. 21–37.',
-"focal": 'T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, "Focal loss for dense object detection," in Proc. IEEE Int. Conf. Comput. Vis. (ICCV), 2017, pp. 2980–2988.',
+"focal": 'T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, "Focal loss for dense object detection," in Proc. IEEE Int. Conf. Comput. Vis. (ICCV), 2017, pp. 2999–3007.',
 "yolo": 'J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, "You only look once: Unified, real-time object detection," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2016, pp. 779–788.',
 "yolov4": 'A. Bochkovskiy, C.-Y. Wang, and H.-Y. M. Liao, "YOLOv4: Optimal speed and accuracy of object detection," arXiv:2004.10934, 2020.',
 "ultralytics": 'G. Jocher and J. Qiu, "Ultralytics YOLO11," version 11.0.0, 2024. [Online]. Available: https://github.com/ultralytics/ultralytics',
@@ -410,10 +419,10 @@ REFS = {
 "deepsort": 'N. Wojke, A. Bewley, and D. Paulus, "Simple online and realtime tracking with a deep association metric," in Proc. IEEE Int. Conf. Image Process. (ICIP), 2017, pp. 3645–3649.',
 "bytetrack": 'Y. Zhang et al., "ByteTrack: Multi-object tracking by associating every detection box," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2022, pp. 1–21.',
 "botsort": 'N. Aharon, R. Orfaig, and B.-Z. Bobrovsky, "BoT-SORT: Robust associations multi-pedestrian tracking," arXiv:2206.14651, 2022.',
-"ijjina": 'E. P. Ijjina, D. Chand, S. Gupta, and K. Goutham, "Computer vision-based accident detection in traffic surveillance," in Proc. 10th Int. Conf. Comput. Commun. Netw. Technol. (ICCCNT), 2019.',
-"cadp": 'A. P. Shah, J.-B. Lamare, T. Nguyen-Anh, and A. Hauptmann, "CADP: A novel dataset for CCTV traffic camera based accident analysis," in Proc. 15th IEEE Int. Conf. Adv. Video Signal Based Surveill. (AVSS), 2018.',
+"ijjina": 'E. P. Ijjina, D. Chand, S. Gupta, and K. Goutham, "Computer vision-based accident detection in traffic surveillance," in Proc. 10th Int. Conf. Comput. Commun. Netw. Technol. (ICCCNT), 2019, pp. 1–6.',
+"cadp": 'A. P. Shah, J.-B. Lamare, T. Nguyen-Anh, and A. Hauptmann, "CADP: A novel dataset for CCTV traffic camera based accident analysis," in Proc. 15th IEEE Int. Conf. Adv. Video Signal Based Surveill. (AVSS), 2018, pp. 1–9.',
 "sultani": 'W. Sultani, C. Chen, and M. Shah, "Real-world anomaly detection in surveillance videos," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2018, pp. 6479–6488.',
-"aicity": 'M. Naphade et al., "The 5th AI City Challenge," in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW), 2021, pp. 4263–4273.',
+"aicity": 'M. Naphade et al., "The 5th AI City Challenge," in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW), 2021, pp. 4258–4268.',
 "chan": 'F.-H. Chan, Y.-T. Chen, Y. Xiang, and M. Sun, "Anticipating accidents in dashcam videos," in Proc. Asian Conf. Comput. Vis. (ACCV), 2016, pp. 136–153.',
 "bao": 'W. Bao, Q. Yu, and Y. Kong, "Uncertainty-based traffic accident anticipation with spatio-temporal relational learning," in Proc. 28th ACM Int. Conf. Multimedia, 2020, pp. 2682–2690.',
 "yao19": 'Y. Yao, M. Xu, Y. Wang, D. J. Crandall, and E. M. Atkins, "Unsupervised traffic accident detection in first-person videos," in Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS), 2019, pp. 273–280.',
