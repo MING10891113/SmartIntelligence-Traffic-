@@ -6,6 +6,7 @@
 
 | GitHub 工作流程建立時間（Asia/Taipei） | 上傳帳號 | 分支 | 提交摘要 | 詳細紀錄 |
 |---|---|---|---|---|
+| 2026-12-26 16:17:31 +08:00 | xym0116 | main | README: rewrite in English for readers outside the team (overview, results, layout, install, data download, reproduction); Chinese notes moved to docs/README.zh.md; eval/results/data2_events.json updated to the current rules (2/10, 0, 0, 0, as in the report) | [查看](pushes/51920688120.md) |
 | 2026-12-26 16:09:09 +08:00 | xym0116 | main | 期末報告改進：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式與程式一致、摘要 278→249 字、補上樣本內結果的限制、依 Crossref 修正 5 筆參考文獻頁碼、Table I 欄寬 | [查看](pushes/51919793523.md) |
 | 2026-12-20 00:08:09 +08:00 | ccalice07 | main | Report: fill in affiliation (IBPI, Yuan Ze University), leave out city | [查看](pushes/50509051139.md) |
 | 2026-12-19 00:29:38 +08:00 | ccalice07 | main | Paper dataset v2 rerun: frame-check alerts, record warm-up effect | [查看](pushes/50338547693.md) |
