@@ -289,12 +289,13 @@ Next steps: fine-tune YOLO on Taiwanese footage (scooters, fallen riders, rain, 
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-26 16:28:25 +08:00。
+最近上傳者：xym0116；時間：2026-12-26 16:30:46 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
+| 2026-12-26 16:30:46 +08:00 | xym0116 | [Delete docs/presentation/AI_Road_Hazard_Final_Presentation.pptx](docs/team-activity/pushes/51922092584.md) |
 | 2026-12-26 16:28:25 +08:00 | xym0116 | [README: expand the required parts (project goal and contributions, code organization with data flow and file formats, installation check, dataset and labels, step-by-step replication with expected results); drop the acknowledgements section](docs/team-activity/pushes/51921845702.md) |
 | 2026-12-26 16:22:42 +08:00 | xym0116 | [Slides: add the final presentation (PDF, 34 slides); README links to it](docs/team-activity/pushes/51921243544.md) |
 | 2026-12-26 16:17:31 +08:00 | xym0116 | [README: rewrite in English for readers outside the team (overview, results, layout, install, data download, reproduction); Chinese notes moved to docs/README.zh.md; eval/results/data2_events.json updated to the current rules (2/10, 0, 0, 0, as in the report)](docs/team-activity/pushes/51920688120.md) |
