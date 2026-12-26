@@ -192,7 +192,7 @@ Rain, night, headlight glare, compression, sensor noise and a blurred lens cost 
 - In real-time mode, night mode adds the `night` step, because lit city streets are too bright for `auto` to call them night.
 - Works with `realtime.py`, `detect_track.py` and `run_pipeline.py`. The HUD shows the active steps, e.g. `enh rain`.
 - Synthetic test (`scripts/eval_enhance.py`, 72 frames from 6 videos, yolo11s at 640; recall of the boxes YOLO finds on the clean frame): rain 54% → **82%**, compression 68% → **79%**, blur 79% → 82%, noise (Gaussian variance 0.002 / 0.005 / 0.010) 91% → **97%**, 84% → **91%**, 77% → **83%**, night 78% → 80%, glare 67% → 67%, clean frames 100% → 100% (unchanged). Full table: `eval/results/enhance.md`. Make test videos with `scripts/degrade.py`.
-- Real footage: with `--enhance auto` the full pipeline gives the same alerts as without it on Data_2 (recall 3/7, 0 false alarms) and Data_7 (0 alerts), so the clean-up does not break the existing results.
+- Real footage: with `--enhance auto` the full pipeline gives the same alerts as without it on Data_2 (recall 3/7 under the labels of 11 Dec, before the 16 Dec review; 0 false alarms) and Data_7 (0 alerts), so the clean-up does not break the existing results.
 - Limits: glare cannot be undone where the picture is saturated white; the night step barely helps, because YOLO already copes with a darker picture, and the bigger night problem is the small, dim objects (see night mode). The numbers are on synthetic degradations, not on real rain or night footage with labels.
 
 #### Taipei City traffic cameras (`taipei:<camera id>`)
@@ -243,7 +243,7 @@ GPU speed has not been measured yet (this development machine has no GPU). Run i
 
 | Accident (car hits tree) + debris | Cargo falling off a truck |
 |---|---|
-| ![Accident](docs/images/accident_tree.jpg) | ![Fallen object](docs/images/fallen_cargo.jpg) |
+| ![Accident](docs/images/accident_tree.jpg) | ![Fallen object](docs/images/fallen_tree.jpg) |
 | **Emergency vehicle (flashing lights) + occlusion fill-in (dashed)** | **Animal on road** |
 | ![Emergency vehicle](docs/images/emergency_occlusion.jpg) | ![Animal](docs/images/animal.jpg) |
 
@@ -465,7 +465,7 @@ scripts\windows\run_realtime.bat screen:select
 - 即時模式開啟夜間模式時會自動加上 `night`，因為有路燈的市區夜景對 `auto` 來說不夠暗。
 - `realtime.py`、`detect_track.py`、`run_pipeline.py` 都能用。畫面左上角會顯示目前的步驟，例如 `enh rain`。
 - 合成測試（`scripts/eval_enhance.py`，6 支影片共 72 張，yolo11s、640；以 YOLO 在乾淨畫面找到的框為準，算找回幾成）：雨天 54% → **82%**、壓縮 68% → **79%**、模糊 79% → 82%、雜訊（高斯變異數 0.002／0.005／0.010）91% → **97%**、84% → **91%**、77% → **83%**、夜間 78% → 80%、眩光 67% → 67%、乾淨畫面 100% → 100%（不受影響）。完整表格：`eval/results/enhance.md`；測試影片可用 `scripts/degrade.py` 產生。
-- 真實影片：開 `--enhance auto` 跑完整流程，Data_2（召回 3/7、誤報 0）與 Data_7（0 則警示）的警示和不開時完全相同，代表前處理不會破壞現有結果。
+- 真實影片：開 `--enhance auto` 跑完整流程，Data_2（12/11 測量、當時標註下召回 3/7，12/16 複查前；誤報 0）與 Data_7（0 則警示）的警示和不開時完全相同，代表前處理不會破壞現有結果。
 - 限制：已經過曝成全白的地方，眩光處理救不回來；夜間步驟效果很小，因為 YOLO 本來就能應付變暗的畫面，夜間真正的問題是又小又暗的物體（見夜間模式）。以上是合成的劣化，還不是有標註的真實雨天或夜間影片。
 
 ### 臺北市交通監視器（`taipei:<鏡頭編號>`）
@@ -525,7 +525,7 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 
 | 事故（撞樹）＋碎片 | 卡車掉落物 |
 |---|---|
-| ![事故](docs/images/accident_tree.jpg) | ![掉落物](docs/images/fallen_cargo.jpg) |
+| ![事故](docs/images/accident_tree.jpg) | ![掉落物](docs/images/fallen_tree.jpg) |
 | **緊急車輛（警示燈閃爍）＋遮擋補框（虛線）** | **動物闖入** |
 | ![緊急車輛](docs/images/emergency_occlusion.jpg) | ![動物](docs/images/animal.jpg) |
 
@@ -565,14 +565,21 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-16 10:44:44 +08:00。
+最近上傳者：ccalice07；時間：2026-12-20 00:08:09 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
-| 2026-12-16 10:44:44 +08:00 | xym0116 | [期末簡報初稿（20 頁，深色學術風格，附中英文講稿）：數字取自 docs/report 與 eval/results；第 11 頁截圖為目前系統重跑 Data_2（3/7 · 0 · 0 · 0，與報告一致）；Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48](docs/team-activity/pushes/49704150561.md) |
-| 2026-12-16 10:25:39 +08:00 | xym0116 | [Update videodataset link；docs: record team upload 46593689775；Merge pull request #8 from MING10891113/MING10891113-patch-1；docs: record team upload 46594478803；Driver screen warning beep; replay and video picker on the console；docs: record team upload 46595365321；Merge pull request #10 from MING10891113/akmal/beep-replay-picker；docs: record team upload 46595505884；One-click bat files: setup, demo, update; existing ones use .venv；docs: record team upload 46597218365；Merge pull request #11 from MING10891113/akmal/one-click-bats；docs: record team upload 46597296564；videos.csv：補上 data2、data7、v010、v011 的鏡頭類型、長度、天氣與光線；docs: record team upload 48212062750；掉落物誤報修正（驗證中）：比對 3–20 秒前的中位數背景，並避開仍貼著移動車輛的候選；Merge branch 'claude/fallen-object-fp'；Data_2、Data_7 事件輸出；掉落物修正前後對照；docs: record team upload 48489978860；事故召回：修正撞樹漏抓；掉落物加 1 秒確認；12/15 進度報告、更新各影片結果與 README 進度、時程；Merge branch 'claude/accident-recall'；docs: record team upload 48751523095；修正 Python 3.13 連臺北市監視器失敗（CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）；資料夾改名：data/Thrid-Person View → data/third_person；補齊 events.csv（data2、data7、v010、v011）並產生 eval/gt；評分改為比對事件類型；進度文件：補上類型相符的評分表、標註與分支合併狀態；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-；docs: record team upload 48753333153；（驗證中）遠處騎士：切塊放大偵測 --tile-top、追蹤器 botsort_far；遮擋截斷與動物附近的掉落物防誤報；docs: record team upload 48754024462；ci: show the latest 100 upload records in README；docs: record team upload 48760658150；Merge pull request #12 from MING10891113/ci/readme-100-records；docs: record team upload 48761004152；v010 類型錯誤 3 → 0：遮擋造成的框截斷不算急煞；鏡頭晃動時暫停掉落物判斷；Merge branch 'claude/far-riders'；docs: record team upload 48814544762；動物仍在畫面中時每 4 秒再警示一次：v011 召回 2/3 → 3/3；docs: record team upload 48831185866；消融實驗：REASON_ABLATE 可逐項關閉本週的改良；scripts/ablation.py 產生對照表（執行中）；docs: record team upload 48831519874；消融實驗結果與 D（停在車道中）的結論寫入進度文件；Merge branch 'claude/ablation' of https://github.com/MING10891113/smartintelligence-traffic- into claude/ablation；Merge branch 'claude/ablation'；docs: record team upload 48835360946；reason.py：遮擋判斷改用 by_frame.get，避免即時模式的 by_frame 對已清除的幀插入空項目；docs: record team upload 48836485017；GPU 工作改在 Google Colab：新增 docs/colab.md，更新計畫、進度文件、checklist；docs: record team upload 48837701069；複查fix v011：修正狗的數量、位置與行人方向；docs: record team upload 48928218993；複查 data7、v010、v011 標註；docs: record team upload 48928511610；checklist：更新 12/12 進度，新增救護車測試發現的待辦；docs: record team upload 48954505148；YOLO 前的影像前處理：雨天、夜間、車燈眩光、壓縮失真、模糊（--enhance）；docs: record team upload 48962502604；新增雜訊步驟 noise，測試雜訊強度改為高斯變異數 0.002、0.005、0.010；docs: record team upload 48964230283；重跑確認：加入 noise 後，Data_2、Data_7 開 --enhance auto 的警示與不開完全相同；docs: record team upload 48975830456；新增 split_clips.py：把合輯影片依換鏡頭切成一段一段；docs: record team upload 48984747392；新增 Colab 筆記本：一鍵跑 GPU 實驗（yolo11m 基準、yolo11x、切塊放大）與速度測試；docs: record team upload 49114840502；Colab 說明：改用 classic token（fine-grained 讀不到別人帳號底下的協作專案）；docs: record team upload 49116745084；Colab 筆記本：GITHUB_TOKEN 或 GH_TOKEN 都可；fine-grained token 時提示改用 classic；docs: record team upload 49117415684；Colab 筆記本：結果存雲端硬碟、中斷後從斷掉的那組接著跑、顯示偵測進度；docs: record team upload 49127630688；Colab T4 GPU 實驗結果：大模型與切塊放大都沒有提升召回；即時速度；docs: record team upload 49198912822；Merge remote-tracking branch 'origin/ming/checklist-dec12'；Merge remote-tracking branch 'origin/ming/split-clips'；Merge remote-tracking branch 'origin/ming/image-enhance'；checklist：更新 GPU 實測項目說明（合併 MING 分支後）；docs: record team upload 49199945556；即時模式：從串流學固定結構（電線桿、號誌臂）；畫面完全相同也算凍結 → Data_7 急煞誤報 2 → 0；Merge branch 'main' of https://github.com/MING10891113/smartintelligence-traffic-；docs: record team upload 49201391367；新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照）；docs: record team upload 49201558007；報告第 3、4 章初稿（docs/report/）；docs: record team upload 49204803634；論文資料集對照結果：本系統影片層級 8/29（28%）；docs: record team upload 49311125863；Merge remote-tracking branch 'origin/main' into claude/youthful-planck-pcxf48；Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48](docs/team-activity/pushes/49701411981.md) |
+| 2026-12-20 00:08:09 +08:00 | ccalice07 | [Report: fill in affiliation (IBPI, Yuan Ze University), leave out city](docs/team-activity/pushes/50509051139.md) |
+| 2026-12-19 00:29:38 +08:00 | ccalice07 | [Paper dataset v2 rerun: frame-check alerts, record warm-up effect](docs/team-activity/pushes/50338547693.md) |
+| 2026-12-18 23:42:35 +08:00 | ccalice07 | [Recheck after the Data_2 review: fix leftover claims and notes](docs/team-activity/pushes/50329548752.md) |
+| 2026-12-17 16:29:03 +08:00 | ccalice07 | [Report: rerun ablation with reviewed labels, replace ghost cargo figure](docs/team-activity/pushes/50010493917.md) |
+| 2026-12-17 15:48:35 +08:00 | ccalice07 | [Report: update numbers after the Data_2 label review (2/10, total 6/14)](docs/team-activity/pushes/50004032805.md) |
+| 2026-12-17 00:48:09 +08:00 | ccalice07 | [Review Data_2 labels: add 3 missed scooter crashes, fix cargo-fall and no-alert windows；Fallen-object warm-up and same-camera cut detection; paper notebook v2](docs/team-activity/pushes/49850761003.md) |
+| 2026-12-16 18:16:53 +08:00 | ccalice07 | [期末報告英文完整版（IEEE A4 Word 範本，6 頁、39 篇參考文獻）與產生程式；4.5 節補上論文數字](docs/team-activity/pushes/49773092961.md) |
+| 2026-12-16 11:14:26 +08:00 | xym0116 | [期末簡報第 12 頁：改良後數值為 0 的長條圖改成「前 → 後」數字，拿掉易誤解的連接線](docs/team-activity/pushes/49708305222.md) |
+| 2026-12-16 10:51:25 +08:00 | xym0116 | [新增期末簡報初稿（20 頁，附中英文講稿）與說明](docs/team-activity/pushes/49705072874.md) |
 | 2026-12-14 22:37:20 +08:00 | ccalice07 | [論文資料集對照結果：本系統影片層級 8/29（28%）](docs/team-activity/pushes/49311125863.md) |
 | 2026-12-14 11:21:49 +08:00 | ccalice07 | [報告第 3、4 章初稿（docs/report/）](docs/team-activity/pushes/49204803634.md) |
 | 2026-12-14 10:54:05 +08:00 | ccalice07 | [新增 Colab 筆記本：在 Ghahremannezhad (2022) 公開資料集上跑我們的系統（論文對照）](docs/team-activity/pushes/49201558007.md) |

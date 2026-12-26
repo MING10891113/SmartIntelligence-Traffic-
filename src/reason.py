@@ -81,6 +81,7 @@ HIST_MAX_AGE_S = 20.0   # ... back to 20 s ago
 HIST_DIFF = 18.0        # mean grey-level difference from that history that counts as "new"
 ANIMAL_REPEAT_S = 4.0   # an animal still in view this long after its last alert is reported again
 CAM_SHIFT_PX = 1.0      # (at 640x360) frame-to-frame shift that means the camera itself moved
+WARMUP_S = float(__import__("os").environ.get("FO_WARMUP_S", 5.0))  # no fallen-object candidates this soon after a shot starts (was 3.0)
 CONFIRM_S = 1.0         # a fallen-object candidate must still be there this much later
 NEAR_VEHICLE_PX = 8     # (at 640x360) a candidate this close to a moving vehicle waits until it has left
 DEBUG_FO = bool(__import__("os").environ.get("DEBUG_FO"))
@@ -95,6 +96,8 @@ ABLATIONS = {
     "fo_confirm": "fallen object must still be there 1 s later",
     "fo_cam_motion": "pause fallen-object checks while the whole picture moves",
     "fo_near_vehicle": "fallen object must not touch a moving vehicle",
+    "fo_warmup": "fallen-object backgrounds learn a pixel only once no vehicle covers it; no candidates in a shot's first 5 s (else 3 s)",
+    "cut_colour": "same-camera cuts (another day) found by the colour change, not only by a large pixel jump",
     "animal_repeat": "animal still in view is reported again every 4 s",
 }
 HOLD_S = 2.0            # keep an alert on screen this long after it last fired
@@ -583,12 +586,22 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
                 e["t_end"] = round(max(e["t"] + MIN_SHOW_S, (f - 1) / fps_out), 3)
             active = []
             fast, slow = g.copy(), g.copy()
+            # warm-up: a pixel joins the backgrounds only once nothing detected covers it. Seeding
+            # them from the whole first frame kept the vehicles of that frame in the slow model,
+            # and when they drove off the bare road "appeared" (fallen-object alerts at exactly
+            # 4.0 s, the earliest possible, on short clips)
+            seeded = boxes == 0
             persist[:] = 0
             trail[:] = 1e6
             shot_start = f
             history = []
             pending = []
             cam_moved_t = -1e9                    # a new shot starts a new history
+        if "fo_warmup" not in ABLATE:
+            newly = (boxes == 0) & ~seeded
+            fast[newly] = g[newly]
+            slow[newly] = g[newly]
+            seeded |= newly
         free = (1 - boxes)
         cv2.accumulateWeighted(g, fast, 0.08, mask=free)
         cv2.accumulateWeighted(g, slow, 0.004, mask=free)
@@ -607,6 +620,8 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
             if t - history[0][0] > HIST_MAX_AGE_S + HIST_STEP_S:
                 history.pop(0)
         diff = (np.abs(fast - slow) > 20) & (np.abs(g - fast) < 10)
+        if "fo_warmup" not in ABLATE:
+            diff &= seeded
         diff[:int(0.30 * H)] = False                # far background / sky / overlays
         diff[int(0.82 * H):] = False                # burned-in title
         # count up where it holds; while a vehicle covers the spot, pause instead of resetting
@@ -651,7 +666,7 @@ def foreign_object_events(video, stride, cuts, by_frame, fps_out, static_ids=fro
         cam_still = t - cam_moved_t > HIST_MAX_AGE_S or "fo_cam_motion" in ABLATE
         if not cam_still:
             pending.clear()
-        if (f - shot_start) / fps_out > 3.0 and stable.any() and not night and cam_still:   # headlights repaint the road at night
+        if (f - shot_start) / fps_out > (3.0 if "fo_warmup" in ABLATE else WARMUP_S) and stable.any() and not night and cam_still:   # headlights repaint the road at night
             n, lab, stats, cent = cv2.connectedComponentsWithStats(stable)
             e_now, e_old = sobel(g), sobel(slow)
             struct, x_lo, x_hi = shot_struct(f)
@@ -1036,7 +1051,7 @@ def detect_cuts(video, stride):
     """Processed-frame indices where a new shot starts (compilations, replays).
     A track that survives a cut would otherwise look like a teleporting vehicle."""
     cap = cv2.VideoCapture(str(video))
-    cuts, prev, diffs, src_i, f = set(), None, [], -1, 0
+    cuts, prev, prev_h, diffs, src_i, f = set(), None, None, [], -1, 0
     while True:
         ok = cap.grab()
         if not ok:
@@ -1046,13 +1061,22 @@ def detect_cuts(video, stride):
             continue
         _, frame = cap.retrieve()
         g = cv2.cvtColor(cv2.resize(frame, (64, 36)), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        hsv = cv2.cvtColor(cv2.resize(frame, (160, 90)), cv2.COLOR_BGR2HSV)
+        h = cv2.calcHist([hsv], [0, 1], None, [16, 8], [0, 180, 0, 256]).flatten()
+        h /= max(float(h.sum()), 1.0)
         if prev is not None:
             d = float(np.mean(np.abs(g - prev)))
+            hd = float(np.abs(h - prev_h).sum())
             med = float(np.median(diffs[-30:])) if diffs else d
-            if d > 25 and d > 4 * max(med, 2.0):
+            # a new shot changes the whole picture. A compilation can also cut between two
+            # recordings of the SAME camera on different days (Data_2 at 50.9 s: cloudy, then sun;
+            # 126.3 s: two nights): the layout stays, so the pixel jump is smaller, but the colours
+            # and light change at once. Without a cut there the fallen-object backgrounds kept the
+            # old day and reported its parked cars as "debris".
+            if (d > 25 and d > 4 * max(med, 2.0)) or ("cut_colour" not in ABLATE and d > 15 and hd > 0.25 and d > 8 * max(med, 1.0)):
                 cuts.add(f)
             diffs.append(d)
-        prev, f = g, f + 1
+        prev, prev_h, f = g, h, f + 1
     return sorted(cuts)
 
 

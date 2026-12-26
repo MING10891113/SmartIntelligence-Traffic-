@@ -1,14 +1,17 @@
 video_id,start,end,kind,objects,position,direction,desc,annotator,note
+data2,0:02.0,0:04.0,MOTO_CRASH,car+motorcycle,中間,,夜間：轉彎的黑色汽車撞上紅色機車，騎士倒地，人車留在車道上到鏡頭切換,Claude,Claude 12/16 逐幀複查新增（原標註漏標）
 data2,0:08.0,0:10.0,ACCIDENT,car+tree,左側,從右往左,汽車高速撞上路邊的樹,v3_gt,由 eval/v3_gt.json 轉入
 data2,0:09.5,0:26.0,FOREIGN_OBJECT,tree,左側車道,,撞倒的樹橫在車道上（到鏡頭切換為止）,Claude,依畫面新增：撞樹後樹倒在路上，屬路面障礙
-data2,0:55.0,0:57.5,FOREIGN_OBJECT,truck,中間,,卡車掉落物品,v3_gt,由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）
+data2,0:32.5,0:34.0,MOTO_CRASH,car+motorcycle,左側到中間,朝鏡頭,雨天：機車在白色汽車旁倒地（疑似擦撞），倒在車道上到鏡頭切換,Claude,Claude 12/16 逐幀複查新增（原標註漏標）
+data2,0:39.5,0:41.0,MOTO_CRASH,motorcycle,上方（靠分隔島車道）,,遠處綠色機車倒地滑行,Claude,Claude 12/16 逐幀複查新增（原標註漏標）
+data2,0:56.0,1:00.9,FOREIGN_OBJECT,truck+cargo,右側車道,,卡車掉落貨物，碎屑散在車道上（到鏡頭切換為止）,v3_gt,由 eval/v3_gt.json 轉入（原 kind 為 CARGO_SPILL）；Claude 12/16 逐幀複查：貨物約 56.0 s 才掉下，原 55.0 開始太早，結束延到鏡頭切換
 data2,1:02.5,1:04.5,MOTO_CRASH,motorcycle,右上,,右上角騎士翻車、人飛出,v3_gt,由 eval/v3_gt.json 轉入
 data2,1:10.5,1:12.5,NO_ALERT,,右側,,#949 是路上裝置，不是卡車,v3_gt,由 eval/v3_gt.json 轉入；系統曾誤判成卡車
 data2,1:21.5,1:23.5,MOTO_CRASH,motorcycle+car,上方,,騎士翻車並躲到白色汽車後方,v3_gt,由 eval/v3_gt.json 轉入
 data2,1:26.0,1:35.0,NO_ALERT,,右上,,右上角是樹枝，沒有車輛,v3_gt,由 eval/v3_gt.json 轉入
 data2,1:52.5,1:54.5,HARD_DECEL,car,上方,朝鏡頭,車輛在道路中急停,v3_gt,由 eval/v3_gt.json 轉入；車朝鏡頭方向減速
+data2,2:15.2,2:20.0,NO_ALERT,,左側人行道,,機車 #1572 一直停在原地；事故前這段沒有事件,v3_gt,由 eval/v3_gt.json 轉入；Claude 12/16 逐幀複查：原 2:22.5–2:24.5 緊接在翻車後、影片只到 2:23.1，會把翻車的正確警報算成誤報，改到同一鏡頭事故前
 data2,2:20.5,2:22.5,MOTO_CRASH,motorcycle,右側,,騎士翻車（右側騎士，應被標示與警告）,v3_gt,由 eval/v3_gt.json 轉入
-data2,2:22.5,2:24.5,NO_ALERT,,,,機車 #1572 一直停在原地,v3_gt,由 eval/v3_gt.json 轉入
 data7,0:00.0,1:00.0,NO_ALERT,,,,正常車流：公車與貨車轉彎、紅燈時機車停等，整段沒有事件,Claude,整支都不該有警示；12/9 前曾有 5 則掉落物誤報
 v010,0:00.0,0:16.0,ANIMAL_ON_ROAD,deer,左側到中間,從左往右,多隻鹿在斑馬線與車道上走動，公車與汽車在旁通過,Claude,手持鏡頭（大致固定）；14 秒後鏡頭開始移動，但遠處車道上仍有一隻鹿
 v011,0:00.0,0:05.0,ANIMAL_ON_ROAD,dog+dog+dog+dog,正前方到右側；左側,從左往右,3 隻黑狗往右走過前方斑馬線到右側車道邊；左側另有 1 隻停在左側車道邊,Claude+Morris,車內手機拍攝（dashcam）；Morris 複查修正狗的數量與位置
