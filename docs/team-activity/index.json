@@ -1,5 +1,47 @@
 [
   {
+    "id": "51920709394",
+    "branch": "claude/youthful-planck-pcxf48",
+    "actor": "xym0116",
+    "sender": "xym0116",
+    "before": "dc48d5443ae5ada903a472847550c3dbd3bf1b8c",
+    "after": "4a41b7888f3b734ea069ad2c3187abbea9cd6152",
+    "created": false,
+    "forced": false,
+    "scope": "完整 before..after 提交範圍；逐提交取得修改檔案",
+    "workflow_created_at_taipei": "2026-12-26 16:17:43 +08:00",
+    "recorded_at_taipei": "2026-12-26 16:17:54 +08:00",
+    "run_url": "https://github.com/MING10891113/SmartIntelligence-Traffic-/actions/runs/51920709394",
+    "commits": [
+      {
+        "sha": "018000c4b273330ba55c921c235af69e2023e241",
+        "message": "期末報告改進：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式與程式一致、摘要 278→249 字、補上樣本內結果的限制、依 Crossref 修正 5 筆參考文獻頁碼、Table I 欄寬",
+        "author_login": "xym0116"
+      },
+      {
+        "sha": "036f1898fcf9e674c6bf28c97d2461b29a45292f",
+        "message": "docs: record team upload 51919793523",
+        "author_login": "github-actions[bot]"
+      },
+      {
+        "sha": "5f60cb0fedde787b3f4f9c21bddaf92a935268e8",
+        "message": "Merge remote-tracking branch 'origin/main' into claude/youthful-planck-pcxf48",
+        "author_login": "claude"
+      },
+      {
+        "sha": "305f69e44cf168c71620abc0915e30022e59c1c9",
+        "message": "README 改寫成英文正式版（給教授）：專案介紹、結果、程式結構、安裝、資料集下載、重現步驟；中文版移到 docs/README.zh.md；更新 eval/results/data2_events.json 為目前規則的結果（2/10 · 0 · 0 · 0，與報告一致）",
+        "author_login": "claude"
+      },
+      {
+        "sha": "4a41b7888f3b734ea069ad2c3187abbea9cd6152",
+        "message": "Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48",
+        "author_login": "claude"
+      }
+    ],
+    "detail": "pushes/51920709394.md"
+  },
+  {
     "id": "51919793523",
     "branch": "main",
     "actor": "xym0116",
