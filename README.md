@@ -3,8 +3,6 @@
 Final project for **IN312 Introduction to Artificial Intelligence**, Yuan Ze University (IBPI).
 Team: John (1133506), Alice (1133516), Morris (1133520), Akmal (1133571).
 
-The system watches a fixed traffic camera and warns people when something dangerous happens on the road: a crash, a scooter fall, a sudden stop, cargo or debris left on the road, an animal in the lane, or an approaching emergency vehicle. Each alert says what happened, where it is in the view and, where it applies, the direction of travel. Alerts are drawn on the video, shown on a web console for a traffic control room, and sent to a phone page for drivers that beeps, reads the alert aloud and vibrates.
-
 | | |
 |---|---|
 | **Report** (IEEE format) | [`docs/report/IN312_final_report.pdf`](docs/report/IN312_final_report.pdf) |
@@ -12,64 +10,36 @@ The system watches a fixed traffic camera and warns people when something danger
 | **Reference paper** | H. Ghahremannezhad, H. Shi and C. Liu, "Real-time accident detection in traffic surveillance using deep learning," IEEE IST 2022 |
 | **Chinese README** | [`docs/README.zh.md`](docs/README.zh.md) (development notes of the team) |
 
-![Control-room console](docs/images/web_console.jpg)
-
----
-
 ## Contents
 
-1. [How it works](#1-how-it-works)
+1. [What the project is about](#1-what-the-project-is-about)
 2. [Results](#2-results)
-3. [Repository layout](#3-repository-layout)
+3. [How the code is organized](#3-how-the-code-is-organized)
 4. [Installation](#4-installation)
-5. [Data](#5-data)
-6. [Reproducing the results](#6-reproducing-the-results)
+5. [Dataset](#5-dataset)
+6. [Running the system and replicating the results](#6-running-the-system-and-replicating-the-results)
 7. [Real-time mode and live demo](#7-real-time-mode-and-live-demo)
 8. [Limitations](#8-limitations)
-9. [Acknowledgements](#9-acknowledgements)
 
 ---
 
-## 1. How it works
+## 1. What the project is about
 
-```mermaid
-flowchart LR
-    I["Input<br/>video file · USB / RTSP camera<br/>Taipei city CCTV · screen capture"] --> P["Pre-processing (optional)<br/>rain · noise · night · glare"]
-    P --> D["Detection<br/>YOLO11, COCO-pretrained"]
-    D --> T["Tracking<br/>BoT-SORT"]
-    T --> C["Track post-processing<br/>stitching · truncation · freeze check"]
-    C --> R["Rule-based reasoning<br/>8 hazard rules"]
-    R --> A["Alerts<br/>video overlay · web console<br/>driver phone · webhook"]
-    R --> E[("events.json")] --> S["Evaluation<br/>eval/eval_gt.py vs. hand labels"]
-```
+**Problem.** Many intersections already have traffic cameras, but people watch them, so a crash, a fallen scooter rider or cargo dropped on the road is often noticed only after the fact. In Taiwan's dense scooter traffic such a hazard quickly causes a second accident, and the drivers approaching it cannot see what the camera sees.
 
-1. **Detect** — YOLO11 (Ultralytics, COCO-pretrained, not fine-tuned) finds cars, scooters, buses, trucks, bicycles, people and animals in every frame. Offline we use `yolo11m` at 1280 px with a low confidence threshold of 0.12, because distant scooters and vehicles in shadow are only found at low scores.
-2. **Track** — BoT-SORT gives every object an ID and follows it across frames, so each object has a trajectory and a speed. Speed is measured in *box heights per second*, so near and far objects are comparable.
-3. **Clean the tracks** — our own post-processing between the tracker and the rules:
-   - *track stitching*: at the moment of a crash the tracker often gives the car a new ID; a new track that appears where the old one should be is joined back to it;
-   - *truncation check*: a box cut by a pole, the frame edge or another road user is not treated as a stop;
-   - *freeze check*: when a stream stalls, no braking alerts are raised.
-4. **Reason** — eight rules decide whether a hazard is present:
+**Goal.** Turn a fixed (third-person) CCTV feed into **real-time, located warnings**: what happened, where it is in the view and, where it applies, the direction of travel. Warnings go to a web console for a traffic control room and to a phone page for drivers that beeps, reads the alert aloud and vibrates.
 
-| Event | Rule (`src/reason.py`) |
-|---|---|
-| Hard braking | speed falls below 30% of a peak (≥ 1.0) within 0.6 s and stays low for 1.5 s |
-| Accident | hard braking while touching another road user, or while briefly hidden (impact, dust) |
-| Scooter crash | the rider stops suddenly, or the box changes shape (falls over) while slowing |
-| Fallen object | a fast and a slow background disagree, and the region passes a ten-step filter chain (shadows, scooter boxes and camera shake are rejected) |
-| Animal on road | animal detected; *Danger* if a vehicle approaches; repeated every 4 s while in view |
-| Emergency vehicle | at least 4 on–off changes of red or blue roof lights within 2 s; direction reported |
-| Collision risk\* | time to collision from box growth below 1.2 s |
-| Loss of control\* | width-to-height ratio of the vehicle ahead grows 1.5× within 0.6 s |
+**Hazards covered.** Crashes, scooter falls, hard braking, fallen objects (cargo, debris, a fallen tree), animals on the road and approaching emergency vehicles; for dashboard cameras also collision risk and loss of control.
 
-\* dashboard-camera mode only.
+**Approach.** Detect road users with YOLO11, track them with BoT-SORT, clean the trajectories, and apply eight hand-written rules to the trajectories (Section 3). We started from the design of our reference paper (detect → track → reason on trajectories) and changed three things: more hazard types than vehicle crashes, alerts delivered to people in real time, and an evaluation that counts false alarms on purpose.
 
-5. **Warn** — alerts have two levels (*Caution* / *Danger*) and are sent to the video overlay, the web console, the driver page and an optional webhook.
+**Main contributions.**
+- A working system that runs offline on recorded video and live on camera, RTSP or Taipei city CCTV streams, with the same rules in both modes.
+- Post-processing between the tracker and the rules — *track stitching* across identity switches at the moment of impact, a *truncation check* for boxes cut by poles, a *freeze check* for stalled streams, and a ten-step *filter chain* that removes false fallen objects (shadows, boxes on scooters, camera shake).
+- A labelled evaluation with "must stay quiet" windows and type-aware scoring, and an ablation study of ten improvements.
+- A cross-dataset test on the reference paper's public clips, which shows the limits of hand-set rules.
 
-The system has two modes that share the same rule code (`src/reason.py`):
-
-- **Offline** (`scripts/run_pipeline.py`): detection runs once and saves every track to `tracks.jsonl`; the rules then re-run on the saved tracks in minutes. All results in the report come from this mode.
-- **Real-time** (`src/realtime.py`): a reader thread keeps only the newest frame, so latency stays constant, and the rules run every 0.5 s on the last 8 s of tracks.
+![Control-room console](docs/images/web_console.jpg)
 
 ## 2. Results
 
@@ -85,7 +55,7 @@ All numbers are from the report (Section IV) and the files in [`eval/results/`](
 | v011 | dogs crossing (camera in a car) | 3/3 | 0 | 0 | 0 |
 | **Total** | | **6/14** | **0** | **0** | **0** |
 
-*Recall*: a labelled event with an alert of the matching type in its time window. *False alarm*: an alert inside a window labelled "must stay quiet". Most misses on Data_2 are distant or night-time scooter crashes that the pretrained detector does not see at all.
+Most misses on Data_2 are distant or night-time scooter crashes that the pretrained detector does not see at all; a larger detector (YOLO11x) did not recover them.
 
 **First version (1 Dec) vs. final system**:
 
@@ -97,111 +67,194 @@ All numbers are from the report (Section IV) and the files in [`eval/results/`](
 | v011 recall | 2/3 | 3/3 |
 | Data_7 false alarms, real-time mode (YOLO11n) | 2 | 0 |
 
-**Ablation** ([`eval/results/ablation.md`](eval/results/ablation.md)): we switched off each of ten improvements one at a time on the same tracks; seven of them change the result on at least one video. For example, without track stitching the tree crash in Data_2 is missed.
+**Ablation** ([`eval/results/ablation.md`](eval/results/ablation.md)): ten improvements switched off one at a time on the same tracks; seven change the result on at least one video (for example, without track stitching the tree crash in Data_2 is missed).
 
-**Reference paper's public dataset** ([`eval/results/paper/`](eval/results/paper/README.md)): run unchanged on the 29 clips of Ghahremannezhad et al., the system raises a crash-type alert on **8 of 29** clips. The clips have no per-second labels, so this is counted per clip and is not directly comparable with the paper's own figures. The short `.avi` clips (2.7–8.5 s, crash in the first seconds) leave our rules too little track history; this is the main weakness the comparison exposes.
+**Reference paper's public dataset** ([`eval/results/paper/`](eval/results/paper/README.md)): run unchanged on the 29 clips, the system raises a crash-type alert on **8 of 29**. The clips have no per-second labels, so this is counted per clip and is not directly comparable with the paper's own figures. The short `.avi` clips (2.7–8.5 s, crash in the first seconds) leave our rules too little track history.
 
-**Speed**: on a 2-core laptop-class CPU, YOLO11n at 640 px runs at 10.4 frames/s (median latency 97 ms); on a Google Colab T4 GPU, YOLO11m at 1280 px runs at 16.1 frames/s ([`eval/results/colab_t4/`](eval/results/colab_t4/README.md)).
+**Speed**: 2-core laptop-class CPU, YOLO11n at 640 px: 10.4 frames/s (median latency 97 ms). Google Colab T4 GPU, YOLO11m at 1280 px: 16.1 frames/s ([`eval/results/colab_t4/`](eval/results/colab_t4/README.md)).
 
 | Accident (car hits a tree) | Fallen tree left on the road | Animal on the road (v010) |
 |---|---|---|
 | ![Accident](docs/images/accident_tree.jpg) | ![Fallen tree](docs/images/fallen_tree.jpg) | ![Deer](docs/images/animal_nara_deer.jpg) |
 
-## 3. Repository layout
+## 3. How the code is organized
 
+### 3.1 Data flow
+
+```mermaid
+flowchart LR
+    V["video / stream"] --> DT["src/detect_track.py<br/>YOLO11 + BoT-SORT"]
+    DT --> TR[("tracks.jsonl<br/>one line per box per frame")]
+    TR --> RS["src/reason.py<br/>post-processing + 8 rules"]
+    V --> RS
+    RS --> EV[("events.json<br/>one entry per alert")]
+    RS --> AV["alert video (.mp4)"]
+    EV --> SC["eval/eval_gt.py"]
+    GT[("eval/gt/*.json<br/>from hand labels")] --> SC
+    SC --> SM["recall · false alarms ·<br/>wrong-type · unlabelled"]
 ```
-src/
-  detect_track.py      YOLO11 + BoT-SORT detection and tracking -> <name>_annotated.tracks.jsonl
-  reason.py            track post-processing, the eight hazard rules, alert overlay -> events.json
-  realtime.py          real-time mode: camera / RTSP / Taipei CCTV / screen input, live alerts
-  web_server.py        web console (/) and driver page (/driver) for real-time mode
-  enhance.py           optional image clean-up before detection (rain, noise, night, glare, blur)
-scripts/
-  run_pipeline.py      one command: detection + reasoning for a video (offline mode)
-  ablation.py          switches improvements off one at a time and scores each run
-  videos.py            downloads / uploads the dataset videos (GitHub Release)
-  annotations_to_gt.py converts eval/annotations/*.csv into eval/gt/*.json
-  split_clips.py       splits a compilation video at camera changes
-  benchmark_realtime.py, eval_enhance.py, degrade.py, tracks_per_second.py, train_emergency_cls.py
-  alert_receiver.py    example webhook receiver
-  windows/             one-click .bat files (setup, demo, update, ...)
-configs/               BoT-SORT settings (low-confidence, night)
-models/emergency_cls.pt  our emergency-vehicle classifier (YOLO11s, fine-tuned)
-web/                   console.html and driver.html
-eval/
-  annotations/         hand labels: videos.csv (video list), events.csv (one row per event)
-  gt/                  ground-truth JSON generated from the labels
-  eval_gt.py           scorer: recall, false alarms, wrong-type and unlabelled alerts
-  results/             event outputs, ablation table, GPU and paper-dataset results
-notebooks/             Google Colab notebooks (GPU experiments, reference-paper dataset)
-docs/
-  report/              final report (PDF, Word) and the scripts that build it
-  presentation/        slides
-  annotation-format.md labelling guide
-  images/              screenshots
-data/                  videos (not in Git; see Section 5)
-outputs/               generated videos and tracks (not in Git)
+
+`scripts/run_pipeline.py` runs the first two steps with the settings we use. Because detection is saved to `tracks.jsonl`, changing a rule only needs `src/reason.py` to run again (`--skip-detect`), which takes seconds to minutes instead of the full detection time. `src/realtime.py` uses the same `src/reason.py` functions on a sliding window of the last 8 s, so the offline and live modes cannot drift apart.
+
+### 3.2 Files
+
+| Path | What it does |
+|---|---|
+| `src/detect_track.py` | Runs YOLO11 + BoT-SORT on a video and writes `<name>_annotated.tracks.jsonl` (and an annotated video). Keeps cars, motorcycles, buses, trucks, bicycles, people and the COCO animal classes. |
+| `src/reason.py` | The core of the project. Splits tracks at camera cuts, **stitches** broken tracks (`stitch`), computes speed in box heights per second (`smooth_speed`), applies the **truncation** and **freeze** checks, the fixed-camera rules (`fixed_camera_events`: hard braking, accident, scooter crash), the **fallen-object filter chain** (`foreign_object_events`), animals (`animal_events`), emergency vehicles (`emergency_events`) and the dashboard rules; writes `events.json` and an alert video. `REASON_ABLATE=<name>` switches one improvement off for the ablation. |
+| `src/realtime.py` | Real-time mode: reads a camera, RTSP/HLS URL, Taipei city camera (`taipei:<id>`), video file or the screen (`screen:select`); keeps only the newest frame; runs the rules every 0.5 s; reconnects after stream drops. |
+| `src/web_server.py`, `web/` | Web console (`/`) and driver page (`/driver`) for the real-time mode (standard-library HTTP server, MJPEG video, Server-Sent Events). |
+| `src/enhance.py` | Optional clean-up of each frame before detection (rain, compression, noise, night, glare, blur), chosen automatically with `--enhance auto`. |
+| `scripts/run_pipeline.py` | One command for a video: detection + reasoning, with presets for fixed cameras (`cctv`) and dashboard cameras (`dashcam`). |
+| `scripts/ablation.py` | Re-runs the rules once per improvement switched off and writes the ablation table. |
+| `scripts/annotations_to_gt.py` | Converts the label tables (`eval/annotations/*.csv`) into `eval/gt/<video>_gt.json`. |
+| `scripts/videos.py` | Downloads (`pull`) and uploads (`push`) the dataset videos from the GitHub Release, checking SHA-256 hashes. |
+| `scripts/split_clips.py` | Splits a compilation video at camera changes. |
+| `scripts/benchmark_realtime.py` | Measures frames per second and latency of each model and resolution. |
+| `scripts/eval_enhance.py`, `scripts/degrade.py` | Synthetic rain / noise / night test of `src/enhance.py`. |
+| `scripts/train_emergency_cls.py` | Trains `models/emergency_cls.pt`, our emergency-vehicle classifier (YOLO11s, 1,646 public images). |
+| `scripts/tracks_per_second.py` | Counts road users per second from a tracks file (helps labelling). |
+| `scripts/alert_receiver.py` | Example server that receives alerts sent with `--webhook`. |
+| `scripts/windows/` | One-click `.bat` files for Windows: `setup.bat`, `demo.bat`, `update.bat`, … |
+| `configs/` | BoT-SORT settings: `botsort_lowconf.yaml` (offline, low thresholds for distant scooters), `botsort_tuned.yaml` (real-time), `botsort_night.yaml`. |
+| `eval/eval_gt.py` | Scorer: compares `events.json` with a ground-truth file. |
+| `eval/annotations/`, `eval/gt/` | Hand labels and the ground-truth JSON generated from them (Section 5). |
+| `eval/results/` | Our outputs: events of each video, ablation table, GPU experiments, reference-paper results. |
+| `notebooks/` | Google Colab notebooks for the GPU experiments and the reference-paper dataset. |
+| `docs/report/` | The report (PDF, Word) and the scripts that build it (`docs/report/ieee/`). |
+| `data/`, `outputs/` | Videos and generated files; not stored in Git. |
+
+### 3.3 File formats
+
+`tracks.jsonl` — one JSON object per detected box per processed frame:
+```json
+{"f": 0, "t": 0.0, "id": 1, "cls": "bus", "conf": 0.869, "xyxy": [584.1, 369.9, 891.0, 500.5]}
 ```
+(`f` frame number, `t` time in s, `id` track ID, `cls` class, `conf` confidence, `xyxy` box in pixels.)
+
+`events.json` — a list of alerts, for example:
+```json
+{"t": 8.467, "kind": "ACCIDENT", "level": 2, "ids": [185, 278],
+ "message": "Possible crash: car #185 stopped abruptly from speed on the left and was briefly hidden ..."}
+```
+(`kind` is the event type, `level` 1 = Caution, 2 = Danger, `ids` the tracks involved.)
 
 ## 4. Installation
 
-Tested with Python 3.13 on Windows and Linux. A GPU is optional.
+**Requirements.** Python 3 (tested with Python 3.13) on Windows or Linux. A GPU is optional: everything runs on a CPU, only more slowly.
 
 ```bash
 git clone https://github.com/MING10891113/SmartIntelligence-Traffic-.git
 cd SmartIntelligence-Traffic-
+python -m venv .venv
+# Windows: .venv\Scripts\activate      Linux / macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The YOLO11 weights download automatically on the first run. For an NVIDIA GPU, install the CUDA build of PyTorch from [pytorch.org](https://pytorch.org/get-started/locally/) first; the code uses the GPU automatically.
+`requirements.txt` installs Ultralytics (YOLO11 and BoT-SORT, which brings PyTorch), OpenCV, NumPy, Supervision, LAP, Pillow and MSS (screen capture). The YOLO11 weights (`yolo11m.pt` etc.) download automatically on the first run.
 
-On Windows, `scripts\windows\setup.bat` does all of this in a project-local `.venv` (and downloads the videos), and `scripts\windows\demo.bat` starts the live demo.
+**GPU (optional).** For an NVIDIA GPU, install the CUDA build of PyTorch from [pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -r requirements.txt`. The code uses the GPU automatically (`--device auto`).
 
-## 5. Data
+**Windows shortcut.** `scripts\windows\setup.bat` creates the `.venv`, installs everything (with CUDA if an NVIDIA GPU is found) and downloads the videos; `scripts\windows\demo.bat` then starts the live demo.
 
-**Our labelled videos.** The four videos are stored as assets of this repository's GitHub Release [`data-videos`](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/tag/data-videos). Download them into these paths:
+**Check the installation** (about a minute on a CPU, after downloading Data_7 as described in Section 5):
+```bash
+python scripts/run_pipeline.py data/third_person/Data_7.mp4 --model yolo11n.pt --max-frames 150
+```
+It should end by printing the paths of `outputs/Data_7/Data_7_alerts.mp4` and `Data_7_alerts.events.json`.
 
-| Video | Download | Save as |
-|---|---|---|
-| Data_2 (2:23) | [data2.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/data2.mp4) | `data/third_person/Data_2.mp4` |
-| Data_7 (1:00) | [data7.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/data7.mp4) | `data/third_person/Data_7.mp4` |
-| v010 (0:16) | [v010.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/v010.mp4) | `data/v010_nara_deer.mp4` |
-| v011 (0:20) | [v011.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/v011.mp4) | `data/v011_dogs_crosswalk.mp4` |
+## 5. Dataset
 
-With a GitHub sign-in (`gh auth login`, or a `GITHUB_TOKEN`), `python scripts/videos.py pull` downloads all of them to the right places and checks their SHA-256 hashes against `eval/annotations/videos.csv`. A copy of the team's video folder is also on [Google Drive](https://drive.google.com/drive/folders/1f7UJc97Yp2cnyJ62IwZjB3ccGoP46yFJ?usp=drive_link).
+### 5.1 Our labelled videos
 
-The videos were collected by the team for this course project and are used for research and teaching only.
+| ID | Content | Camera | Length | Labels | Download | Save as |
+|---|---|---|---|---|---|---|
+| Data_2 | Roadside crash compilation from one camera in Taoyuan; rain, sun, day and night clips | fixed | 2:23 | 10 events, 3 no-alert windows | [data2.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/data2.mp4) | `data/third_person/Data_2.mp4` |
+| Data_7 | Normal traffic at a Taipei intersection (false-alarm test) | fixed | 1:00 | whole clip is a no-alert window | [data7.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/data7.mp4) | `data/third_person/Data_7.mp4` |
+| v010 | Deer on a crossing and in the lane (Nara) | hand-held | 0:16 | 1 event | [v010.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/v010.mp4) | `data/v010_nara_deer.mp4` |
+| v011 | Dogs crossing, filmed from a car | dashboard | 0:20 | 3 events | [v011.mp4](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/download/data-videos/v011.mp4) | `data/v011_dogs_crosswalk.mp4` |
 
-**Labels.** `eval/annotations/events.csv` has one row per event (start, end, type, objects, position, direction), including `NO_ALERT` windows in which the system must stay quiet; `eval/annotations/videos.csv` lists the videos and who labelled and checked them. The format is described in [`docs/annotation-format.md`](docs/annotation-format.md). `scripts/annotations_to_gt.py` turns them into `eval/gt/<video>_gt.json`.
+The videos are assets of this repository's GitHub Release [`data-videos`](https://github.com/MING10891113/SmartIntelligence-Traffic-/releases/tag/data-videos) and can be downloaded with the links above without signing in. With a GitHub sign-in (`gh auth login` or a `GITHUB_TOKEN`), `python scripts/videos.py pull` downloads all of them to the right paths and checks their SHA-256 hashes. A copy of the team's video folder is also on [Google Drive](https://drive.google.com/drive/folders/1f7UJc97Yp2cnyJ62IwZjB3ccGoP46yFJ?usp=drive_link). The videos were collected by the team for this course project and are used for research and teaching only.
 
-**Reference paper dataset.** The 29 clips of Ghahremannezhad et al. are linked from the authors' repository [hadi-ghnd/AccidentDetection](https://github.com/hadi-ghnd/AccidentDetection) (Google Drive). We ran them with [`notebooks/paper_comparison.ipynb`](notebooks/paper_comparison.ipynb) on Google Colab.
+### 5.2 Labels
 
-## 6. Reproducing the results
+Each video was labelled by one member and checked by another, following [`docs/annotation-format.md`](docs/annotation-format.md).
 
-After downloading the videos (Section 5):
+- `eval/annotations/videos.csv` — one row per video: file name, camera type, length, weather, light, who labelled it, review status, SHA-256.
+- `eval/annotations/events.csv` — one row per event:
+
+```csv
+video_id,start,end,kind,objects,position,direction,desc,annotator,note
+data2,0:08.0,0:10.0,ACCIDENT,car+tree,左側,從右往左,汽車高速撞上路邊的樹,v3_gt,由 eval/v3_gt.json 轉入
+data2,1:26.0,1:35.0,NO_ALERT,,右上,,右上角是樹枝，沒有車輛,v3_gt,由 eval/v3_gt.json 轉入
+```
+
+Position, direction and description are written in Chinese (the first row reads "left side, right to left, a car hits a roadside tree at speed"; the second "top right, tree branches, no vehicle"); only `start`, `end` and `kind` are used for scoring. `kind` is one of `ACCIDENT`, `MOTO_CRASH`, `HARD_DECEL`, `FOREIGN_OBJECT`, `ANIMAL_ON_ROAD`, `EMERGENCY_VEHICLE`, `COLLISION_RISK`, `LOSS_OF_CONTROL`, or `NO_ALERT` for a window in which the system must stay quiet. The ground-truth files used by the scorer are generated with:
 
 ```bash
-# 1) detection + reasoning for each labelled video (writes outputs/<name>/)
+python scripts/annotations_to_gt.py --events eval/annotations/events.csv --videos eval/annotations/videos.csv --out eval/gt/
+```
+
+**How alerts are scored** (`eval/eval_gt.py`): an event is a *hit* if an alert of a matching type falls in its window (±0.5 s; accident, scooter crash and hard braking count as one family); an alert inside a `NO_ALERT` window is a *false alarm*; an alert of the wrong type inside an event window is a *wrong-type alert*; any other alert is *unlabelled* and is checked by eye.
+
+### 5.3 Reference paper dataset
+
+The 29 clips of Ghahremannezhad et al. (`car` 24, `bike` 2, `pedestrian` 3) are published by the authors on [Google Drive](https://drive.google.com/drive/folders/1bGFr6Pbc_L6d4foePfcLqUCJBSG3qXiz), linked from their repository [hadi-ghnd/AccidentDetection](https://github.com/hadi-ghnd/AccidentDetection). We thank the authors for making it available. The clips have no per-second labels, so we score them per clip (Section 6.3).
+
+## 6. Running the system and replicating the results
+
+### 6.1 Run one video
+
+```bash
+python scripts/run_pipeline.py <video.mp4>                    # fixed camera
+python scripts/run_pipeline.py <video.mp4> --camera dashcam   # camera in a moving car
+```
+
+Outputs go to `outputs/<video name>/`: `_annotated.mp4` (boxes and IDs), `_annotated.tracks.jsonl`, `_alerts.mp4` (video with alerts) and `_alerts.events.json`. Useful options: `--skip-detect` (re-run only the rules on existing tracks), `--max-frames N` (quick test), `--model yolo11n.pt` (faster), `--lang zh` (Chinese alert text), `--north-deg D` (compass directions), `--enhance auto` (image clean-up).
+
+### 6.2 Results on the labelled videos (Tables III and V of the report)
+
+After downloading the four videos (Section 5.1):
+
+```bash
+# 1) detection + reasoning (YOLO11m, 1280 px, every second frame)
 python scripts/run_pipeline.py data/third_person/Data_2.mp4
 python scripts/run_pipeline.py data/third_person/Data_7.mp4
 python scripts/run_pipeline.py data/v010_nara_deer.mp4
 python scripts/run_pipeline.py data/v011_dogs_crosswalk.mp4 --camera dashcam
 
-# 2) score against the hand labels (Table III of the report)
+# 2) score against the hand labels
 python eval/eval_gt.py --gt eval/gt/data2_gt.json --events outputs/Data_2/Data_2_alerts.events.json
 python eval/eval_gt.py --gt eval/gt/data7_gt.json --events outputs/Data_7/Data_7_alerts.events.json
 python eval/eval_gt.py --gt eval/gt/v010_gt.json  --events outputs/v010_nara_deer/v010_nara_deer_alerts.events.json
 python eval/eval_gt.py --gt eval/gt/v011_gt.json  --events outputs/v011_dogs_crosswalk/v011_dogs_crosswalk_alerts.events.json
 
-# 3) ablation study (Table V), re-using the tracks from step 1
+# 3) ablation study, re-using the tracks from step 1
 python scripts/ablation.py --out eval/results/ablation.md
 ```
 
-Each `eval_gt.py` run ends with a line such as `SUMMARY recall 2/10 false alarms in labelled windows 0 wrong-type alerts 0 unlabelled alerts 0`. Detection with `yolo11m` at 1280 px took about 25 minutes for the 2:23 Data_2 video on a 4-core CPU (a few minutes on a GPU); once the tracks exist, `--skip-detect` re-runs only the rules in seconds. Our own outputs are in `eval/results/` (`data2_events.json`, `data7_events.json`, ...).
+Each scoring run lists every labelled event as `HIT` or `MISS` and ends with a summary line. Expected summaries:
 
-- GPU experiments (larger detector, tiling, speed): [`notebooks/colab_gpu_experiments.ipynb`](notebooks/colab_gpu_experiments.ipynb), steps in [`docs/colab.md`](docs/colab.md).
-- Reference-paper dataset: [`notebooks/paper_comparison.ipynb`](notebooks/paper_comparison.ipynb).
-- Report and its figures: `docs/report/ieee/build.py` (see [`docs/report/ieee/README.md`](docs/report/ieee/README.md)).
+| Video | Expected last line |
+|---|---|
+| Data_2 | `SUMMARY  recall 2/10   false alarms in labelled windows 0   wrong-type alerts 0   unlabelled alerts 0` |
+| Data_7 | `SUMMARY  recall 0/0   false alarms in labelled windows 0   wrong-type alerts 0   unlabelled alerts 0` |
+| v010 | `SUMMARY  recall 1/1   false alarms in labelled windows 0   wrong-type alerts 0   unlabelled alerts 0` |
+| v011 | `SUMMARY  recall 3/3   false alarms in labelled windows 0   wrong-type alerts 0   unlabelled alerts 0` |
+
+To check the scorer without running detection, score our saved outputs: `python eval/eval_gt.py --gt eval/gt/data2_gt.json --events eval/results/data2_events.json` (likewise `data7_events.json`, `v010_nara_deer_events.json`, `v011_dogs_crosswalk_events.json`).
+
+**Run time.** Detection with YOLO11m at 1280 px took about 25 minutes for the 2:23 Data_2 video on a 4-core CPU and about 3 minutes on a Colab T4 GPU; the reasoning step takes 1–3 minutes. Small differences in detection between machines (CPU vs. GPU, library versions) can change individual tracks, so an alert time may move by a frame or two.
+
+### 6.3 Other experiments
+
+| Experiment | How to run | Our results |
+|---|---|---|
+| Reference-paper dataset (29 clips) | [`notebooks/paper_comparison.ipynb`](notebooks/paper_comparison.ipynb) on Google Colab: add a `GITHUB_TOKEN` in Colab Secrets, then *Run all*; it downloads the clips, runs the system on each and counts clips with a crash-type alert | [`eval/results/paper/`](eval/results/paper/README.md) |
+| Larger detector, tiling, GPU speed | [`notebooks/colab_gpu_experiments.ipynb`](notebooks/colab_gpu_experiments.ipynb), steps in [`docs/colab.md`](docs/colab.md) | [`eval/results/colab_t4/`](eval/results/colab_t4/README.md) |
+| Image clean-up on synthetic degradations | `python scripts/eval_enhance.py --videos <video files>` | [`eval/results/enhance.md`](eval/results/enhance.md) |
+| Speed on your computer | `python scripts/benchmark_realtime.py <video.mp4>` | printed |
+| Report and its figures | `python docs/report/ieee/build.py docs/report/ieee/ieee_template_a4.docx docs/report/IN312_final_report.docx` | [`docs/report/`](docs/report/) |
 
 ## 7. Real-time mode and live demo
 
@@ -212,7 +265,7 @@ python src/realtime.py taipei:138 --web --web-open                              
 python src/realtime.py screen:select --web --web-open                              # any video playing on screen
 ```
 
-The console opens at `http://localhost:8080/`; add `--web-lan` and a phone on the same Wi-Fi can open the driver page at `http://<computer IP>:8080/driver`. Other options: `--lang zh` for Chinese alerts, `--night auto|on|off` for night settings, `--enhance auto` for image clean-up, `--webhook <url>` to POST every alert as JSON.
+The console opens at `http://localhost:8080/`. Add `--web-lan` and a phone on the same Wi-Fi can open the driver page at `http://<computer IP>:8080/driver`. Other options: `--lang zh` (Chinese), `--night auto|on|off`, `--enhance auto`, `--webhook <url>` (POST every alert as JSON), `--save <file.mp4>` (record the view).
 
 | Console | Driver page |
 |---|---|
@@ -229,10 +282,6 @@ Taipei city camera streams are limited to 150 s per run, as on the city's own we
 - The fallen-object rule assumes a fixed camera; it pauses when the camera moves.
 
 Next steps: fine-tune YOLO on Taiwanese footage (scooters, fallen riders, rain, night), add trajectory-conflict rules for near-misses as in the reference paper, mark stop lines per camera, and label more video.
-
-## 9. Acknowledgements
-
-We thank the course instructor for the guidance and Ghahremannezhad et al. for publishing their dataset. The system builds on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), BoT-SORT, OpenCV and PyTorch. Parts of the code and documentation were written with the help of an AI coding assistant (Claude); all results were produced by our code and checked by the team.
 
 <details>
 <summary>Team upload log (generated automatically on every push)</summary>
