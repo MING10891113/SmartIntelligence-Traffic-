@@ -565,13 +565,13 @@ python src/realtime.py 影片.mp4 --web --web-lan --web-hold
 <!-- team-activity:start -->
 ## 自動組員更新紀錄
 
-最近上傳者：xym0116；時間：2026-12-26 15:52:45 +08:00。
+最近上傳者：xym0116；時間：2026-12-26 16:09:09 +08:00。
 
 [每次上傳的帳號、時間、提交與檔案差異](docs/team-activity/README.md)
 
 | 時間（Asia/Taipei） | 上傳帳號 | 變更摘要 |
 |---|---|---|
-| 2026-12-26 15:52:45 +08:00 | xym0116 | [新增期末簡報初稿（20 頁，附中英文講稿）與說明；docs: record team upload 49705072874；期末簡報第 12 頁：改良後數值為 0 的長條圖改成「前 → 後」數字，拿掉易誤解的連接線；docs: record team upload 49708305222；期末報告英文完整版（IEEE A4 Word 範本，6 頁、39 篇參考文獻）與產生程式；4.5 節補上論文數字；docs: record team upload 49773092961；Review Data_2 labels: add 3 missed scooter crashes, fix cargo-fall and no-alert windows；Fallen-object warm-up and same-camera cut detection; paper notebook v2；docs: record team upload 49850761003；Report: update numbers after the Data_2 label review (2/10, total 6/14)；docs: record team upload 50004032805；Report: rerun ablation with reviewed labels, replace ghost cargo figure；docs: record team upload 50010493917；Recheck after the Data_2 review: fix leftover claims and notes；docs: record team upload 50329548752；Paper dataset v2 rerun: frame-check alerts, record warm-up effect；docs: record team upload 50338547693；Report: fill in affiliation (IBPI, Yuan Ze University), leave out city；docs: record team upload 50509051139；Merge remote-tracking branch 'origin/main' into claude/youthful-planck-pcxf48；期末報告：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式改成與程式一致、摘要 278→249 字、補上「門檻在同一批影片調整＝樣本內結果」的限制、Table I 欄寬、移除無出處的「on 29 clips」；Merge branch 'claude/youthful-planck-pcxf48' of https://github.com/MING10891113/SmartIntelligence-Traffic- into claude/youthful-planck-pcxf48](docs/team-activity/pushes/51918088913.md) |
+| 2026-12-26 16:09:09 +08:00 | xym0116 | [期末報告改進：新增圖 2（撞樹車輛速度與軌跡接回，真實軌跡資料）、速度公式與程式一致、摘要 278→249 字、補上樣本內結果的限制、依 Crossref 修正 5 筆參考文獻頁碼、Table I 欄寬](docs/team-activity/pushes/51919793523.md) |
 | 2026-12-20 00:08:09 +08:00 | ccalice07 | [Report: fill in affiliation (IBPI, Yuan Ze University), leave out city](docs/team-activity/pushes/50509051139.md) |
 | 2026-12-19 00:29:38 +08:00 | ccalice07 | [Paper dataset v2 rerun: frame-check alerts, record warm-up effect](docs/team-activity/pushes/50338547693.md) |
 | 2026-12-18 23:42:35 +08:00 | ccalice07 | [Recheck after the Data_2 review: fix leftover claims and notes](docs/team-activity/pushes/50329548752.md) |
